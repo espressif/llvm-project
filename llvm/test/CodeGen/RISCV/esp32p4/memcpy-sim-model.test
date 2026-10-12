@@ -1,0 +1,72 @@
+## Self-test for the ESP32-P4 memcpy host model (llvm/utils/esp32p4-memcpy-sim).
+##
+## run_sim.py expands a 4100-function alignment/size matrix and runs it on the
+## host, where model.c gives every riscv.esp PIE intrinsic a software meaning: a
+## misaligned PIE access must abort, and a read past the last source block must
+## fault on a guard page. If the model ever starts tolerating either, run_sim.py
+## keeps printing "functions pass" while checking nothing, so this test pins the
+## model's negative controls.
+##
+## MODEL_CFG=3 emulates a chip whose CFG.mis_st/mis_ld both allow misaligned
+## accesses; MODEL_MUTATE deliberately breaks one model behaviour. Every run must
+## produce the exact transcript below.
+
+# REQUIRES: x86-registered-target, system-linux
+
+# RUN: %python %S/Inputs/memcpy-sim-build.py llc \
+# RUN:   %llvm_src_root/utils/esp32p4-memcpy-sim %t.sim
+# RUN: %t.sim | FileCheck %s --check-prefix=STRICT
+# RUN: env MODEL_CFG=3 %t.sim | FileCheck %s --check-prefix=CFG3
+# RUN: env MODEL_MUTATE=srcq %t.sim | FileCheck %s --check-prefix=MUT-SRCQ
+# RUN: env MODEL_MUTATE=overread %t.sim | FileCheck %s --check-prefix=MUT-OVERREAD
+
+# Strict model: aligned accesses copy data, any misaligned PIE access aborts
+# with the class-specific message, and an aligned access next to a guard page
+# neither reads nor writes past it.
+# STRICT: vld128 aligned: ok
+# STRICT-NEXT: vst128 aligned: ok
+# STRICT-NEXT: vld128 misaligned: abort misaligned 128-bit PIE access
+# STRICT-NEXT: vld64 misaligned: abort misaligned 64-bit PIE access
+# STRICT-NEXT: vst64 misaligned: abort misaligned 64-bit PIE access
+# STRICT-NEXT: srcq sar=4: ok
+# STRICT-NEXT: ld.usar aligned: ok
+# STRICT-NEXT: ld.usar misaligned: ok
+# STRICT-NEXT: vld128 guarded: ok
+
+# CFG=3 (mis_st and mis_ld both set): the chip tolerates misaligned accesses, so
+# only the guard page may still fault. This makes the strict run above
+# meaningful rather than an artifact of the model rejecting every unaligned
+# pointer.
+# CFG3: vld128 aligned: ok
+# CFG3-NEXT: vst128 aligned: ok
+# CFG3-NEXT: vld128 misaligned: ok
+# CFG3-NEXT: vld64 misaligned: ok
+# CFG3-NEXT: vst64 misaligned: ok
+# CFG3-NEXT: srcq sar=4: ok
+# CFG3-NEXT: ld.usar aligned: ok
+# CFG3-NEXT: ld.usar misaligned: ok
+# CFG3-NEXT: vld128 guarded: ok
+
+# MODEL_MUTATE=srcq shifts by the wrong byte amount, which the data check must
+# notice. Only that scenario may change.
+# MUT-SRCQ: vld128 aligned: ok
+# MUT-SRCQ-NEXT: vst128 aligned: ok
+# MUT-SRCQ-NEXT: vld128 misaligned: abort misaligned 128-bit PIE access
+# MUT-SRCQ-NEXT: vld64 misaligned: abort misaligned 64-bit PIE access
+# MUT-SRCQ-NEXT: vst64 misaligned: abort misaligned 64-bit PIE access
+# MUT-SRCQ-NEXT: srcq sar=4: abort wrong data
+# MUT-SRCQ-NEXT: ld.usar aligned: ok
+# MUT-SRCQ-NEXT: ld.usar misaligned: ok
+# MUT-SRCQ-NEXT: vld128 guarded: ok
+
+# MODEL_MUTATE=overread adds one byte past a 128-bit load, which the guard page
+# must catch.
+# MUT-OVERREAD: vld128 aligned: ok
+# MUT-OVERREAD-NEXT: vst128 aligned: ok
+# MUT-OVERREAD-NEXT: vld128 misaligned: abort misaligned 128-bit PIE access
+# MUT-OVERREAD-NEXT: vld64 misaligned: abort misaligned 64-bit PIE access
+# MUT-OVERREAD-NEXT: vst64 misaligned: abort misaligned 64-bit PIE access
+# MUT-OVERREAD-NEXT: srcq sar=4: ok
+# MUT-OVERREAD-NEXT: ld.usar aligned: ok
+# MUT-OVERREAD-NEXT: ld.usar misaligned: ok
+# MUT-OVERREAD-NEXT: vld128 guarded: abort guard page fault
