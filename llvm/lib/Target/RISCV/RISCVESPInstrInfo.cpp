@@ -65,6 +65,106 @@ static bool isESPVecReg(Register Reg) {
   return RISCV::QRRegClass.contains(Reg) || RISCV::QR_64RegClass.contains(Reg);
 }
 
+// There is no printable target COPY for QR_64 halves; unless the orq form
+// below applies, copy the two 32-bit lanes through GPRPIE. KeepDstOther keeps
+// the other half of the destination QR even if it is dead after MBBI.
+static void copyESPQR64Half(const RISCVInstrInfo &TII,
+                            const RISCVSubtarget &STI, MachineBasicBlock &MBB,
+                            MachineBasicBlock::iterator MBBI,
+                            const DebugLoc &DL, Register DstReg,
+                            Register SrcReg, bool KeepDstOther) {
+  const TargetRegisterInfo *TRI = STI.getRegisterInfo();
+  if (DstReg == SrcReg)
+    return;
+
+  auto getQRSuperAndBaseLane = [&](Register Reg, Register &SuperReg,
+                                   unsigned &BaseLane) -> bool {
+    auto SubIdx = getQR64LaneSubIdx(Reg);
+    if (!SubIdx)
+      return false;
+    SuperReg = TRI->getMatchingSuperReg(Reg, *SubIdx, &RISCV::QRRegClass);
+    BaseLane = (*SubIdx == RISCV::sub_qr_64) ? 0u : 2u;
+    return SuperReg.isValid();
+  };
+
+  Register DstSuper, SrcSuper;
+  unsigned DstBaseLane, SrcBaseLane;
+  if (!getQRSuperAndBaseLane(DstReg, DstSuper, DstBaseLane) ||
+      !getQRSuperAndBaseLane(SrcReg, SrcSuper, SrcBaseLane))
+    llvm_unreachable("Unexpected QR_64 register without QR super-register");
+
+  LiveRegUnits UsedRegs(*TRI);
+  UsedRegs.addLiveOuts(MBB);
+  for (auto I = MBB.end(); I != MBBI;) {
+    --I;
+    if (I != MBBI)
+      UsedRegs.stepBackward(*I);
+  }
+
+  LivePhysRegs DefinedRegs(*TRI);
+  DefinedRegs.addLiveIns(MBB);
+  SmallVector<std::pair<MCPhysReg, const MachineOperand *>, 2> Clobbers;
+  for (auto I = MBB.begin(); I != MBBI; ++I) {
+    DefinedRegs.stepForward(*I, Clobbers);
+    Clobbers.clear();
+  }
+
+  Register DstOther = TRI->getSubReg(
+      DstSuper, DstBaseLane ? RISCV::sub_qr_64 : RISCV::sub_qr_64_hi);
+  bool DstOtherDead = !KeepDstOther && (!DefinedRegs.contains(DstOther) ||
+                                        UsedRegs.available(DstOther));
+
+  // Same-lane half copy whose destination other half is dead after the copy:
+  // a full-width idempotent orq writes the wanted half bit-exactly and only
+  // clobbers a dead half.
+  if (DstBaseLane == SrcBaseLane && DstOtherDead) {
+    BuildMI(MBB, MBBI, DL, TII.get(STI.getESPOrqOpcode()), DstSuper)
+        .addReg(SrcSuper)
+        .addReg(SrcSuper);
+    return;
+  }
+
+  if (MBBI != MBB.end())
+    UsedRegs.stepBackward(*MBBI);
+  Register Scratch;
+  for (Register Cand :
+       {RISCV::X24, RISCV::X25, RISCV::X26, RISCV::X27, RISCV::X28, RISCV::X29,
+        RISCV::X30, RISCV::X31, RISCV::X8, RISCV::X9, RISCV::X10, RISCV::X11,
+        RISCV::X12, RISCV::X13, RISCV::X14, RISCV::X15}) {
+    if (UsedRegs.available(Cand)) {
+      Scratch = Cand;
+      break;
+    }
+  }
+  if (!Scratch)
+    report_fatal_error("no free GPRPIE scratch register for ESPV QR_64 copy");
+
+  bool IsV2P2 = STI.useESPV2P2Instructions();
+  for (unsigned Lane = 0; Lane != 2; ++Lane) {
+    RegState DstUseState = Lane == 0 && DstOtherDead && DstSuper != SrcSuper
+                               ? RegState::Undef
+                               : RegState::NoFlags;
+    BuildMI(MBB, MBBI, DL,
+            TII.get(IsV2P2 ? RISCV::ESP_MOVI_32_A_2P2 : RISCV::ESP_MOVI_32_A),
+            Scratch)
+        .addReg(SrcSuper)
+        .addImm(SrcBaseLane + Lane);
+    if (IsV2P2) {
+      // The 2.2 def has no tied input but only writes one lane; the implicit
+      // use keeps the other lanes live through the write.
+      BuildMI(MBB, MBBI, DL, TII.get(RISCV::ESP_MOVI_32_Q_2P2), DstSuper)
+          .addReg(Scratch, RegState::Kill)
+          .addImm(DstBaseLane + Lane)
+          .addReg(DstSuper, RegState::Implicit | DstUseState);
+      continue;
+    }
+    BuildMI(MBB, MBBI, DL, TII.get(RISCV::ESP_MOVI_32_Q), DstSuper)
+        .addReg(DstSuper, DstUseState)
+        .addReg(Scratch, RegState::Kill)
+        .addImm(DstBaseLane + Lane);
+  }
+}
+
 bool RISCV::copyESPPhysReg(const RISCVInstrInfo &TII, const RISCVSubtarget &STI,
                            MachineBasicBlock &MBB,
                            MachineBasicBlock::iterator MBBI, const DebugLoc &DL,
@@ -131,28 +231,43 @@ bool RISCV::copyESPPhysReg(const RISCVInstrInfo &TII, const RISCVSubtarget &STI,
     return true;
   }
 
-  // QR -> QR_64 copy.
+  // QR -> QR_64 copy: the destination takes the matching half of the source,
+  // which is a same-lane QR_64 copy.
   if (RISCV::QRRegClass.contains(SrcReg) &&
       RISCV::QR_64RegClass.contains(DstReg)) {
     if (auto SubIdx = getQR64LaneSubIdx(DstReg)) {
-      BuildMI(MBB, MBBI, DL, TII.get(TargetOpcode::EXTRACT_SUBREG), DstReg)
-          .addReg(SrcReg, SrcFlags)
-          .addImm(*SubIdx);
+      copyESPQR64Half(TII, STI, MBB, MBBI, DL, DstReg,
+                      TRI->getSubReg(SrcReg, *SubIdx),
+                      /*KeepDstOther=*/false);
       return true;
     }
   }
 
-  // QR_64 -> QR copy (mirrors EXTRACT_SUBREG above).
+  // QR_64 -> QR copy: the source goes to the same half of the destination.
+  // The other half is kept if it holds a value before the copy (the COPY
+  // itself defines all of DstReg, so liveness after it cannot tell); an
+  // undefined other half may be clobbered.
   if (RISCV::QR_64RegClass.contains(SrcReg) &&
       RISCV::QRRegClass.contains(DstReg)) {
     auto SubIdx = getQR64LaneSubIdx(SrcReg);
     if (!SubIdx)
       llvm_unreachable("Unexpected QR_64 source register");
-    if (TRI->getSubReg(DstReg, *SubIdx) != SrcReg.asMCReg())
-      BuildMI(MBB, MBBI, DL, TII.get(TargetOpcode::INSERT_SUBREG), DstReg)
-          .addReg(DstReg)
-          .addReg(SrcReg, SrcFlags)
-          .addImm(*SubIdx);
+    Register DstHalf = TRI->getSubReg(DstReg, *SubIdx);
+    if (DstHalf == SrcReg)
+      return true;
+
+    unsigned OtherSubIdx =
+        *SubIdx == RISCV::sub_qr_64 ? RISCV::sub_qr_64_hi : RISCV::sub_qr_64;
+    Register DstOther = TRI->getSubReg(DstReg, OtherSubIdx);
+    LivePhysRegs DefinedRegs(*TRI);
+    DefinedRegs.addLiveIns(MBB);
+    SmallVector<std::pair<MCPhysReg, const MachineOperand *>, 2> Clobbers;
+    for (auto I = MBB.begin(); I != MBBI; ++I) {
+      DefinedRegs.stepForward(*I, Clobbers);
+      Clobbers.clear();
+    }
+    copyESPQR64Half(TII, STI, MBB, MBBI, DL, DstHalf, SrcReg,
+                    DefinedRegs.contains(DstOther));
     return true;
   }
 
@@ -161,91 +276,8 @@ bool RISCV::copyESPPhysReg(const RISCVInstrInfo &TII, const RISCVSubtarget &STI,
   // two 32-bit lanes through a free GPRPIE scratch register.
   if (RISCV::QR_64RegClass.contains(DstReg) &&
       RISCV::QR_64RegClass.contains(SrcReg)) {
-    if (DstReg == SrcReg)
-      return true;
-
-    auto getQRSuperAndBaseLane = [&](Register Reg, Register &SuperReg,
-                                     unsigned &BaseLane) -> bool {
-      auto SubIdx = getQR64LaneSubIdx(Reg);
-      if (!SubIdx)
-        return false;
-      SuperReg = TRI->getMatchingSuperReg(Reg, *SubIdx, &RISCV::QRRegClass);
-      BaseLane = (*SubIdx == RISCV::sub_qr_64) ? 0u : 2u;
-      return SuperReg.isValid();
-    };
-
-    Register DstSuper, SrcSuper;
-    unsigned DstBaseLane, SrcBaseLane;
-    if (!getQRSuperAndBaseLane(DstReg, DstSuper, DstBaseLane) ||
-        !getQRSuperAndBaseLane(SrcReg, SrcSuper, SrcBaseLane))
-      llvm_unreachable("Unexpected QR_64 register without QR super-register");
-
-    LiveRegUnits UsedRegs(*TRI);
-    UsedRegs.addLiveOuts(MBB);
-    for (auto I = MBB.end(); I != MBBI;) {
-      --I;
-      if (I != MBBI)
-        UsedRegs.stepBackward(*I);
-    }
-
-    LivePhysRegs DefinedRegs(*TRI);
-    DefinedRegs.addLiveIns(MBB);
-    SmallVector<std::pair<MCPhysReg, const MachineOperand *>, 2> Clobbers;
-    for (auto I = MBB.begin(); I != MBBI; ++I) {
-      DefinedRegs.stepForward(*I, Clobbers);
-      Clobbers.clear();
-    }
-
-    Register DstOther = TRI->getSubReg(
-        DstSuper, DstBaseLane ? RISCV::sub_qr_64 : RISCV::sub_qr_64_hi);
-    bool DstOtherDead =
-        !DefinedRegs.contains(DstOther) || UsedRegs.available(DstOther);
-
-    if (DstBaseLane == SrcBaseLane && DstOtherDead) {
-      BuildMI(MBB, MBBI, DL, TII.get(STI.getESPOrqOpcode()), DstSuper)
-          .addReg(SrcSuper)
-          .addReg(SrcSuper);
-      return true;
-    }
-
-    if (MBBI != MBB.end())
-      UsedRegs.stepBackward(*MBBI);
-    Register Scratch;
-    for (Register Cand :
-         {RISCV::X24, RISCV::X25, RISCV::X26, RISCV::X27, RISCV::X28,
-          RISCV::X29, RISCV::X30, RISCV::X31, RISCV::X8, RISCV::X9, RISCV::X10,
-          RISCV::X11, RISCV::X12, RISCV::X13, RISCV::X14, RISCV::X15}) {
-      if (UsedRegs.available(Cand)) {
-        Scratch = Cand;
-        break;
-      }
-    }
-    if (!Scratch)
-      report_fatal_error("no free GPRPIE scratch register for ESPV QR_64 copy");
-
-    for (unsigned Lane = 0; Lane != 2; ++Lane) {
-      RegState DstUseState = Lane == 0 && DstOtherDead && DstSuper != SrcSuper
-                                 ? RegState::Undef
-                                 : RegState::NoFlags;
-      BuildMI(MBB, MBBI, DL,
-              TII.get(IsV2P2 ? RISCV::ESP_MOVI_32_A_2P2 : RISCV::ESP_MOVI_32_A),
-              Scratch)
-          .addReg(SrcSuper)
-          .addImm(SrcBaseLane + Lane);
-      if (IsV2P2) {
-        // The 2.2 def has no tied input but only writes one lane; the
-        // implicit use keeps the other lanes live through the write.
-        BuildMI(MBB, MBBI, DL, TII.get(RISCV::ESP_MOVI_32_Q_2P2), DstSuper)
-            .addReg(Scratch, RegState::Kill)
-            .addImm(DstBaseLane + Lane)
-            .addReg(DstSuper, RegState::Implicit | DstUseState);
-        continue;
-      }
-      BuildMI(MBB, MBBI, DL, TII.get(RISCV::ESP_MOVI_32_Q), DstSuper)
-          .addReg(DstSuper, DstUseState)
-          .addReg(Scratch, RegState::Kill)
-          .addImm(DstBaseLane + Lane);
-    }
+    copyESPQR64Half(TII, STI, MBB, MBBI, DL, DstReg, SrcReg,
+                    /*KeepDstOther=*/false);
     return true;
   }
 
