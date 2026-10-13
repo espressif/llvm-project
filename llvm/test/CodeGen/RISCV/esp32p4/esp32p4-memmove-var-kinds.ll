@@ -19,13 +19,17 @@ entry:
   ret void
 }
 
-; dst8/src16: vld.128 + vst.128
+; dst8/src16: dst is only Align(8), so every store is vst.h.64/vst.l.64; a
+; vst.128 to dst is misaligned and wrong with CFG.mis_st = 0.
 define void @test_var_dst8_src16(ptr align 8 %a, ptr align 16 %b, i32 %size) {
 ; CHECK-LABEL: define void @test_var_dst8_src16(
 ; CHECK:       [[IS_SMALL:%.*]] = icmp ult i32 [[SIZE:%.*]], 16
 ; CHECK:       [[IS_MEDIUM:%.*]] = icmp ult i32 [[SIZE]], 128
-; CHECK:       call {{.*}} @llvm.riscv.esp.vld.128.ip(
-; CHECK:       call {{.*}} @llvm.riscv.esp.vst.128.ip(
+; CHECK-NOT:   @llvm.riscv.esp.vst.128.ip(
+; CHECK:       call {{.*}} @llvm.riscv.esp.vld.h.64.ip(
+; CHECK:       call {{.*}} @llvm.riscv.esp.vst.h.64.ip(
+; CHECK:       call {{.*}} @llvm.riscv.esp.vst.l.64.ip(
+; CHECK-NOT:   @llvm.riscv.esp.vst.128.ip(
 ; CHECK-NOT:   unalign.is.small
 ;
 entry:

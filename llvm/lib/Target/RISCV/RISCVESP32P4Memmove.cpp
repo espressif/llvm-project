@@ -1690,10 +1690,9 @@ void RISCVESP32P4MemmovePass::generateCorrectBackwardCopyDst16Src16(
         DstByteOff = Builder.getInt32(0);
         break;
       case MemmoveKind::Dst8Src16_Var:
-        // Full vld.128 + vst.128 block covers 16 bytes at dst from block start
-        // (same as dst16/src16); do not offset dst by +8.
+        // Dst is only Align(8): vst.h/vst.l from the high half of the block.
         SrcByteOff = Builder.getInt32(0);
-        DstByteOff = Builder.getInt32(0);
+        DstByteOff = Builder.getInt32(8);
         break;
       case MemmoveKind::Dst8Src8_Var:
         SrcByteOff = Builder.getInt32(8);
@@ -1731,9 +1730,12 @@ void RISCVESP32P4MemmovePass::generateCorrectBackwardCopyDst16Src16(
       Value *NewDstAddr = nullptr;
       switch (Kind) {
       case MemmoveKind::Dst16Src16_Var:
-      case MemmoveKind::Dst8Src16_Var:
         std::tie(NewSrcAddr, NewDstAddr) = createEspVld128IpMThenVst128IpM(
             Builder, CurrentSrcAddr, CurrentDstAddr, -16);
+        break;
+      case MemmoveKind::Dst8Src16_Var:
+        std::tie(NewSrcAddr, NewDstAddr) = emitBackwardDst8Src16OneBlock_Ptr(
+            Builder, CurrentSrcAddr, CurrentDstAddr);
         break;
       case MemmoveKind::Dst16Src8_Var:
         std::tie(NewSrcAddr, NewDstAddr) = emitBackwardDst16Src8OneBlock_Ptr(
@@ -2135,12 +2137,19 @@ void RISCVESP32P4MemmovePass::generateRuntime128BlocksBackwardCopy(
 
     switch (Kind) {
     case MemmoveKind::Dst16Src16_Var:
-    case MemmoveKind::Dst8Src16_Var:
       // vld.128/vst.128 steps of -16: both pointers at slice end - 16 (112).
       CurrentBlockSrcEnd = Builder.CreateAdd(
           CurrentBlockStart, Builder.getInt32(112), "current.block.src.end16");
       CurrentBlockDstEnd = Builder.CreateAdd(
           CurrentBlockStart, Builder.getInt32(112), "current.block.dst.end16");
+      break;
+
+    case MemmoveKind::Dst8Src16_Var:
+      // Src 16B / dst 8B: src at slice end - 16 (112), dst high half (120).
+      CurrentBlockSrcEnd = Builder.CreateAdd(
+          CurrentBlockStart, Builder.getInt32(112), "current.block.src.end16");
+      CurrentBlockDstEnd = Builder.CreateAdd(
+          CurrentBlockStart, Builder.getInt32(120), "current.block.dst.end8");
       break;
 
     case MemmoveKind::Dst16Src8_Var:
@@ -2170,14 +2179,24 @@ void RISCVESP32P4MemmovePass::generateRuntime128BlocksBackwardCopy(
         Builder.getInt8Ty(), Dst, CurrentBlockDstEnd, "block128.dst.end");
 
     switch (Kind) {
-    case MemmoveKind::Dst16Src16_Var:
-    case MemmoveKind::Dst8Src16_Var: {
+    case MemmoveKind::Dst16Src16_Var: {
       Value *WorkingSrcPtr = Block128SrcEnd;
       Value *WorkingDstPtr = Block128DstEnd;
       for (int I = 0; I < 8; ++I) {
         std::tie(WorkingSrcPtr, WorkingDstPtr) =
             createEspVld128IpMThenVst128IpM(Builder, WorkingSrcPtr,
                                             WorkingDstPtr, -16);
+      }
+      break;
+    }
+
+    case MemmoveKind::Dst8Src16_Var: {
+      Value *WorkingSrcPtr = Block128SrcEnd;
+      Value *WorkingDstPtr = Block128DstEnd;
+      for (int I = 0; I < 8; ++I) {
+        std::tie(WorkingSrcPtr, WorkingDstPtr) =
+            emitBackwardDst8Src16OneBlock_Ptr(Builder, WorkingSrcPtr,
+                                              WorkingDstPtr);
       }
       break;
     }
@@ -2242,10 +2261,10 @@ void RISCVESP32P4MemmovePass::generateRuntime16BlocksBackwardCopy(
     break;
 
   case MemmoveKind::Dst8Src16_Var:
-    // vld.128 + vst.128 covers 16 bytes at block start for both src and dst.
+    // Src 16-byte aligned: block start. Dst 8-byte aligned: high 8 bytes.
     SrcAddrOffset = Builder.getInt32(0);
-    DstAddrOffset = Builder.getInt32(0);
-    UseHighLowPattern = false;
+    DstAddrOffset = Builder.getInt32(8);
+    UseHighLowPattern = true;
     break;
 
   case MemmoveKind::Dst8Src8_Var:
@@ -2314,12 +2333,13 @@ void RISCVESP32P4MemmovePass::generateRuntime16BlocksBackwardCopy(
     if (UseHighLowPattern) {
       if (Kind == MemmoveKind::Dst16Src8_Var) {
         emitBackwardDst16Src8OneBlock_Ptr(Builder, CurrentSrc, CurrentDst);
+      } else if (Kind == MemmoveKind::Dst8Src16_Var) {
+        emitBackwardDst8Src16OneBlock_Ptr(Builder, CurrentSrc, CurrentDst);
       } else { // Dst8Src8_Var
         emitBackwardDst8Src8OneBlock_Ptr(Builder, CurrentSrc, CurrentDst);
       }
     } else {
-      if (Kind == MemmoveKind::Dst16Src16_Var ||
-          Kind == MemmoveKind::Dst8Src16_Var) {
+      if (Kind == MemmoveKind::Dst16Src16_Var) {
         // .m: ptr in/out
         createEspVld128IpMThenVst128IpM(Builder, CurrentSrc, CurrentDst, -16);
       } else {
