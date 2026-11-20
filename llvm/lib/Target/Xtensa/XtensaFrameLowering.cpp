@@ -366,41 +366,32 @@ void XtensaFrameLowering::determineCalleeSaves(MachineFunction &MF,
 
 void XtensaFrameLowering::processFunctionBeforeFrameFinalized(
     MachineFunction &MF, RegScavenger *RS) const {
-  // Presence of SPILL_* pseudo-instructions requires spill slots
-  int NeedRegs = 0;
-
-  NeedRegs = std::min(16, NeedRegs);
-
-  // In WindowedABI mode add register scavenging slot
-  // FIXME: It may be posssible to add spill slot by more optimal way
-  if (STI.isWindowedABI() &&
-      ((MF.getFrameInfo().estimateStackSize(MF) > STACK_SIZE_THRESHOLD) ||
-      (NeedRegs > 0))) {
-    MachineFrameInfo &MFI = MF.getFrameInfo();
-    const TargetRegisterClass &RC = Xtensa::ARRegClass;
-    const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
-    unsigned Size = TRI.getSpillSize(RC);
-    Align Alignment = TRI.getSpillAlign(RC);
-    // If NeedsRegs == 0, we still need a spill slot
-    for (int i = 0; i <= NeedRegs; i++)
-      RS->addScavengingFrameIndex(
-          MFI.CreateStackObject(Size, Alignment, false));
-    return;
-  }
 
   // Set scavenging frame index if necessary.
   MachineFrameInfo &MFI = MF.getFrameInfo();
   uint64_t MaxSPOffset = MFI.estimateStackSize(MF);
   auto *XtensaFI = MF.getInfo<XtensaMachineFunctionInfo>();
+  bool IsStackLarge = false;
+  bool NoReservedCallFrame = false;
+  bool IsLargeFunction = false;
   unsigned ScavSlotsNum = 0;
 
-  if (!isInt<12>(MaxSPOffset))
-    ScavSlotsNum = 1;
+  // In WindowedABI mode add register scavenging slot for large stack
+  // FIXME: It may be possible to add spill slot by more optimal way
+  if ((STI.isWindowedABI() && MaxSPOffset > STACK_SIZE_THRESHOLD) ||
+      !isInt<12>(MaxSPOffset))
+    IsStackLarge = true;
+
+  // Without a reserved call frame, adjusting SP around a call with stack
+  // arguments needs a scratch register.
+  if (!hasReservedCallFrame(MF) && MFI.getMaxCallFrameSize() > 0)
+    NoReservedCallFrame = true;
 
   // Far branches over 18-bit offset require a spill slot for scratch register.
-  bool IsLargeFunction = !isInt<18>(MF.estimateFunctionSizeInBytes());
-  if (IsLargeFunction)
-    ScavSlotsNum = std::max(ScavSlotsNum, 1u);
+  IsLargeFunction = !isInt<18>(MF.estimateFunctionSizeInBytes());
+
+  if (IsLargeFunction || NoReservedCallFrame || IsStackLarge)
+    ScavSlotsNum = 1;
 
   const TargetRegisterClass &RC = Xtensa::ARRegClass;
   unsigned Size = TRI->getSpillSize(RC);

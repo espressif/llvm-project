@@ -50,10 +50,10 @@ define ptr @test_simple_alloca(i32 %numelts, i32 %a, i32 %b, i32 %c, i32 %d, i32
 ; XTENSA-WINDOWED-LABEL: test_simple_alloca:
 ; XTENSA-WINDOWED:         .cfi_startproc
 ; XTENSA-WINDOWED-NEXT:  # %bb.0:
-; XTENSA-WINDOWED-NEXT:    entry a1, 32
+; XTENSA-WINDOWED-NEXT:    entry a1, 48
 ; XTENSA-WINDOWED-NEXT:    or a8, a7, a7
 ; XTENSA-WINDOWED-NEXT:    or a7, a1, a1
-; XTENSA-WINDOWED-NEXT:    .cfi_def_cfa a7, 32
+; XTENSA-WINDOWED-NEXT:    .cfi_def_cfa a7, 48
 ; XTENSA-WINDOWED-NEXT:    or a14, a6, a6
 ; XTENSA-WINDOWED-NEXT:    or a13, a5, a5
 ; XTENSA-WINDOWED-NEXT:    or a12, a4, a4
@@ -69,7 +69,7 @@ define ptr @test_simple_alloca(i32 %numelts, i32 %a, i32 %b, i32 %c, i32 %d, i32
 ; XTENSA-WINDOWED-NEXT:    or a2, a1, a1
 ; XTENSA-WINDOWED-NEXT:    addi a9, a1, -16
 ; XTENSA-WINDOWED-NEXT:    movsp a1, a9
-; XTENSA-WINDOWED-NEXT:    l32i a9, a7, 32
+; XTENSA-WINDOWED-NEXT:    l32i a9, a7, 48
 ; XTENSA-WINDOWED-NEXT:    s32i a9, a1, 0
 ; XTENSA-WINDOWED-NEXT:    l32r a9, .LCPI0_0
 ; XTENSA-WINDOWED-NEXT:    or a10, a2, a2
