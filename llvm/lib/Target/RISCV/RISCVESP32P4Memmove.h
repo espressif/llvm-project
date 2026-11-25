@@ -35,6 +35,8 @@
 
 namespace llvm {
 
+class RISCVTargetMachine;
+
 extern cl::opt<bool> EnableRISCVESP32P4Memmove;
 extern cl::opt<bool> EnableEsp32P4MemOpt;
 
@@ -108,6 +110,7 @@ struct RISCVESP32P4MemmovePass : PassInfoMixin<RISCVESP32P4MemmovePass> {
         : MinSize(MinSize), BackwardGenerator(std::move(BackGen)) {}
   };
 
+  const RISCVTargetMachine *TM = nullptr;
   TargetLibraryInfo *TLI = nullptr;
   AAResults *AA = nullptr;
   AssumptionCache *AC = nullptr;
@@ -122,6 +125,8 @@ struct RISCVESP32P4MemmovePass : PassInfoMixin<RISCVESP32P4MemmovePass> {
   uint64_t Len = 0;
   Value *SizeValue = nullptr;
   bool ChangedCFG = false;
+
+  explicit RISCVESP32P4MemmovePass(const RISCVTargetMachine *TM) : TM(TM) {}
 
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
   static bool isRequired() { return true; }

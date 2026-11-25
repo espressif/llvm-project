@@ -703,8 +703,8 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
   });
 
   PB.registerPipelineParsingCallback(
-      [](StringRef Name, FunctionPassManager &FPM,
-         ArrayRef<PassBuilder::PipelineElement>) {
+      [this](StringRef Name, FunctionPassManager &FPM,
+             ArrayRef<PassBuilder::PipelineElement>) {
         if (Name == "riscv-split-loop-by-length") {
           FPM.addPass(RISCVSplitLoopByLengthPass());
           return true;
@@ -722,11 +722,11 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
           return true;
         }
         if (Name == "riscv-esp32-p4-memmove") {
-          FPM.addPass(RISCVESP32P4MemmovePass());
+          FPM.addPass(RISCVESP32P4MemmovePass(this));
           return true;
         }
         if (Name == "riscv-esp32-p4-mem-intrin") {
-          FPM.addPass(RISCVEsp32P4MemIntrinPass());
+          FPM.addPass(RISCVEsp32P4MemIntrinPass(this));
           return true;
         }
         if (Name == "riscv-int-loop-unroll-and-remainder") {
@@ -764,9 +764,9 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
         }
         return false;
       });
-  PB.registerOptimizerLastEPCallback([](ModulePassManager &PM,
-                                        OptimizationLevel Level,
-                                        ThinOrFullLTOPhase Phase) {
+  PB.registerOptimizerLastEPCallback([this](ModulePassManager &PM,
+                                            OptimizationLevel Level,
+                                            ThinOrFullLTOPhase Phase) {
     if (EnableEsp32P4Optimize &&
         (Level == OptimizationLevel::O3 || Level == OptimizationLevel::O2)) {
       EnableRISCVSplitLoopByLength = true;
@@ -785,9 +785,9 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
       // Bundle enables both; memmove runs first (same order as with the
       // individual flags).
       if (EnableRISCVESP32P4Memmove || EnableEsp32P4MemOpt)
-        FPM.addPass(RISCVESP32P4MemmovePass());
+        FPM.addPass(RISCVESP32P4MemmovePass(this));
       if (EnableRISCVEsp32P4MemIntrin || EnableEsp32P4MemOpt)
-        FPM.addPass(RISCVEsp32P4MemIntrinPass());
+        FPM.addPass(RISCVEsp32P4MemIntrinPass(this));
       PM.addPass(createModuleToFunctionPassAdaptor(std::move(FPM)));
     }
   });

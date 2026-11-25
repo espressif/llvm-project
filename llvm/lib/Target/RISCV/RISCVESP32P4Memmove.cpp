@@ -7,6 +7,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "RISCVESP32P4Memmove.h"
+#include "RISCVSubtarget.h"
+#include "RISCVTargetMachine.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/MDBuilder.h"
@@ -556,6 +558,8 @@ bool RISCVESP32P4MemmovePass::runImpl(Function &F, TargetLibraryInfo *TLI_,
 PreservedAnalyses RISCVESP32P4MemmovePass::run(Function &F,
                                                FunctionAnalysisManager &AM) {
   if (!EnableRISCVESP32P4Memmove && !EnableEsp32P4MemOpt)
+    return PreservedAnalyses::all();
+  if (!TM || !TM->getSubtargetImpl(F)->hasESPVTargetLowering())
     return PreservedAnalyses::all();
 
   auto &TLI = AM.getResult<TargetLibraryAnalysis>(F);

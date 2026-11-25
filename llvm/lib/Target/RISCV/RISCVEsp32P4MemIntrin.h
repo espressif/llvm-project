@@ -163,6 +163,7 @@ class MemorySSA;
 class MemorySSAUpdater;
 class MemSetInst;
 class PostDominatorTree;
+class RISCVTargetMachine;
 class StoreInst;
 class TargetLibraryInfo;
 class TypeSize;
@@ -355,7 +356,11 @@ public:
 struct RISCVEsp32P4MemIntrinPass
     : public PassInfoMixin<RISCVEsp32P4MemIntrinPass>,
       public RISCVEsp32P4MemIntrin {
+  const RISCVTargetMachine *TM = nullptr;
+
 public:
+  explicit RISCVEsp32P4MemIntrinPass(const RISCVTargetMachine *TM) : TM(TM) {}
+
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
   static bool isRequired() { return true; }
 

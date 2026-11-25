@@ -33,6 +33,8 @@
 //
 //===----------------------------------------------------------------------===//
 #include "RISCVEsp32P4MemIntrin.h"
+#include "RISCVSubtarget.h"
+#include "RISCVTargetMachine.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/IntrinsicsRISCV.h"
 #include "llvm/IR/Verifier.h"
@@ -3019,6 +3021,8 @@ bool RISCVEsp32P4MemIntrinPass::runImpl(Function &F, TargetLibraryInfo *TLI_,
 PreservedAnalyses RISCVEsp32P4MemIntrinPass::run(Function &F,
                                                  FunctionAnalysisManager &AM) {
   if (!EnableRISCVEsp32P4MemIntrin && !EnableEsp32P4MemOpt)
+    return PreservedAnalyses::all();
+  if (!TM || !TM->getSubtargetImpl(F)->hasESPVTargetLowering())
     return PreservedAnalyses::all();
 
   TheModule = F.getParent();
