@@ -697,7 +697,7 @@ static Loop *cloneLoopWithControlFlow(Loop *OriginalLoop, Function *F,
 /// Main function to run the RISCVSplitLoopByLength pass
 PreservedAnalyses RISCVSplitLoopByLengthPass::run(Function &F,
                                                   FunctionAnalysisManager &AM) {
-  if (!EnableRISCVSplitLoopByLength)
+  if (!ForceEnable && !EnableRISCVSplitLoopByLength)
     return PreservedAnalyses::all();
 
   if (verifyFunction(F, &llvm::errs())) {

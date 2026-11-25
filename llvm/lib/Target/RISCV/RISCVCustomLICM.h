@@ -44,7 +44,10 @@ public:
 
 /// Pass that performs custom loop invariant code motion for RISC-V targets.
 struct RISCVCustomLICMPass : public PassInfoMixin<RISCVCustomLICMPass> {
-  RISCVCustomLICMPass() {}
+  bool ForceEnable = false;
+
+  explicit RISCVCustomLICMPass(bool ForceEnable = false)
+      : ForceEnable(ForceEnable) {}
 
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
 

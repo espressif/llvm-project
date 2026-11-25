@@ -1557,7 +1557,7 @@ bool RISCVCustomLICMPass::applyOptimizationStrategies(
 // Simplified main entry function
 PreservedAnalyses RISCVCustomLICMPass::run(Function &F,
                                            FunctionAnalysisManager &FAM) {
-  if (!EnableRISCVCustomLICM) {
+  if (!ForceEnable && !EnableRISCVCustomLICM) {
     LLVM_DEBUG(dbgs() << "RISCVCustomLICM disabled, skipping function: "
                       << F.getName() << "\n");
     return PreservedAnalyses::all();

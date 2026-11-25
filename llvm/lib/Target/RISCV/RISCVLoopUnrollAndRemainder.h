@@ -44,7 +44,10 @@ class Function;
 
 struct RISCVLoopUnrollAndRemainderPass
     : public PassInfoMixin<RISCVLoopUnrollAndRemainderPass> {
-  RISCVLoopUnrollAndRemainderPass() {}
+  bool ForceEnable = false;
+
+  explicit RISCVLoopUnrollAndRemainderPass(bool ForceEnable = false)
+      : ForceEnable(ForceEnable) {}
 
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
 

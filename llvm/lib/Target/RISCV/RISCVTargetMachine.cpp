@@ -769,13 +769,10 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
                                             ThinOrFullLTOPhase Phase) {
     if (EnableEsp32P4Optimize &&
         (Level == OptimizationLevel::O3 || Level == OptimizationLevel::O2)) {
-      EnableRISCVSplitLoopByLength = true;
-      EnableRISCVCustomLICM = true;
-      EnableRISCVLoopUnrollAndRemainder = true;
       FunctionPassManager FPM;
-      FPM.addPass(RISCVSplitLoopByLengthPass());
-      FPM.addPass(RISCVCustomLICMPass());
-      FPM.addPass(RISCVLoopUnrollAndRemainderPass());
+      FPM.addPass(RISCVSplitLoopByLengthPass(/*ForceEnable=*/true));
+      FPM.addPass(RISCVCustomLICMPass(/*ForceEnable=*/true));
+      FPM.addPass(RISCVLoopUnrollAndRemainderPass(/*ForceEnable=*/true));
       PM.addPass(createModuleToFunctionPassAdaptor(std::move(FPM)));
     }
     // Defer memopt expansion past ThinLTO pre-link so memcpy/memmove intrinsics

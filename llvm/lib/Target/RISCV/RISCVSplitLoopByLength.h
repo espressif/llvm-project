@@ -44,9 +44,11 @@ extern cl::opt<bool> EnableRISCVSplitLoopByLength;
 /// utilization of ESP32-P4 specific loop setup instructions.
 struct RISCVSplitLoopByLengthPass
     : public PassInfoMixin<RISCVSplitLoopByLengthPass> {
+  bool ForceEnable = false;
 
-  /// Default constructor
-  RISCVSplitLoopByLengthPass() = default;
+  /// Constructor
+  explicit RISCVSplitLoopByLengthPass(bool ForceEnable = false)
+      : ForceEnable(ForceEnable) {}
 
   /// Run the pass on the given function
   /// \param F The function to transform

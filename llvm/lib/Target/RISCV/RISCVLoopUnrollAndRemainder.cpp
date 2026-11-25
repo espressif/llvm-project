@@ -6897,7 +6897,7 @@ void DspsF32Fft2rLargeUnroller::postUnrollDspsFft2rFc32(
 
 PreservedAnalyses
 RISCVLoopUnrollAndRemainderPass::run(Function &F, FunctionAnalysisManager &AM) {
-  if (!EnableRISCVLoopUnrollAndRemainder || F.arg_empty())
+  if ((!ForceEnable && !EnableRISCVLoopUnrollAndRemainder) || F.arg_empty())
     return PreservedAnalyses::all();
 
   addnoalias(F);
