@@ -28,6 +28,21 @@ namespace RISCV {
 bool getESPVTgtMemIntrinsic(TargetLowering::IntrinsicInfo &Info,
                             const CallBase &I, unsigned Intrinsic);
 
+/// Placeholder scaffold hook for ESPV aligned constant-size memcpy/memmove
+/// lowering. Always returns MVT::Other until implemented in the follow-up MR.
+EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
+                            const AttributeList &FuncAttributes);
+
+/// Placeholder scaffold hook for ESPV optimal memop lowering. Currently
+/// forwards unconditionally to TargetLowering::findOptimalMemOpLowering.
+bool findESPVOptimalMemOpLowering(
+    const TargetLowering &TLI, LLVMContext &Context, std::vector<EVT> &MemOps,
+    unsigned Limit, const MemOp &Op, unsigned DstAS, unsigned SrcAS,
+    const AttributeList &FuncAttributes, EVT *LargestVT);
+
+/// Return false if DAGCombiner must not merge stores into \p MemVT for ESPV.
+bool canESPVMergeStoresTo(unsigned AS, EVT MemVT, const MachineFunction &MF);
+
 // ESPV intrinsic lowering functions
 SDValue lowerESPVIntrinsicWOChain(SDValue Op, SelectionDAG &DAG,
                                   const RISCVSubtarget &Subtarget);

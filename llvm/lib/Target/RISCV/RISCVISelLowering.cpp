@@ -3327,12 +3327,8 @@ bool RISCVTargetLowering::mergeStoresAfterLegalization(EVT VT) const {
 
 bool RISCVTargetLowering::canMergeStoresTo(unsigned AS, EVT MemVT,
                                            const MachineFunction &MF) const {
-  // DAGCombiner can merge two 128-bit ESPV loads/stores into one v32i8
-  // (256-bit) memory op. There is no single native 256-bit load/store; v32i8 is
-  // lowered via Custom LOAD/STORE. Blocking wide merge keeps 128-bit ops and
-  // avoids legalization/assert issues on store-of-load chains.
-  if (Subtarget.hasESPVTargetLowering() && MemVT.isVector() &&
-      MemVT.getSizeInBits() > 128)
+  if (Subtarget.hasESPVTargetLowering() &&
+      !RISCV::canESPVMergeStoresTo(AS, MemVT, MF))
     return false;
   return TargetLowering::canMergeStoresTo(AS, MemVT, MF);
 }
@@ -28287,8 +28283,11 @@ bool RISCVTargetLowering::allowsMisalignedMemoryAccesses(
 EVT RISCVTargetLowering::getOptimalMemOpType(
     LLVMContext &Context, const MemOp &Op,
     const AttributeList &FuncAttributes) const {
-  if (!Subtarget.hasVInstructions())
+  if (!Subtarget.hasVInstructions()) {
+    if (Subtarget.hasESPVTargetLowering())
+      return RISCV::getESPVOptimalMemOpType(Context, Op, FuncAttributes);
     return MVT::Other;
+  }
 
   if (FuncAttributes.hasFnAttr(Attribute::NoImplicitFloat))
     return MVT::Other;
@@ -28333,6 +28332,18 @@ EVT RISCVTargetLowering::getOptimalMemOpType(
     PreferredVT = MVT::getIntegerVT(RequiredAlign.value() * 8);
   }
   return MVT::getVectorVT(PreferredVT, MinVLenInBytes/PreferredVT.getStoreSize());
+}
+
+bool RISCVTargetLowering::findOptimalMemOpLowering(
+    LLVMContext &Context, std::vector<EVT> &MemOps, unsigned Limit,
+    const MemOp &Op, unsigned DstAS, unsigned SrcAS,
+    const AttributeList &FuncAttributes, EVT *LargestVT) const {
+  if (Subtarget.hasESPVTargetLowering())
+    return RISCV::findESPVOptimalMemOpLowering(*this, Context, MemOps, Limit,
+                                               Op, DstAS, SrcAS, FuncAttributes,
+                                               LargestVT);
+  return TargetLowering::findOptimalMemOpLowering(
+      Context, MemOps, Limit, Op, DstAS, SrcAS, FuncAttributes, LargestVT);
 }
 
 bool RISCVTargetLowering::splitValueIntoRegisterParts(

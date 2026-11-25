@@ -23,6 +23,7 @@
 #include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicsRISCV.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
 #include <cassert>
@@ -5507,6 +5508,41 @@ bool espvVectorMemRequiresNaturalAlignment(bool HasESPVTargetLowering, EVT VT,
     return true;
   }
   return false;
+}
+
+static cl::opt<bool>
+    EnableESPVISelMemOp("riscv-espv-isel-memop", cl::Hidden, cl::init(false),
+                        cl::desc("Enable ESPV ISel memop lowering hooks"));
+
+EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
+                            const AttributeList &FuncAttributes) {
+  (void)Context;
+  (void)Op;
+  (void)FuncAttributes;
+  if (!EnableESPVISelMemOp)
+    return MVT::Other;
+  return MVT::Other;
+}
+
+bool findESPVOptimalMemOpLowering(
+    const TargetLowering &TLI, LLVMContext &Context, std::vector<EVT> &MemOps,
+    unsigned Limit, const MemOp &Op, unsigned DstAS, unsigned SrcAS,
+    const AttributeList &FuncAttributes, EVT *LargestVT) {
+  (void)EnableESPVISelMemOp;
+  return TLI.TargetLowering::findOptimalMemOpLowering(
+      Context, MemOps, Limit, Op, DstAS, SrcAS, FuncAttributes, LargestVT);
+}
+
+bool canESPVMergeStoresTo(unsigned AS, EVT MemVT, const MachineFunction &MF) {
+  (void)AS;
+  (void)MF;
+  if (!MemVT.isVector())
+    return true;
+  if (MemVT.getSizeInBits() > 128)
+    return false;
+  if (!EnableESPVISelMemOp)
+    return true;
+  return true;
 }
 } // namespace RISCV
 } // namespace llvm
