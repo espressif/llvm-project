@@ -35,6 +35,8 @@
 #include "RISCVEsp32P4MemIntrin.h"
 #include "RISCVSubtarget.h"
 #include "RISCVTargetMachine.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/IntrinsicsRISCV.h"
 #include "llvm/IR/Verifier.h"
@@ -63,12 +65,54 @@ static bool helperCallTypesMatch(Function *F, Value *DstAddr, Value *SrcAddr,
          FTy->getParamType(2) == Size->getType();
 }
 
+static constexpr StringRef TargetAttrKinds[] = {"target-cpu", "target-features",
+                                                "tune-cpu"};
+
+// Helpers must share the caller's subtarget: AlwaysInliner rejects mismatched
+// target attributes, and out-of-line helpers must still select PIE intrinsics.
+static void copyTargetAttrs(Function *Helper, const Function *Caller) {
+  for (StringRef Kind : TargetAttrKinds)
+    if (Caller->hasFnAttribute(Kind))
+      Helper->addFnAttr(Caller->getFnAttribute(Kind));
+}
+
+static bool targetAttrsMatch(const Function *Helper, const Function *Caller) {
+  for (StringRef Kind : TargetAttrKinds) {
+    bool HasH = Helper->hasFnAttribute(Kind);
+    bool HasC = Caller->hasFnAttribute(Kind);
+    if (HasH != HasC)
+      return false;
+    if (HasH && Helper->getFnAttribute(Kind) != Caller->getFnAttribute(Kind))
+      return false;
+  }
+  return true;
+}
+
+static Function *findMatchingHelper(Module *M, StringRef BaseName,
+                                    const Function *Caller) {
+  auto IsUniquifiedName = [BaseName](StringRef Name) {
+    if (Name == BaseName)
+      return true;
+    if (!Name.starts_with(BaseName) || Name.size() <= BaseName.size() + 1 ||
+        Name[BaseName.size()] != '.')
+      return false;
+    return all_of(Name.drop_front(BaseName.size() + 1), isDigit);
+  };
+  for (Function &F : *M) {
+    if (F.isDeclaration() || !F.hasInternalLinkage())
+      continue;
+    if (IsUniquifiedName(F.getName()) && targetAttrsMatch(&F, Caller))
+      return &F;
+  }
+  return nullptr;
+}
+
 bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
     MemCpyInst *M, IRBuilder<> &Builder, const std::string &FuncName,
     Value *DstAddr, Value *SrcAddr, Value *Size) {
-
-  // Check if function exists in TheModule
-  if (Function *ExistingFunc = TheModule->getFunction(FuncName)) {
+  // Check if a matching helper exists in TheModule
+  if (Function *ExistingFunc = findMatchingHelper(
+          TheModule, FuncName, Builder.GetInsertBlock()->getParent())) {
     if (!helperCallTypesMatch(ExistingFunc, DstAddr, SrcAddr, Size))
       return false;
     // If function exists, create call directly
@@ -84,9 +128,9 @@ bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
 bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
     IRBuilder<> &Builder, const std::string &FuncName, Value *DstAddr,
     Value *SrcAddr, Value *Size) {
-
-  // Check if function exists in TheModule
-  if (Function *ExistingFunc = TheModule->getFunction(FuncName)) {
+  // Check if a matching helper exists in TheModule
+  if (Function *ExistingFunc = findMatchingHelper(
+          TheModule, FuncName, Builder.GetInsertBlock()->getParent())) {
     if (!helperCallTypesMatch(ExistingFunc, DstAddr, SrcAddr, Size))
       return false;
     // If function exists, create call directly
@@ -123,6 +167,7 @@ Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunction(
 
   // Set function attributes
   MCFunc->addFnAttr(Attribute::NoUnwind);
+  copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
 
   if (isInline) {
     MCFunc->addFnAttr(Attribute::AlwaysInline);
@@ -175,6 +220,7 @@ Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionGeneric(
 
   // Set function attributes
   MCFunc->addFnAttr(Attribute::NoUnwind);
+  copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
 
   if (isInline) {
     MCFunc->addFnAttr(Attribute::AlwaysInline);
@@ -215,6 +261,7 @@ Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionPtrNoSize(
   if (!isInline)
     Call->setTailCallKind(CallInst::TCK_Tail);
   MCFunc->addFnAttr(Attribute::NoUnwind);
+  copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
   MCFunc->addFnAttr(isInline ? Attribute::InlineHint : Attribute::NoInline);
   return MCFunc;
 }
@@ -1571,7 +1618,8 @@ bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignVar(
 
   std::string FuncName = "esp32p4MemCpySrc16DstunalignVar";
 
-  if (Function *ExistingFunc = TheModule->getFunction(FuncName)) {
+  if (Function *ExistingFunc =
+          findMatchingHelper(TheModule, FuncName, M->getFunction())) {
     Builder.CreateCall(ExistingFunc,
                        {Dst, Src, Size, Builder.getInt32(DstAlignValue)});
     M->eraseFromParent();
@@ -1594,6 +1642,7 @@ bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignVar(
   Builder.Insert(TailCall);
 
   HelperFunc->addFnAttr(Attribute::NoUnwind);
+  copyTargetAttrs(HelperFunc, M->getFunction());
   HelperFunc->addFnAttr(Attribute::NoInline);
 
   BasicBlock *EntryBB =
@@ -2314,7 +2363,8 @@ bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16Const16(
       Value *Dst = M->getDest();
 
       std::string FuncName = "esp32p4MemCpySrcunalignedDst16From32To47";
-      if (Function *ExistingFunc = M->getModule()->getFunction(FuncName)) {
+      if (Function *ExistingFunc =
+              findMatchingHelper(M->getModule(), FuncName, M->getFunction())) {
         Builder.CreateCall(ExistingFunc, {Dst, Src});
         M->eraseFromParent();
         return true;
