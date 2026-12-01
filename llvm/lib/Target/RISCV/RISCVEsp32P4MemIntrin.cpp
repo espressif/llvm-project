@@ -48,10 +48,10 @@ using namespace llvm;
 // Command line option to enable the RISCVEsp32P4MemIntrin pass
 cl::opt<bool> llvm::EnableRISCVEsp32P4MemIntrin(
     "riscv-esp32-p4-mem-intrin", cl::init(false),
-    cl::desc("Enable loop unrolling and Remainder specific loop"));
+    cl::desc("Expand memcpy with ESP32-P4 PIE vector instructions"));
 
 static cl::opt<unsigned> MemIntrinUnrollThresholdDefault(
-    "riscv-esp32-p4-mem-intrin-unroll-threshold", cl::init(150), cl::Hidden,
+    "riscv-esp32-p4-mem-intrin-unroll-threshold", cl::init(512), cl::Hidden,
     cl::desc("Maximum memcpy size (in bytes) to fully unroll instead of "
              "generating a loop."));
 
@@ -734,6 +734,8 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
   Value *Dst = M->getDest();
 
   uint64_t Times = Len / ChunkSize;
+  // A block of BlockSize bytes is BlockSize / ChunkSize chunk copies.
+  const unsigned ChunksPerBlock = BlockSize / ChunkSize;
   Value *SrcAddr = nullptr;
   Value *DstAddr = nullptr;
 
@@ -745,17 +747,22 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
     SrcAddr = Src;
     DstAddr = Dst;
 
-    // When totalBlocks loop count exceeds threshold, do not expand using loop
-    if (totalBlocks > MemIntrinUnrollThresholdDefault) {
+    // Copies longer than the threshold (in bytes) use a loop in a helper
+    // function instead of being fully unrolled.
+    if (Len > MemIntrinUnrollThresholdDefault) {
+      // The helper copies the whole range, including the code for the bytes
+      // left after the 128-byte blocks, so it is shared only between copies
+      // with the same remainder.
+      std::string HelperName = FuncName + "Rem" + std::to_string(Remainder);
       // First check if function exists in current TheModule
-      if (useExistingHelperFunction(M, Builder, FuncName, DstAddr, SrcAddr,
+      if (useExistingHelperFunction(M, Builder, HelperName, DstAddr, SrcAddr,
                                     Builder.getInt32(Len))) {
         return true;
       }
 
       // Create loop processing function with ptr args, must not inline
       Function *MCFunc = createMemCpyHelperFunctionPtr(
-          Builder, FuncName, DstAddr, SrcAddr, Builder.getInt32(Len), false);
+          Builder, HelperName, DstAddr, SrcAddr, Builder.getInt32(Len), false);
 
       BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
                  *ForCleanupBB = nullptr;
@@ -767,7 +774,8 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
       Value *Src = ArgIt++;
       Value *Size = ArgIt++;
 
-      Value *Div = FuncBuilder.CreateLShr(Size, FuncBuilder.getInt32(7));
+      Value *Div = FuncBuilder.CreateLShr(
+          Size, FuncBuilder.getInt32(Log2_64(BlockSize)));
       Value *Cmp =
           FuncBuilder.CreateICmpULT(Size, FuncBuilder.getInt32(BlockSize));
       FuncBuilder.CreateCondBr(Cmp, ForCleanupBB, ForBodyBB);
@@ -788,7 +796,8 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
       Value *DstPtrInit = DstPtrLoop;
 
       // Generate instructions based on different load/store styles
-      processDataBlock(FuncBuilder, SrcPtrInit, DstPtrInit, Type, 8);
+      processDataBlock(FuncBuilder, SrcPtrInit, DstPtrInit, Type,
+                       ChunksPerBlock);
       SrcPtrLoop->addIncoming(SrcPtrInit, ForBodyBB);
       DstPtrLoop->addIncoming(DstPtrInit, ForBodyBB);
 
@@ -813,13 +822,18 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
       // The remaining Remainder part is directly generated
       processDataBlock(FuncBuilder, SrcPtrCleanupInit, DstPtrCleanupInit, Type,
                        Times);
+      emitTrailing8Bytes(FuncBuilder, Type, SrcPtrCleanupInit,
+                         DstPtrCleanupInit);
       FuncBuilder.CreateRetVoid();
       setLoopMetadata(ForBodyBB->getTerminator());
+      // The helper did the whole copy; nothing is left for the call site.
+      M->eraseFromParent();
+      return true;
 
     } else {
       // Fully expand
       for (uint64_t I = 0; I < totalBlocks; I++) {
-        processDataBlock(Builder, SrcAddr, DstAddr, Type, 8);
+        processDataBlock(Builder, SrcAddr, DstAddr, Type, ChunksPerBlock);
       }
 
       processDataBlock(Builder, SrcAddr, DstAddr, Type, Times);
@@ -836,6 +850,16 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
   // Process possible additional remaining parts (e.g. src16dst8const8 and
   // src8dst16const8 at the end of the function) This part needs to be added
   // based on actual conditions
+  emitTrailing8Bytes(Builder, Type, SrcAddr, DstAddr);
+  M->eraseFromParent();
+  return true;
+}
+
+// Types whose size is 8 modulo 16 end with one 64-bit half-block.
+void RISCVEsp32P4MemIntrinPass::emitTrailing8Bytes(IRBuilder<> &Builder,
+                                                   MemCpyType Type,
+                                                   Value *&SrcAddr,
+                                                   Value *&DstAddr) {
   switch (Type) {
   case MemCpyType::Src16_Dst16_Const8:
   case MemCpyType::Src8_Dst16_Const8:
@@ -848,8 +872,6 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
   default:
     break;
   }
-  M->eraseFromParent();
-  return true;
 }
 
 // src 16-byte aligned, dst 16-byte aligned, size divisible by 16
@@ -976,63 +998,6 @@ void RISCVEsp32P4MemIntrinPass::handleRemainingBytes(
   CurrentDst = Builder.CreateGEP(I8Ty, CurrentDst, Builder.getInt32(BytesNum));
 }
 
-// it supports 1-15 bytes
-// src  unalign and dst  unalign
-bool RISCVEsp32P4MemIntrinPass::processFromSrcUnalignDstUnalign1To15Const(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  IRBuilder<> Builder(M);
-  Value *OrigSrc = M->getSource(); // Keep original pointers
-  Value *OrigDst = M->getDest();
-  Value *CurrentSrc = OrigSrc; // Pointers to use for copying
-  Value *CurrentDst = OrigDst;
-
-  ConstantInt *LenCI = dyn_cast<ConstantInt>(M->getLength());
-  if (!LenCI)
-    return false;
-  uint64_t Len = LenCI->getZExtValue();
-
-  assert(Len > 0 && Len < 16 && "Len must be between 1 and 15");
-
-  Type *I8Ty = Builder.getInt8Ty();
-  Type *I16Ty = Builder.getInt16Ty();
-  Type *I32Ty = Builder.getInt32Ty();
-  Type *I64Ty = Builder.getInt64Ty();
-  Type *I32PtrTy = Builder.getInt32Ty(); // Type for asm operands
-
-  uint64_t BytesCopied = 0;
-
-  // Handle remaining 8 bytes
-  if (Len - BytesCopied >= 8) {
-    handleRemainingBytes(Builder, I64Ty, I8Ty, CurrentSrc, CurrentDst, 8);
-    BytesCopied += 8;
-  }
-
-  // --- Use LLVM IR to handle remaining bytes (Len - BytesCopied) ---
-
-  // Handle remaining 4 bytes
-  if (Len - BytesCopied >= 4) {
-    handleRemainingBytes(Builder, I32Ty, I8Ty, CurrentSrc, CurrentDst, 4);
-    BytesCopied += 4;
-  }
-
-  // Handle remaining 2 bytes
-  if (Len - BytesCopied >= 2) {
-    handleRemainingBytes(Builder, I16Ty, I8Ty, CurrentSrc, CurrentDst, 2);
-    BytesCopied += 2;
-  }
-
-  // Handle remaining 1 byte
-  if (Len - BytesCopied >= 1) {
-    Value *LoadVal = Builder.CreateAlignedLoad(I8Ty, CurrentSrc, Align(1));
-    Builder.CreateAlignedStore(LoadVal, CurrentDst, Align(1));
-    BytesCopied += 1;
-  }
-
-  // Remove the original memcpy instruction
-  M->eraseFromParent();
-  return true;
-}
-
 // Split len into multiples of 16 and Remainder
 bool RISCVEsp32P4MemIntrinPass::processOtherConstAlign(MemCpyInst *M,
                                                        BasicBlock::iterator &BI,
@@ -1080,18 +1045,6 @@ bool RISCVEsp32P4MemIntrinPass::processSrc8Dst8OtherConst(
 bool RISCVEsp32P4MemIntrinPass::processSrc8Dst16OtherConst(
     MemCpyInst *M, BasicBlock::iterator &BBI) {
   return processOtherConstAlign(M, BBI, 16, 8);
-}
-
-// src unalign, dst 16-byte aligned, size is other constant
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16OtherConst(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processOtherConstAlign(M, BBI, 16, M->getSourceAlign()->value());
-}
-
-// src unalign, dst 8-byte aligned, size is other constant
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst8OtherConst(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processOtherConstAlign(M, BBI, 8, M->getSourceAlign()->value());
 }
 
 // src 16| 8 align, dst 16|8 align , var 1-15
@@ -1608,149 +1561,6 @@ bool RISCVEsp32P4MemIntrinPass::processSrc8Dst8Var(MemCpyInst *M) {
   return processMemCpyWithAlignmentVar(M, "Src8Dst8", 8, 8);
 }
 
-bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignVar(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-  Value *Size = M->getLength();
-
-  std::string FuncName = "esp32p4MemCpySrc16DstunalignVar";
-
-  if (Function *ExistingFunc =
-          findMatchingHelper(TheModule, FuncName, M->getFunction())) {
-    Builder.CreateCall(ExistingFunc,
-                       {Dst, Src, Size, Builder.getInt32(DstAlignValue)});
-    M->eraseFromParent();
-    return true;
-  }
-
-  FunctionType *FuncTy =
-      FunctionType::get(Builder.getVoidTy(),
-                        {Builder.getPtrTy(), Builder.getPtrTy(),
-                         Builder.getInt32Ty(), Builder.getInt32Ty()},
-                        false);
-
-  Function *HelperFunc = Function::Create(FuncTy, GlobalValue::InternalLinkage,
-                                          FuncName, M->getModule());
-
-  Value *CallArgs[] = {Dst, Src, Size, Builder.getInt32(DstAlignValue)};
-  CallInst *TailCall = CallInst::Create(HelperFunc->getFunctionType(),
-                                        HelperFunc, CallArgs, "", nullptr);
-  TailCall->setTailCallKind(CallInst::TCK_Tail);
-  Builder.Insert(TailCall);
-
-  HelperFunc->addFnAttr(Attribute::NoUnwind);
-  copyTargetAttrs(HelperFunc, M->getFunction());
-  HelperFunc->addFnAttr(Attribute::NoInline);
-
-  BasicBlock *EntryBB =
-      BasicBlock::Create(M->getContext(), "entry", HelperFunc);
-  BasicBlock *HandleAlignedHead =
-      BasicBlock::Create(M->getContext(), "handle.head", HelperFunc);
-  BasicBlock *HandleAlignedTail =
-      BasicBlock::Create(M->getContext(), "handle.tail", HelperFunc);
-  BasicBlock *ReturnBB =
-      BasicBlock::Create(M->getContext(), "return", HelperFunc);
-
-  IRBuilder<> FuncBuilder(EntryBB);
-
-  auto ArgIter = HelperFunc->arg_begin();
-  Value *DstArg = ArgIter++;
-  DstArg->setName("dst");
-  Value *SrcArg = ArgIter++;
-  SrcArg->setName("src");
-  Value *SizeArg = ArgIter++;
-  SizeArg->setName("size");
-  Value *DstAlignArg = ArgIter++;
-  DstAlignArg->setName("dst_align");
-
-  Value *HeadSize =
-      FuncBuilder.CreateSub(FuncBuilder.getInt32(16), DstAlignArg, "head.size");
-
-  Value *NeedSplit = FuncBuilder.CreateICmpULT(HeadSize, SizeArg, "need.split");
-  FuncBuilder.CreateCondBr(NeedSplit, HandleAlignedTail, HandleAlignedHead);
-
-  FuncBuilder.SetInsertPoint(HandleAlignedHead);
-  processMemCpyVarFrom1To15(
-      FuncBuilder, "esp32p4MemCpySrcUnalignDstUnalignFrom1To15Opt", DstArg,
-      SrcArg, SizeArg,
-      /*isDstUnaligned*/ true, MemCpyType::SrcUnalign_DstUnalign_Var);
-  FuncBuilder.CreateBr(ReturnBB);
-
-  FuncBuilder.SetInsertPoint(HandleAlignedTail);
-
-  processMemCpyVarFrom1To15(
-      FuncBuilder, "esp32p4MemCpySrcUnalignDstUnalignFrom1To15Opt", DstArg,
-      SrcArg, HeadSize,
-      /*isDstUnaligned*/ true, MemCpyType::SrcUnalign_DstUnalign_Var);
-
-  Value *RemainingBytes =
-      FuncBuilder.CreateSub(SizeArg, HeadSize, "remaining.size");
-
-  Value *DstAlignedPtr = FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), DstArg,
-                                               HeadSize, "dst.aligned.ptr");
-  Value *SrcAlignedPtr = FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), SrcArg,
-                                               HeadSize, "src.aligned.ptr");
-
-  // Use the standard LLVM MemCpy Intrinsic to copy the remaining part (src
-  // 16-byte aligned, dst unaligned)
-  FuncBuilder.CreateMemCpy(DstAlignedPtr, Align(16), SrcAlignedPtr, Align(1),
-                           RemainingBytes);
-
-  FuncBuilder.CreateBr(ReturnBB);
-
-  // --- [3] return block
-  FuncBuilder.SetInsertPoint(ReturnBB);
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
-  return true;
-}
-
-// src 16-byte aligned, dst is unalign, size is other constant
-bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignOtherConst(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 16-byte aligned, dst is unalign, size is divisible by 8
-bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignConst8(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 16-byte aligned, dst is unalign, size is divisible by 16
-bool RISCVEsp32P4MemIntrinPass::processSrc16DstUnalignConst16(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 8-byte aligned, dst unaligned, size divisible by 16
-bool RISCVEsp32P4MemIntrinPass::processSrc8DstUnalignConst16(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 8-byte aligned, dst unaligned, size divisible by 8
-bool RISCVEsp32P4MemIntrinPass::processSrc8DstUnalignConst8(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 8-byte aligned, dst unaligned, size is other constant
-bool RISCVEsp32P4MemIntrinPass::processSrc8DstUnalignOtherConst(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
-// src 8-byte aligned, dst unaligned, size is variable
-bool RISCVEsp32P4MemIntrinPass::processSrc8DstUnalignVar(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrc16DstUnalignVar(M, BBI);
-}
-
 // Return the updated src pointer (i32)
 std::tuple<Value *, Value *, Value *>
 RISCVEsp32P4MemIntrin::createEspLd128UsarIp(IRBuilder<> &Builder, Value *Src) {
@@ -1828,1031 +1638,351 @@ void RISCVEsp32P4MemIntrin::createEspSrcQ(IRBuilder<> &Builder, int Index0,
                                      ConstantInt::get(i32Ty, Index0)});
 }
 
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16ConstDiv48(
-    MemCpyInst *M, BasicBlock::iterator &BBI, uint64_t Quotient) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
+//===----------------------------------------------------------------------===//
+// Copies whose source or destination is not 8-byte aligned.
+//
+// Only aligned PIE accesses are emitted, so the result does not depend on the
+// CFG misaligned-access bits (mis_st / mis_ld):
+//   1. peel the head with scalar chunks until the destination is 16-byte
+//      aligned (the head length comes from the run-time address);
+//   2. copy 16-byte blocks. A source that is 16-byte aligned at run time uses
+//      vld/vst. Otherwise SAR_BYTES = src & 15 and aligned loads feed
+//      esp.src.q, which funnel-shifts two neighbouring blocks. Exactly
+//      ceil((r + 16 * Blocks) / 16) source blocks are loaded, so no block that
+//      holds no source byte is touched;
+//   3. copy the 0-15 byte tail with scalar chunks.
+// The body lives in a per-module helper so call sites stay small.
+//===----------------------------------------------------------------------===//
 
-  static int FuncCounter = 0;
-  std::string FuncName = "esp32p4MemCpySrcunalignedDst16Div48Index" +
-                         std::to_string(FuncCounter++);
+static cl::opt<unsigned> MemIntrinUnalignMinSize(
+    "riscv-esp32-p4-mem-intrin-unalign-min-size", cl::init(32), cl::Hidden,
+    cl::desc("Smallest size (in bytes, at least 32) for which a memcpy with an "
+             "unaligned source or destination is expanded with PIE. Smaller "
+             "copies are left to the generic lowering."));
 
-  Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src, false);
+static const char *const MemIntrinSkipMD = "riscv.esp32p4.memintrin.skip";
 
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
+namespace {
+using StateVec = SmallVector<Value *, 4>;
 
-  BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
-             *ForCondCleanupBB = nullptr;
-  createLoopBlocks(MemCpyFunc, EntryBB, ForBodyBB, ForCondCleanupBB);
+/// Emits `if (Count != 0) do { Body } while (--Count);`. The values in `Init`
+/// are carried through the loop; their values after the loop are returned.
+/// `Body` must be straight-line code.
+StateVec
+emitCountedLoop(IRBuilder<> &B, Value *Count, ArrayRef<Value *> Init,
+                function_ref<StateVec(IRBuilder<> &, ArrayRef<Value *>)> Body,
+                const Twine &Name) {
+  Function *F = B.GetInsertBlock()->getParent();
+  LLVMContext &Ctx = B.getContext();
+  Type *CountTy = Count->getType();
+  BasicBlock *Pre = B.GetInsertBlock();
+  BasicBlock *LoopBB = BasicBlock::Create(Ctx, Name + ".loop", F);
+  BasicBlock *ExitBB = BasicBlock::Create(Ctx, Name + ".exit", F);
+  B.CreateCondBr(B.CreateICmpEQ(Count, ConstantInt::get(CountTy, 0)), ExitBB,
+                 LoopBB);
 
-  IRBuilder<> FuncBuilder(EntryBB);
-  Type *PtrTy = FuncBuilder.getPtrTy();
-  Value *SrcPtr = SrcArg;
-  Value *DstPtr = DstArg;
+  B.SetInsertPoint(LoopBB);
+  PHINode *Rem = B.CreatePHI(CountTy, 2, Name + ".rem");
+  Rem->addIncoming(Count, Pre);
+  StateVec Phis;
+  for (Value *V : Init) {
+    PHINode *P = B.CreatePHI(V->getType(), 2, Name + ".state");
+    P->addIncoming(V, Pre);
+    Phis.push_back(P);
+  }
+  StateVec Next = Body(B, Phis);
+  assert(Next.size() == Phis.size() && "loop body must return all state");
+  Value *RemNext = B.CreateSub(Rem, ConstantInt::get(CountTy, 1));
+  Rem->addIncoming(RemNext, LoopBB);
+  for (size_t I = 0; I < Phis.size(); ++I)
+    cast<PHINode>(Phis[I])->addIncoming(Next[I], LoopBB);
+  B.CreateCondBr(B.CreateICmpEQ(RemNext, ConstantInt::get(CountTy, 0)), ExitBB,
+                 LoopBB);
 
-  auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr1;
-  auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr2;
-  FuncBuilder.CreateBr(ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForCondCleanupBB);
-  FuncBuilder.CreateRetVoid();
-
-  FuncBuilder.SetInsertPoint(ForBodyBB);
-  PHINode *LoopCounter =
-      FuncBuilder.CreatePHI(FuncBuilder.getInt32Ty(), 2, "loop.counter");
-  LoopCounter->addIncoming(FuncBuilder.getInt32(0), EntryBB);
-  PHINode *SrcPtrInLoop = FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.in.loop");
-  SrcPtrInLoop->addIncoming(SrcPtr, EntryBB);
-
-  PHINode *DstPtrInLoop = FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.in.loop");
-  DstPtrInLoop->addIncoming(DstPtr, EntryBB);
-
-  Type *V16I8 = VectorType::get(FuncBuilder.getInt8Ty(), 16, false);
-  PHINode *V0 = FuncBuilder.CreatePHI(V16I8, 2, "v0");
-  V0->addIncoming(VecData1, EntryBB);
-  PHINode *V1 = FuncBuilder.CreatePHI(V16I8, 2, "v1");
-  V1->addIncoming(VecData2, EntryBB);
-  PHINode *V2 = FuncBuilder.CreatePHI(V16I8, 2, "v2");
-  V2->addIncoming(PoisonValue::get(V16I8), EntryBB);
-
-  Value *LoopCounterIncremented =
-      FuncBuilder.CreateAdd(LoopCounter, FuncBuilder.getInt32(1),
-                            "loop.counter.incremented", true, true);
-  LoopCounter->addIncoming(LoopCounterIncremented, ForBodyBB);
-
-  // Each block = shift(prev_qu, prev_qw): block2 needs (load3, load2), block3
-  // needs (load4, load3).
-  Value *DstPtrVar = DstPtrInLoop;
-  auto [V2New, V1New, SrcArg1] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1, V0, SrcPtrInLoop, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V2New, DstPtrVar);
-
-  auto [V0New, V2New2, SrcArg2] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1New, V1, SrcArg1, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V0New, DstPtrVar);
-
-  // Step 3: (qy,qw)=(v0.next, v2.next)=(V2New2, V1New)
-  auto [V1New2, V0New2, SrcArg3] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V2New2, V1New, SrcArg2, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V1New2, DstPtrVar);
-
-  // Next iteration: v0=v0.next (step2 index1), v1=v1.next (step3 index1),
-  // v2=v2.next (step1 index1).
-  SrcPtrInLoop->addIncoming(SrcArg3, ForBodyBB);
-  DstPtrInLoop->addIncoming(DstPtrVar, ForBodyBB);
-  V0->addIncoming(V2New2, ForBodyBB);
-  V1->addIncoming(V0New2, ForBodyBB);
-  V2->addIncoming(V1New, ForBodyBB);
-
-  Value *LoopCompleted = FuncBuilder.CreateICmpEQ(
-      LoopCounterIncremented, FuncBuilder.getInt32(Quotient), "loop.completed");
-  FuncBuilder.CreateCondBr(LoopCompleted, ForCondCleanupBB, ForBodyBB);
-
-  M->eraseFromParent();
-
-  return true;
+  B.SetInsertPoint(ExitBB);
+  StateVec Out;
+  for (size_t I = 0; I < Init.size(); ++I) {
+    PHINode *P = B.CreatePHI(Init[I]->getType(), 2, Name + ".out");
+    P->addIncoming(Init[I], Pre);
+    P->addIncoming(Next[I], LoopBB);
+    Out.push_back(P);
+  }
+  return Out;
 }
 
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16ConstMod48From32To47(
-    MemCpyInst *M, BasicBlock::iterator &BBI, uint64_t Quotient,
-    uint64_t Remainder) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
+/// Emits `if (Cond) { Body }`; the values in `Init` are carried through and
+/// their values after the conditional are returned. `Body` must be
+/// straight-line code.
+StateVec emitIf(IRBuilder<> &B, Value *Cond, ArrayRef<Value *> Init,
+                function_ref<StateVec(IRBuilder<> &, ArrayRef<Value *>)> Body,
+                const Twine &Name) {
+  Function *F = B.GetInsertBlock()->getParent();
+  LLVMContext &Ctx = B.getContext();
+  BasicBlock *Pre = B.GetInsertBlock();
+  BasicBlock *ThenBB = BasicBlock::Create(Ctx, Name + ".then", F);
+  BasicBlock *JoinBB = BasicBlock::Create(Ctx, Name + ".join", F);
+  B.CreateCondBr(Cond, ThenBB, JoinBB);
+  B.SetInsertPoint(ThenBB);
+  StateVec Next = Body(B, Init);
+  B.CreateBr(JoinBB);
+  B.SetInsertPoint(JoinBB);
+  StateVec Out;
+  for (size_t I = 0; I < Init.size(); ++I) {
+    PHINode *P = B.CreatePHI(Init[I]->getType(), 2, Name + ".out");
+    P->addIncoming(Init[I], Pre);
+    P->addIncoming(Next[I], ThenBB);
+    Out.push_back(P);
+  }
+  return Out;
+}
 
-  static int FuncCounter = 0;
-  std::string FuncName = "esp32p4MemCpySrcunalignedDst16mod48From32To47Index" +
-                         std::to_string(FuncCounter++);
+/// For each chunk size C in `Chunks` (in order), copies C bytes when bit C of
+/// `Count` is set and advances the pointers. Ascending order makes the
+/// destination C-aligned at every step; descending order from a 16-byte
+/// aligned destination keeps it C-aligned. With `WideAccess` the chunk is one
+/// C-byte load and store, which requires `Src` to be 16-byte aligned too;
+/// otherwise it is C byte copies, because an unaligned wide load is expanded
+/// into byte loads plus shifts anyway. Returns the advanced {Dst, Src}.
+std::pair<Value *, Value *> emitChunkChain(IRBuilder<> &B, Value *Dst,
+                                           Value *Src, Value *Count,
+                                           ArrayRef<unsigned> Chunks,
+                                           bool WideAccess, const Twine &Name) {
+  Type *I8Ty = B.getInt8Ty();
+  for (unsigned C : Chunks) {
+    StateVec Out = emitIf(
+        B, B.CreateICmpNE(B.CreateAnd(Count, B.getInt32(C)), B.getInt32(0)),
+        {Dst, Src},
+        [&](IRBuilder<> &LB, ArrayRef<Value *> S) {
+          if (WideAccess) {
+            Value *V =
+                LB.CreateAlignedLoad(LB.getIntNTy(8 * C), S[1], Align(C));
+            LB.CreateAlignedStore(V, S[0], Align(C));
+          } else {
+            for (unsigned K = 0; K < C; ++K) {
+              Value *V = LB.CreateAlignedLoad(
+                  I8Ty, LB.CreateGEP(I8Ty, S[1], LB.getInt32(K)), Align(1));
+              LB.CreateAlignedStore(V, LB.CreateGEP(I8Ty, S[0], LB.getInt32(K)),
+                                    Align(1));
+            }
+          }
+          return StateVec{LB.CreateGEP(I8Ty, S[0], LB.getInt32(C)),
+                          LB.CreateGEP(I8Ty, S[1], LB.getInt32(C))};
+        },
+        Name + Twine(C));
+    Dst = Out[0];
+    Src = Out[1];
+  }
+  return {Dst, Src};
+}
+} // namespace
 
-  Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src, false);
-  Value *DstArg = MemCpyFunc->arg_begin();
+Function *
+RISCVEsp32P4MemIntrinPass::getOrCreateUnalignHelper(Function &Caller,
+                                                    unsigned DstAlign) {
+  LLVMContext &Ctx = TheModule->getContext();
+  Type *PtrTy = PointerType::getUnqual(Ctx);
+  Type *I32Ty = Type::getInt32Ty(Ctx);
+  FunctionType *FTy =
+      FunctionType::get(Type::getVoidTy(Ctx), {PtrTy, PtrTy, I32Ty}, false);
+
+  // The helper emits PIE, so it must be compiled for the same subtarget as the
+  // function that calls it.
+  static const char *const CopiedAttrs[] = {"target-cpu", "target-features",
+                                            "tune-cpu"};
+  auto SameAttrs = [&](Function *H) {
+    for (const char *K : CopiedAttrs)
+      if (H->getFnAttribute(K).getValueAsString() !=
+          Caller.getFnAttribute(K).getValueAsString())
+        return false;
+    return true;
+  };
+
+  std::string Base = "esp32p4MemCpyUnalignDst" + std::to_string(DstAlign);
+  std::string Name = Base;
+  for (unsigned I = 1;; ++I) {
+    Function *Existing = TheModule->getFunction(Name);
+    if (!Existing)
+      break;
+    if (Existing->getFunctionType() == FTy && Existing->hasLocalLinkage() &&
+        SameAttrs(Existing))
+      return Existing;
+    Name = Base + "." + std::to_string(I);
+  }
+
+  Function *H =
+      Function::Create(FTy, GlobalValue::InternalLinkage, Name, TheModule);
+  H->addFnAttr(Attribute::NoUnwind);
+  H->addFnAttr(Attribute::NoInline);
+  for (const char *K : CopiedAttrs) {
+    Attribute A = Caller.getFnAttribute(K);
+    if (A.isValid())
+      H->addFnAttr(A);
+  }
+  Argument *DstArg = H->getArg(0);
+  Argument *SrcArg = H->getArg(1);
+  Argument *SizeArg = H->getArg(2);
   DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
   SrcArg->setName("src");
+  SizeArg->setName("size");
 
-  IRBuilder<> FuncBuilder(MemCpyFunc->getContext());
-  Type *PtrTy = FuncBuilder.getPtrTy();
-  Value *DstPtr = DstArg;
+  const unsigned MinSize = std::max(32u, MemIntrinUnalignMinSize.getValue());
+  Type *I8Ty = Type::getInt8Ty(Ctx);
 
-  // Quotient==1: generate linear IR (no loop/PHI) to match expected pattern.
-  if (Quotient == 1) {
-    BasicBlock *EntryBB =
-        BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-    FuncBuilder.SetInsertPoint(EntryBB);
-    Value *SrcPtr = SrcArg;
-    auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-    SrcPtr = Ptr1;
-    auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-    SrcPtr = Ptr2;
+  BasicBlock *EntryBB = BasicBlock::Create(Ctx, "entry", H);
+  BasicBlock *SmallBB = BasicBlock::Create(Ctx, "small", H);
+  BasicBlock *BigBB = BasicBlock::Create(Ctx, "big", H);
+  IRBuilder<> B(EntryBB);
 
-    // Three src.q.ld.ip + vst: (qy,qw)=(v_high,v_low)=(VecData2,VecData1);
-    // store first return (QwNew) each time.
-    auto [V2NewL, V1NewL, SrcArg1L] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, VecData2, VecData1, SrcPtr, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V2NewL, DstPtr);
-    auto [V0NewL, V2New2L, SrcArg2L] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, V1NewL, VecData2, SrcArg1L, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V0NewL, DstPtr);
-    // Step 3: (qy,qw)=(v0_next, v2_loaded)=(step2 index1, step1
-    // index1)=(V2New2L, V1NewL).
-    auto [V1New2L, V0New2L, SrcArg3L] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, V2New2L, V1NewL, SrcArg2L, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V1New2L, DstPtr);
+  // Too small for the PIE sequence to pay off (and the sequence below assumes
+  // at least one full block after the head): use the generic lowering.
+  B.CreateCondBr(B.CreateICmpULT(SizeArg, B.getInt32(MinSize)), SmallBB, BigBB);
+  B.SetInsertPoint(SmallBB);
+  CallInst *Small =
+      B.CreateMemCpy(DstArg, Align(DstAlign), SrcArg, Align(1), SizeArg);
+  Small->setMetadata(MemIntrinSkipMD, MDNode::get(Ctx, {}));
+  B.CreateRetVoid();
 
-    // Tail: (qy,qw)=(v1_next, v0_next)=(step3 index1, step2 index1)=(V0New2L,
-    // V2New2L).
-    auto [V2TailL, V1TailL, SrcArgTailL] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, V0New2L, V2New2L, SrcArg3L, 0);
-    DstPtr = createEspVst128Ip(FuncBuilder, V2TailL, DstPtr);
-    // esp.src.q.m(sar, v_last_loaded, v1_next) = (V1TailL, V0New2L).
-    Value *TailCombinedL = createEspSrcQM(FuncBuilder, Sar2, V1TailL, V0New2L);
-    DstPtr = createEspVst128Ip(FuncBuilder, TailCombinedL, DstPtr);
+  // 1. Head: scalar chunks until the destination is 16-byte aligned.
+  B.SetInsertPoint(BigBB);
+  SmallVector<unsigned, 4> HeadChunks;
+  // Bits of the head length below the known destination alignment are zero.
+  for (unsigned C : {1u, 2u, 4u, 8u})
+    if (C >= DstAlign)
+      HeadChunks.push_back(C);
+  Value *Head = B.getInt32(0);
+  Value *Dst = DstArg;
+  Value *Src = SrcArg;
+  if (!HeadChunks.empty()) {
+    Value *DstInt = B.CreatePtrToInt(DstArg, I32Ty);
+    Head = B.CreateAnd(B.CreateNeg(DstInt), B.getInt32(15), "head");
+    std::tie(Dst, Src) = emitChunkChain(B, Dst, Src, Head, HeadChunks,
+                                        /*WideAccess=*/false, "head");
+  }
+  Value *Rest = B.CreateSub(SizeArg, Head, "rest");
+  Value *Blocks = B.CreateLShr(Rest, 4, "blocks");
+  Value *Tail = B.CreateAnd(Rest, B.getInt32(15), "tail");
+  Value *SrcOff =
+      B.CreateAnd(B.CreatePtrToInt(Src, I32Ty), B.getInt32(15), "src.off");
 
-    if (Remainder > 32) {
-      Value *SrcPtrAfter = FuncBuilder.CreateGEP(
-          FuncBuilder.getInt8Ty(), SrcArg3L, FuncBuilder.getInt32(-32),
-          "src.ptr.after.chunk3x16");
-      FuncBuilder.CreateMemCpy(DstPtr, Align(1), SrcPtrAfter, Align(1),
-                               FuncBuilder.getInt32(Remainder - 32));
-    }
-    FuncBuilder.CreateRetVoid();
+  BasicBlock *AlignedBB = BasicBlock::Create(Ctx, "src.aligned", H);
+  BasicBlock *ShiftedBB = BasicBlock::Create(Ctx, "src.shifted", H);
+  B.CreateCondBr(B.CreateICmpEQ(SrcOff, B.getInt32(0)), AlignedBB, ShiftedBB);
+
+  // Runs `Step(4)` in a loop, then `Step(2)` and `Step(1)` for the remaining
+  // count & 3. The counts are straight-line so the Q registers rotate by
+  // renaming instead of copies.
+  using StepFn =
+      function_ref<StateVec(IRBuilder<> &, ArrayRef<Value *>, unsigned)>;
+  auto RunBlocks = [&](Value *Count, ArrayRef<Value *> Init, StepFn Step,
+                       const Twine &Name) {
+    StateVec St = emitCountedLoop(
+        B, B.CreateLShr(Count, 2), Init,
+        [&](IRBuilder<> &LB, ArrayRef<Value *> S) { return Step(LB, S, 4); },
+        Name + "4");
+    for (unsigned U : {2u, 1u})
+      St = emitIf(
+          B, B.CreateICmpNE(B.CreateAnd(Count, B.getInt32(U)), B.getInt32(0)),
+          St,
+          [&](IRBuilder<> &LB, ArrayRef<Value *> S) { return Step(LB, S, U); },
+          Name + Twine(U));
+    return St;
+  };
+
+  auto EmitTail = [&](Value *TailDst, Value *TailSrc, bool Wide,
+                      const Twine &Name) {
+    emitChunkChain(B, TailDst, TailSrc, Tail, {8, 4, 2, 1}, Wide, Name);
+    B.CreateRetVoid();
+  };
+
+  // 2a. Source 16-byte aligned at run time: plain vld/vst, no overread.
+  B.SetInsertPoint(AlignedBB);
+  {
+    StateVec St = RunBlocks(
+        Blocks, {Src, Dst},
+        [this](IRBuilder<> &LB, ArrayRef<Value *> S, unsigned U) {
+          Value *SP = S[0], *DP = S[1];
+          SmallVector<Value *, 4> Vecs;
+          for (unsigned I = 0; I < U; ++I) {
+            auto [V, SP2] = createEspVld128Ip(LB, SP);
+            Vecs.push_back(V);
+            SP = SP2;
+          }
+          for (Value *V : Vecs)
+            DP = createEspVst128Ip(LB, V, DP);
+          return StateVec{SP, DP};
+        },
+        "aligned");
+    // Both tail pointers are 16-byte aligned: use wide accesses.
+    EmitTail(St[1], St[0], /*Wide=*/true, "tail.a");
+  }
+
+  // 2b. Source misaligned: funnel-shift neighbouring aligned blocks.
+  B.SetInsertPoint(ShiftedBB);
+  {
+    Function *SarFn = Intrinsic::getOrInsertDeclaration(
+        TheModule, Intrinsic::riscv_esp_movx_w_sar_bytes, {});
+    Value *Sar = B.CreateCall(SarFn, {SrcOff}, "sar");
+    Value *Base = B.CreateGEP(I8Ty, Src, B.CreateNeg(SrcOff), "src.base");
+    auto [Qw0, P1] = createEspVld128Ip(B, Base);
+    auto [Qy0, P2] = createEspVld128Ip(B, P1);
+    // Blocks >= 1 here. The last block is stored without a further load, so
+    // exactly Blocks + 1 source blocks are read.
+    Value *Fused = B.CreateSub(Blocks, B.getInt32(1), "fused");
+    StateVec St = RunBlocks(
+        Fused, {P2, Dst, Qy0, Qw0},
+        [this, Sar](IRBuilder<> &LB, ArrayRef<Value *> S, unsigned U) {
+          Value *SP = S[0], *DP = S[1], *Qy = S[2], *Qw = S[3];
+          for (unsigned I = 0; I < U; ++I) {
+            auto [Shifted, Loaded, SP2] =
+                createEspSrcQLdIp(LB, Sar, Qy, Qw, SP, 16);
+            DP = createEspVst128Ip(LB, Shifted, DP);
+            Qw = Qy;
+            Qy = Loaded;
+            SP = SP2;
+          }
+          return StateVec{SP, DP, Qy, Qw};
+        },
+        "shifted");
+    Value *Last = createEspSrcQM(B, Sar, St[2], St[3]);
+    Value *TailDst = createEspVst128Ip(B, Last, St[1]);
+    // The source tail is misaligned: copy it bytewise.
+    Value *TailSrc = B.CreateGEP(I8Ty, Src, B.CreateShl(Blocks, 4), "tail.src");
+    EmitTail(TailDst, TailSrc, /*Wide=*/false, "tail.s");
+  }
+  return H;
+}
+
+bool RISCVEsp32P4MemIntrinPass::processUnalignCopy(MemCpyInst *M) {
+  if (auto *CI = dyn_cast<ConstantInt>(M->getLength()))
+    if (CI->getZExtValue() < std::max(32u, MemIntrinUnalignMinSize.getValue()))
+      return false; // Leave short copies to the generic lowering.
+
+  unsigned DstAlign = std::min<uint64_t>(DstAlignValue, 16);
+  DstAlign = 1u << Log2_32(DstAlign); // round down to a power of two
+  Function *Helper = getOrCreateUnalignHelper(*M->getFunction(), DstAlign);
+  Value *Dst = M->getDest(), *Src = M->getSource(), *Size = M->getLength();
+  if (isa<ConstantInt>(Size)) {
+    IRBuilder<> Builder(M);
+    Builder.CreateCall(Helper, {Dst, Src, Size});
     M->eraseFromParent();
     return true;
   }
 
-  BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
-             *ForCondCleanupBB = nullptr;
-  createLoopBlocks(MemCpyFunc, EntryBB, ForBodyBB, ForCondCleanupBB);
-
-  FuncBuilder.SetInsertPoint(EntryBB);
-  Value *SrcPtr = SrcArg;
-  auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr1;
-  auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr2;
-  FuncBuilder.CreateBr(ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForBodyBB);
-  // Each loop trip: 3x vld/vst of 16B => 48B chunk (name chunk3x16, not array
-  // index).
-  PHINode *Chunk3x16LoopCounter = FuncBuilder.CreatePHI(
-      FuncBuilder.getInt32Ty(), 2, "chunk3x16.loop.counter");
-  Chunk3x16LoopCounter->addIncoming(FuncBuilder.getInt32(0), EntryBB);
-
-  PHINode *SrcPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.in.chunk3x16.loop");
-  SrcPtrInChunk3x16Loop->addIncoming(SrcPtr, EntryBB);
-
-  PHINode *DstPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.in.chunk3x16.loop");
-  DstPtrInChunk3x16Loop->addIncoming(DstPtr, EntryBB);
-
-  Type *V16I8 = VectorType::get(FuncBuilder.getInt8Ty(), 16, false);
-  PHINode *V0Chunk3x16 = FuncBuilder.CreatePHI(V16I8, 2, "v0.chunk3x16");
-  V0Chunk3x16->addIncoming(VecData1, EntryBB);
-  PHINode *V1Chunk3x16 = FuncBuilder.CreatePHI(V16I8, 2, "v1.chunk3x16");
-  V1Chunk3x16->addIncoming(VecData2, EntryBB);
-
-  Value *Chunk3x16LoopCounterIncremented =
-      FuncBuilder.CreateAdd(Chunk3x16LoopCounter, FuncBuilder.getInt32(1),
-                            "chunk3x16.loop.counter.incremented", true, true);
-  Chunk3x16LoopCounter->addIncoming(Chunk3x16LoopCounterIncremented, ForBodyBB);
-
-  // Two PHIs only (v0, v1); third srcqldip uses (V2N2B4, V1NB4); back edge
-  // v0<-V2N2B4, v1<-V0N2B4 so cleanup can use loop-body SSA only (no esp.orq).
-  Value *DstPtrChunk3x16 = DstPtrInChunk3x16Loop;
-  auto [V2NB4, V1NB4, SrcArg1B] = createEspSrcQLdIp(
-      FuncBuilder, Sar2, V1Chunk3x16, V0Chunk3x16, SrcPtrInChunk3x16Loop, 16);
-  DstPtrChunk3x16 = createEspVst128Ip(FuncBuilder, V2NB4, DstPtrChunk3x16);
-  auto [V0NB4, V2N2B4, SrcArg2B] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1NB4, V1Chunk3x16, SrcArg1B, 16);
-  DstPtrChunk3x16 = createEspVst128Ip(FuncBuilder, V0NB4, DstPtrChunk3x16);
-  auto [V1N2B4, V0N2B4, SrcArg3B] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V2N2B4, V1NB4, SrcArg2B, 16);
-  DstPtrChunk3x16 = createEspVst128Ip(FuncBuilder, V1N2B4, DstPtrChunk3x16);
-
-  SrcPtrInChunk3x16Loop->addIncoming(SrcArg3B, ForBodyBB);
-  DstPtrInChunk3x16Loop->addIncoming(DstPtrChunk3x16, ForBodyBB);
-  V0Chunk3x16->addIncoming(V2N2B4, ForBodyBB);
-  V1Chunk3x16->addIncoming(V0N2B4, ForBodyBB);
-
-  Value *LoopCompleted = FuncBuilder.CreateICmpEQ(
-      Chunk3x16LoopCounterIncremented, FuncBuilder.getInt32(Quotient),
-      "loop.completed");
-  FuncBuilder.CreateCondBr(LoopCompleted, ForCondCleanupBB, ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForCondCleanupBB);
-  // Use loop-body SSA only (V0N2B4, V2N2B4, SrcArg3B, DstPtrChunk3x16) so
-  // cleanup does not use vector/ptr PHIs; reduces back-edge copies (esp.orq).
-  // Cleanup: (qy,qw)=(V0N2B4,V2N2B4); then src.q.m(V1Tail,V0N2B4).
-  auto [V2Tail, V1Tail, SrcArgTail] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V0N2B4, V2N2B4, SrcArg3B, 0);
-  Value *DstPtrTail = createEspVst128Ip(FuncBuilder, V2Tail, DstPtrChunk3x16);
-  Value *TailCombined = createEspSrcQM(FuncBuilder, Sar2, V1Tail, V0N2B4);
-  DstPtrTail = createEspVst128Ip(FuncBuilder, TailCombined, DstPtrTail);
-
-  if (Remainder > 32) {
-    Value *SrcPtrAfterChunk3x16Loop = FuncBuilder.CreateGEP(
-        FuncBuilder.getInt8Ty(), SrcArg3B, FuncBuilder.getInt32(-32),
-        "src.ptr.after.chunk3x16.loop");
-    FuncBuilder.CreateMemCpy(DstPtrTail, Align(1), SrcPtrAfterChunk3x16Loop,
-                             Align(1), FuncBuilder.getInt32(Remainder - 32));
-  }
-
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
-  return true;
-}
-
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16ConstMod48From16To31(
-    MemCpyInst *M, BasicBlock::iterator &BBI, uint64_t Quotient,
-    uint64_t Remainder) {
+  // Variable size: short copies stay a plain memcpy (generic lowering), so
+  // they do not pay for the helper call. The memcpy is marked so that it is
+  // not expanded again.
   IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-
-  static int FuncCounter = 0;
-  std::string FuncName = "esp32p4MemCpySrcunalignedDst16mod48From16to31." +
-                         std::to_string(FuncCounter++);
-
-  Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src, false);
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-
-  // Quotient==1: generate linear (fully unrolled) IR to avoid PHI nodes and
-  // eliminate esp.orq copies that back up exit values for cleanup.
-  if (Quotient == 1) {
-    BasicBlock *EntryBB =
-        BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-    IRBuilder<> FuncBuilder(EntryBB);
-    Value *SrcPtr = SrcArg;
-    Value *DstPtr = DstArg;
-
-    auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-    SrcPtr = Ptr1;
-    auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-    SrcPtr = Ptr2;
-
-    // Single iteration: three src.q.ld.ip + vst.128.ip, no loop/PHI.
-    auto [V2NB3, V1NB3, SrcArg1B3] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, VecData2, VecData1, SrcPtr, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V2NB3, DstPtr);
-    auto [V0NB3, V2N2B3, SrcArg2B3] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, V1NB3, VecData2, SrcArg1B3, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V0NB3, DstPtr);
-    auto [V1N2B3, V0N2B3, SrcArg3B3] =
-        createEspSrcQLdIp(FuncBuilder, Sar2, V2N2B3, V1NB3, SrcArg2B3, 16);
-    DstPtr = createEspVst128Ip(FuncBuilder, V1N2B3, DstPtr);
-
-    // Tail: esp.src.q.m(sar, qy, qw). arg1=qy from index-2 src.q.ld.ip.m res
-    // (V0N2B3), arg2=qw from index-1 src.q.ld.ip.m res (V2N2B3).
-    Value *TailBlock = createEspSrcQM(FuncBuilder, Sar2, V0N2B3, V2N2B3);
-    Value *DstPtrTail3 = createEspVst128Ip(FuncBuilder, TailBlock, DstPtr);
-    Value *SrcPtrAfterChunk3x16Loop = FuncBuilder.CreateGEP(
-        FuncBuilder.getInt8Ty(), SrcArg3B3, FuncBuilder.getInt32(-32),
-        "src.ptr.after.chunk3x16.loop");
-    FuncBuilder.CreateMemCpy(DstPtrTail3, Align(1), SrcPtrAfterChunk3x16Loop,
-                             Align(1), FuncBuilder.getInt32(Remainder - 16));
-    FuncBuilder.CreateRetVoid();
-
-    M->eraseFromParent();
-    return true;
-  }
-
-  BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
-             *ForCondCleanupBB = nullptr;
-  createLoopBlocks(MemCpyFunc, EntryBB, ForBodyBB, ForCondCleanupBB);
-
-  IRBuilder<> FuncBuilder(EntryBB);
-  Type *PtrTy = FuncBuilder.getPtrTy();
-  Value *SrcPtr = SrcArg;
-  Value *DstPtr = DstArg;
-
-  auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr1;
-  auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr2;
-  FuncBuilder.CreateBr(ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForBodyBB);
-  PHINode *Chunk3x16LoopCounter = FuncBuilder.CreatePHI(
-      FuncBuilder.getInt32Ty(), 2, "chunk3x16.loop.counter");
-  Chunk3x16LoopCounter->addIncoming(FuncBuilder.getInt32(0), EntryBB);
-
-  PHINode *SrcPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.in.chunk3x16.loop");
-  SrcPtrInChunk3x16Loop->addIncoming(SrcPtr, EntryBB);
-
-  PHINode *DstPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.in.chunk3x16.loop");
-  DstPtrInChunk3x16Loop->addIncoming(DstPtr, EntryBB);
-
-  Type *V16I8_3 = VectorType::get(FuncBuilder.getInt8Ty(), 16, false);
-  PHINode *V0B3 = FuncBuilder.CreatePHI(V16I8_3, 2, "v0.chunk3x16.3");
-  V0B3->addIncoming(VecData1, EntryBB);
-  PHINode *V1B3 = FuncBuilder.CreatePHI(V16I8_3, 2, "v1.chunk3x16.3");
-  V1B3->addIncoming(VecData2, EntryBB);
-
-  Value *Chunk3x16LoopCounterIncremented =
-      FuncBuilder.CreateAdd(Chunk3x16LoopCounter, FuncBuilder.getInt32(1),
-                            "chunk3x16.loop.counter.incremented", true, true);
-  Chunk3x16LoopCounter->addIncoming(Chunk3x16LoopCounterIncremented, ForBodyBB);
-
-  Value *DstPtrB3 = DstPtrInChunk3x16Loop;
-  auto [V2NB3, V1NB3, SrcArg1B3] = createEspSrcQLdIp(
-      FuncBuilder, Sar2, V1B3, V0B3, SrcPtrInChunk3x16Loop, 16);
-  DstPtrB3 = createEspVst128Ip(FuncBuilder, V2NB3, DstPtrB3);
-  auto [V0NB3, V2N2B3, SrcArg2B3] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1NB3, V1B3, SrcArg1B3, 16);
-  DstPtrB3 = createEspVst128Ip(FuncBuilder, V0NB3, DstPtrB3);
-  auto [V1N2B3, V0N2B3, SrcArg3B3] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V2N2B3, V1NB3, SrcArg2B3, 16);
-  DstPtrB3 = createEspVst128Ip(FuncBuilder, V1N2B3, DstPtrB3);
-
-  SrcPtrInChunk3x16Loop->addIncoming(SrcArg3B3, ForBodyBB);
-  DstPtrInChunk3x16Loop->addIncoming(DstPtrB3, ForBodyBB);
-  // PHI back-edge: feed last two loads' index-1 results (second srcqldip -> v0,
-  // third srcqldip -> v1).
-  V0B3->addIncoming(V2N2B3, ForBodyBB);
-  V1B3->addIncoming(V0N2B3, ForBodyBB);
-
-  Value *LoopCompleted = FuncBuilder.CreateICmpEQ(
-      Chunk3x16LoopCounterIncremented, FuncBuilder.getInt32(Quotient),
-      "loop.completed");
-  FuncBuilder.CreateCondBr(LoopCompleted, ForCondCleanupBB, ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForCondCleanupBB);
-  // Use loop-body SSA values (V0N2B3, V2N2B3, DstPtrB3, SrcArg3B3) in cleanup
-  // so cleanup does not use vector PHIs; reduces pressure for back-edge copies.
-  Value *TailBlock = createEspSrcQM(FuncBuilder, Sar2, V0N2B3, V2N2B3);
-  Value *DstPtrTail3 = createEspVst128Ip(FuncBuilder, TailBlock, DstPtrB3);
-  Value *SrcPtrAfterChunk3x16Loop = FuncBuilder.CreateGEP(
-      FuncBuilder.getInt8Ty(), SrcArg3B3, FuncBuilder.getInt32(-32),
-      "src.ptr.after.chunk3x16.loop");
-
-  FuncBuilder.CreateMemCpy(DstPtrTail3, Align(1), SrcPtrAfterChunk3x16Loop,
-                           Align(1), FuncBuilder.getInt32(Remainder - 16));
-
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
+  Value *IsSmall = Builder.CreateICmpULT(
+      Size, Builder.getInt32(std::max(32u, MemIntrinUnalignMinSize.getValue())),
+      "size.small");
+  Instruction *ThenTerm, *ElseTerm;
+  SplitBlockAndInsertIfThenElse(IsSmall, M, &ThenTerm, &ElseTerm);
+  M->moveBefore(ThenTerm->getIterator());
+  M->setMetadata(MemIntrinSkipMD, MDNode::get(M->getContext(), {}));
+  IRBuilder<> ElseBuilder(ElseTerm);
+  ElseBuilder.CreateCall(Helper, {Dst, Src, Size});
+  ChangedCFG = true;
   return true;
-}
-
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16ConstMod48From1To15(
-    MemCpyInst *M, BasicBlock::iterator &BBI, uint64_t Quotient,
-    uint64_t Remainder) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-
-  static int FuncCounter = 0;
-  std::string FuncName = "esp32p4_memcpy_srcunaligned_dst16mod48_1to15Index" +
-                         std::to_string(FuncCounter++);
-
-  Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src);
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-
-  BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
-             *ForCondCleanupBB = nullptr;
-  createLoopBlocks(MemCpyFunc, EntryBB, ForBodyBB, ForCondCleanupBB);
-
-  IRBuilder<> FuncBuilder(EntryBB);
-  Type *PtrTy = FuncBuilder.getPtrTy();
-  Value *SrcPtr = SrcArg;
-  Value *DstPtr = DstArg;
-
-  auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr1;
-  auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr2;
-  FuncBuilder.CreateBr(ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForBodyBB);
-  PHINode *Chunk3x16LoopCounter = FuncBuilder.CreatePHI(
-      FuncBuilder.getInt32Ty(), 2, "chunk3x16.loop.counter");
-  Chunk3x16LoopCounter->addIncoming(FuncBuilder.getInt32(0), EntryBB);
-
-  PHINode *SrcPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.in.chunk3x16.loop");
-  SrcPtrInChunk3x16Loop->addIncoming(SrcPtr, EntryBB);
-
-  PHINode *DstPtrInChunk3x16Loop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.in.chunk3x16.loop");
-  DstPtrInChunk3x16Loop->addIncoming(DstPtr, EntryBB);
-
-  Type *V16I8_4 = VectorType::get(FuncBuilder.getInt8Ty(), 16, false);
-  PHINode *V0B4 = FuncBuilder.CreatePHI(V16I8_4, 2, "v0.chunk3x16.4");
-  V0B4->addIncoming(VecData1, EntryBB);
-  PHINode *V1B4 = FuncBuilder.CreatePHI(V16I8_4, 2, "v1.chunk3x16.4");
-  V1B4->addIncoming(VecData2, EntryBB);
-  PHINode *V2B4 = FuncBuilder.CreatePHI(V16I8_4, 2, "v2.chunk3x16.4");
-  V2B4->addIncoming(PoisonValue::get(V16I8_4), EntryBB);
-
-  Value *Chunk3x16LoopCounterIncremented =
-      FuncBuilder.CreateAdd(Chunk3x16LoopCounter, FuncBuilder.getInt32(1),
-                            "chunk3x16.loop.counter.incremented", true, true);
-  Chunk3x16LoopCounter->addIncoming(Chunk3x16LoopCounterIncremented, ForBodyBB);
-
-  Value *DstPtrB4 = DstPtrInChunk3x16Loop;
-  auto [V2NB4, V1NB4, SrcArg1B4] = createEspSrcQLdIp(
-      FuncBuilder, Sar2, V0B4, V1B4, SrcPtrInChunk3x16Loop, 16);
-  DstPtrB4 = createEspVst128Ip(FuncBuilder, V0B4, DstPtrB4);
-  auto [V0NB4, V2N2B4, SrcArg2B4] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1NB4, V2NB4, SrcArg1B4, 16);
-  DstPtrB4 = createEspVst128Ip(FuncBuilder, V1NB4, DstPtrB4);
-  auto [V1N2B4, V0N2B4, SrcArg3B4] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V2N2B4, V0NB4, SrcArg2B4, 16);
-  DstPtrB4 = createEspVst128Ip(FuncBuilder, V2N2B4, DstPtrB4);
-
-  SrcPtrInChunk3x16Loop->addIncoming(SrcArg3B4, ForBodyBB);
-  DstPtrInChunk3x16Loop->addIncoming(DstPtrB4, ForBodyBB);
-  V0B4->addIncoming(V0N2B4, ForBodyBB);
-  V1B4->addIncoming(V1N2B4, ForBodyBB);
-  V2B4->addIncoming(V2N2B4, ForBodyBB);
-
-  Value *LoopCompleted = FuncBuilder.CreateICmpEQ(
-      Chunk3x16LoopCounterIncremented, FuncBuilder.getInt32(Quotient),
-      "loop.completed");
-  FuncBuilder.CreateCondBr(LoopCompleted, ForCondCleanupBB, ForBodyBB);
-
-  FuncBuilder.SetInsertPoint(ForCondCleanupBB);
-  // Use loop-body SSA (SrcArg3B4, DstPtrB4) in cleanup so cleanup does not use
-  // pointer PHIs; reduces pressure for back-edge copies (esp.orq).
-  Value *SrcPtrAfterChunk3x16Loop = FuncBuilder.CreateGEP(
-      FuncBuilder.getInt8Ty(), SrcArg3B4, FuncBuilder.getInt32(-32),
-      "src.ptr.after.chunk3x16.loop");
-
-  FuncBuilder.CreateMemCpy(DstPtrB4, Align(1), SrcPtrAfterChunk3x16Loop,
-                           Align(1), FuncBuilder.getInt32(Remainder - 32));
-
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
-  return true;
-}
-// src unaligned, dst 16-byte aligned, size is divisible by 16
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16Const16(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  uint64_t Quotient = Len / 48;
-  uint64_t Remainder = Len % 48;
-  if (Len < 16) {
-    return false; // not process, use memcpy
-  }
-  if (Quotient == 0) {
-    if (Remainder >= 1 && Remainder <= 15) {
-      return true;
-    }
-
-    if (Remainder >= 16 && Remainder <= 31) {
-
-      IRBuilder<> Builder(M);
-      Value *Src = M->getSource();
-      Value *Dst = M->getDest();
-
-      static int FuncCounter = 0;
-      std::string FuncName = "esp32p4MemCpySrcunalignedDst16From16to31Index" +
-                             std::to_string(FuncCounter++);
-
-      Function *MemCpyFunc =
-          createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src);
-
-      Value *DstArg = MemCpyFunc->arg_begin();
-      DstArg->setName("dst");
-      Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-      SrcArg->setName("src");
-
-      BasicBlock *EntryBB =
-          BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-      IRBuilder<> FuncBuilder(EntryBB);
-      FuncBuilder.SetInsertPoint(EntryBB);
-      // Capture both load vectors and combine for unaligned 16-byte block.
-      // src.q.m(sar, qy, qw): shift concatenated (qy||qw); use (Vec2, Vec1) to
-      // match 16-byte tail convention.
-      auto [Vec1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcArg);
-      auto [Vec2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, Ptr1);
-      Value *Combined = createEspSrcQM(FuncBuilder, Sar2, Vec2, Vec1);
-      Value *DstPtr = createEspVst128Ip(FuncBuilder, Combined, DstArg);
-
-      if (Remainder > 16)
-        FuncBuilder.CreateMemCpy(DstPtr, Align(16), Ptr2, Align(1),
-                                 FuncBuilder.getInt32(Remainder - 16));
-
-      FuncBuilder.CreateRetVoid();
-      M->eraseFromParent();
-      return true;
-    } else if (Remainder >= 32 && Remainder <= 47) {
-      IRBuilder<> Builder(M);
-      Value *Src = M->getSource();
-      Value *Dst = M->getDest();
-
-      std::string FuncName = "esp32p4MemCpySrcunalignedDst16From32To47";
-      if (Function *ExistingFunc =
-              findMatchingHelper(M->getModule(), FuncName, M->getFunction())) {
-        Builder.CreateCall(ExistingFunc, {Dst, Src});
-        M->eraseFromParent();
-        return true;
-      }
-
-      Function *MemCpyFunc =
-          createMemCpyHelperFunctionPtrNoSize(Builder, FuncName, Dst, Src);
-      Value *DstArg = MemCpyFunc->arg_begin();
-      DstArg->setName("dst");
-      Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-      SrcArg->setName("src");
-
-      BasicBlock *EntryBB =
-          BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-      IRBuilder<> FuncBuilder(EntryBB);
-      FuncBuilder.SetInsertPoint(EntryBB);
-      auto [VecData1R, Ptr1R, Sar1R] =
-          createEspLd128UsarIp(FuncBuilder, SrcArg);
-      Value *SrcPtrR = Ptr1R;
-      auto [VecData2R, Ptr2R, Sar2R] =
-          createEspLd128UsarIp(FuncBuilder, SrcPtrR);
-      SrcPtrR = Ptr2R;
-
-      // src.q.ld.ip(sar, qy, qw): same qy/qw order as 16-byte case (second,
-      // first).
-      auto [V2R, V1R, SrcArgR] = createEspSrcQLdIp(
-          FuncBuilder, Sar2R, VecData2R, VecData1R, SrcPtrR, 0);
-      // First 16 bytes: store shifted result (QwNew), not raw first load.
-      Value *DstPtrR = createEspVst128Ip(FuncBuilder, V2R, DstArg);
-      // Second 16 bytes: combine VecData2R and QuNew (same qy/qw order as
-      // 16-byte case).
-      Value *SecondBlock = createEspSrcQM(FuncBuilder, Sar2R, V1R, VecData2R);
-      DstPtrR = createEspVst128Ip(FuncBuilder, SecondBlock, DstPtrR);
-
-      FuncBuilder.CreateMemCpy(DstPtrR, Align(16), SrcArgR, Align(1),
-                               FuncBuilder.getInt32(Remainder - 32));
-
-      FuncBuilder.CreateRetVoid();
-      M->eraseFromParent();
-      return true;
-    }
-    return false; // not process, use memcpy
-  } else {
-    if (Remainder == 0) {
-      return processSrcUnalignDst16ConstDiv48(M, BBI, Quotient);
-    } else if (Remainder >= 32 && Remainder <= 47) {
-      return processSrcUnalignDst16ConstMod48From32To47(M, BBI, Quotient,
-                                                        Remainder);
-    } else if (Remainder >= 16 && Remainder <= 31) {
-      return processSrcUnalignDst16ConstMod48From16To31(M, BBI, Quotient,
-                                                        Remainder);
-    } else if (Remainder >= 1 && Remainder <= 15) {
-      return processSrcUnalignDst16ConstMod48From1To15(M, BBI, Quotient,
-                                                       Remainder);
-    }
-  }
-  return false;
-}
-
-// src unaligned, dst 16-byte aligned, size is divisible by 8
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16Const8(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  if (Len == 8)
-    return false;
-  uint64_t mainSize = Len - 8;
-  uint64_t srcAlign = M->getSourceAlign()->value();
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-  Builder.CreateMemCpy(Dst, Align(16), Src, Align(srcAlign), mainSize);
-
-  Value *NewSrc =
-      Builder.CreateGEP(Builder.getInt8Ty(), Src, Builder.getInt64(mainSize));
-  Value *NewDst =
-      Builder.CreateGEP(Builder.getInt8Ty(), Dst, Builder.getInt64(mainSize));
-
-  Builder.CreateMemCpy(NewDst, Align(16), NewSrc, Align(srcAlign), 8);
-
-  M->eraseFromParent();
-  return true;
-}
-
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16Common(
-    MemCpyInst *M, BasicBlock::iterator &BBI, bool isInline) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-  Value *Size = M->getLength();
-
-  std::string FuncName = "esp32p4MemCpySrcunalignedDst16Var";
-
-  if (useExistingHelperFunction(M, Builder, FuncName, Dst, Src, Size)) {
-    return true;
-  }
-  Function *MemCpyFunc = createMemCpyHelperFunctionPtr(Builder, FuncName, Dst,
-                                                       Src, Size, isInline);
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *DstArgOriginal = DstArg;
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-  Value *SrcArgOriginal = SrcArg;
-  Value *SizeArg = MemCpyFunc->arg_begin() + 2;
-  SizeArg->setName("size");
-
-  BasicBlock *EntryBB =
-      BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-  IRBuilder<> FuncBuilder(EntryBB);
-  Type *PtrTy = FuncBuilder.getPtrTy();
-  Type *V16I8 = VectorType::get(FuncBuilder.getInt8Ty(), 16, false);
-
-  BasicBlock *ProcessMainLoopBB =
-      BasicBlock::Create(M->getContext(), "process.main.loop", MemCpyFunc);
-  BasicBlock *HandleRemainderBB =
-      BasicBlock::Create(M->getContext(), "handle.Remainder", MemCpyFunc);
-  BasicBlock *MainLoopBodyBB =
-      BasicBlock::Create(M->getContext(), "main.loop.body", MemCpyFunc);
-  BasicBlock *Process32ByteTailBB =
-      BasicBlock::Create(M->getContext(), "process.32byte.tail", MemCpyFunc);
-  BasicBlock *Check16ByteTailBB =
-      BasicBlock::Create(M->getContext(), "check.16byte.tail", MemCpyFunc);
-  BasicBlock *Process16ByteTailBB =
-      BasicBlock::Create(M->getContext(), "process.16byte.tail", MemCpyFunc);
-  BasicBlock *SkipTailProcessingBB =
-      BasicBlock::Create(M->getContext(), "skip.tail.processing", MemCpyFunc);
-  BasicBlock *FinalCleanupBB =
-      BasicBlock::Create(M->getContext(), "final.cleanup", MemCpyFunc);
-  BasicBlock *CallSmallSizeCleanupBB = BasicBlock::Create(
-      M->getContext(), "call.small.size.cleanup", MemCpyFunc);
-  BasicBlock *ReturnBB =
-      BasicBlock::Create(M->getContext(), "return", MemCpyFunc);
-
-  Value *SizeIsSmall = FuncBuilder.CreateICmpULT(
-      SizeArg, FuncBuilder.getInt32(16), "size.is.small");
-  FuncBuilder.CreateCondBr(SizeIsSmall, FinalCleanupBB, ProcessMainLoopBB);
-
-  FuncBuilder.SetInsertPoint(ProcessMainLoopBB);
-  Value *Blocks48Count = FuncBuilder.CreateUDiv(
-      SizeArg, FuncBuilder.getInt32(48), "blocks.48.count");
-  Value *Blocks48TotalBytes =
-      FuncBuilder.CreateMul(Blocks48Count, FuncBuilder.getInt32(48));
-  Value *RemainderAfter48Blocks = FuncBuilder.CreateSub(
-      SizeArg, Blocks48TotalBytes, "Remainder.after.48blocks");
-
-  Value *SrcPtr = SrcArg;
-  Value *DstPtr = DstArg;
-  auto [VecData1, Ptr1, Sar1] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr1;
-  auto [VecData2, Ptr2, Sar2] = createEspLd128UsarIp(FuncBuilder, SrcPtr);
-  SrcPtr = Ptr2;
-
-  Value *Has48ByteBlocks = FuncBuilder.CreateICmpULT(
-      SizeArg, FuncBuilder.getInt32(48), "no.48byte.blocks");
-  FuncBuilder.CreateCondBr(Has48ByteBlocks, HandleRemainderBB, MainLoopBodyBB);
-
-  FuncBuilder.SetInsertPoint(HandleRemainderBB);
-  PHINode *SrcPtrAfterMainLoop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.after.main.loop");
-  SrcPtrAfterMainLoop->addIncoming(SrcPtr, ProcessMainLoopBB);
-  PHINode *DstPtrAfterMainLoop =
-      FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.after.main.loop");
-  DstPtrAfterMainLoop->addIncoming(DstPtr, ProcessMainLoopBB);
-  PHINode *V0AfterMainLoop =
-      FuncBuilder.CreatePHI(V16I8, 2, "v0.after.main.loop");
-  V0AfterMainLoop->addIncoming(VecData1, ProcessMainLoopBB);
-  PHINode *V1AfterMainLoop =
-      FuncBuilder.CreatePHI(V16I8, 2, "v1.after.main.loop");
-  V1AfterMainLoop->addIncoming(VecData2, ProcessMainLoopBB);
-
-  Value *RemainderHas32Bytes = FuncBuilder.CreateICmpULT(
-      RemainderAfter48Blocks, FuncBuilder.getInt32(32),
-      "Remainder.has.no.32bytes");
-  FuncBuilder.CreateCondBr(RemainderHas32Bytes, Check16ByteTailBB,
-                           Process32ByteTailBB);
-
-  FuncBuilder.SetInsertPoint(MainLoopBodyBB);
-  PHINode *LoopIndex =
-      FuncBuilder.CreatePHI(FuncBuilder.getInt32Ty(), 2, "loop.index");
-  LoopIndex->addIncoming(FuncBuilder.getInt32(0), ProcessMainLoopBB);
-
-  PHINode *SrcPtrInLoop = FuncBuilder.CreatePHI(PtrTy, 2, "src.ptr.in.loop");
-  SrcPtrInLoop->addIncoming(SrcPtr, ProcessMainLoopBB);
-  PHINode *DstPtrInLoop = FuncBuilder.CreatePHI(PtrTy, 2, "dst.ptr.in.loop");
-  DstPtrInLoop->addIncoming(DstPtr, ProcessMainLoopBB);
-  PHINode *V0 = FuncBuilder.CreatePHI(V16I8, 2, "v0");
-  V0->addIncoming(VecData1, ProcessMainLoopBB);
-  PHINode *V1 = FuncBuilder.CreatePHI(V16I8, 2, "v1");
-  V1->addIncoming(VecData2, ProcessMainLoopBB);
-
-  Value *DstPtrVar = DstPtrInLoop;
-  auto [V2New, V1New, SrcArg1] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1, V0, SrcPtrInLoop, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V2New, DstPtrVar);
-  auto [V0New, V2New2, SrcArg2] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1New, V1, SrcArg1, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V0New, DstPtrVar);
-  auto [V1New2, V0New2, SrcArg3] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V2New2, V1New, SrcArg2, 16);
-  DstPtrVar = createEspVst128Ip(FuncBuilder, V1New2, DstPtrVar);
-
-  SrcPtrInLoop->addIncoming(SrcArg3, MainLoopBodyBB);
-  DstPtrInLoop->addIncoming(DstPtrVar, MainLoopBodyBB);
-  V0->addIncoming(V2New2, MainLoopBodyBB);
-  V1->addIncoming(V0New2, MainLoopBodyBB);
-
-  Value *LoopIndexIncremented = FuncBuilder.CreateAdd(
-      LoopIndex, FuncBuilder.getInt32(1), "loop.index.incremented", true, true);
-  LoopIndex->addIncoming(LoopIndexIncremented, MainLoopBodyBB);
-  Value *LoopCompleted = FuncBuilder.CreateICmpEQ(
-      LoopIndexIncremented, Blocks48Count, "loop.completed");
-  FuncBuilder.CreateCondBr(LoopCompleted, HandleRemainderBB, MainLoopBodyBB);
-
-  SrcPtrAfterMainLoop->addIncoming(SrcArg3, MainLoopBodyBB);
-  DstPtrAfterMainLoop->addIncoming(DstPtrVar, MainLoopBodyBB);
-  V0AfterMainLoop->addIncoming(V2New2, MainLoopBodyBB);
-  V1AfterMainLoop->addIncoming(V0New2, MainLoopBodyBB);
-
-  FuncBuilder.SetInsertPoint(Process32ByteTailBB);
-  auto [V2Tail, V1Tail, SrcAfter32ByteProcessing] =
-      createEspSrcQLdIp(FuncBuilder, Sar2, V1AfterMainLoop, V0AfterMainLoop,
-                        SrcPtrAfterMainLoop, 0);
-  Value *DstAfter32 =
-      createEspVst128Ip(FuncBuilder, V2Tail, DstPtrAfterMainLoop);
-  Value *Second32ByteBlock =
-      createEspSrcQM(FuncBuilder, Sar2, V1Tail, V1AfterMainLoop);
-  Value *DstAfter32ByteProcessing =
-      createEspVst128Ip(FuncBuilder, Second32ByteBlock, DstAfter32);
-  Value *RemainderAfter32ByteProcessing =
-      FuncBuilder.CreateAdd(RemainderAfter48Blocks, FuncBuilder.getInt32(-32),
-                            "Remainder.after.32byte.processing", false, true);
-  FuncBuilder.CreateBr(FinalCleanupBB);
-
-  FuncBuilder.SetInsertPoint(Check16ByteTailBB);
-  Value *RemainderHas16Bytes = FuncBuilder.CreateICmpULT(
-      RemainderAfter48Blocks, FuncBuilder.getInt32(16),
-      "Remainder.has.no.16bytes");
-  FuncBuilder.CreateCondBr(RemainderHas16Bytes, SkipTailProcessingBB,
-                           Process16ByteTailBB);
-
-  FuncBuilder.SetInsertPoint(Process16ByteTailBB);
-  Value *Combined16ByteBlock =
-      createEspSrcQM(FuncBuilder, Sar2, V1AfterMainLoop, V0AfterMainLoop);
-  Value *DstAfter16ByteProcessing =
-      createEspVst128Ip(FuncBuilder, Combined16ByteBlock, DstPtrAfterMainLoop);
-  Value *SrcAfter16ByteProcessing = FuncBuilder.CreateGEP(
-      FuncBuilder.getInt8Ty(), SrcPtrAfterMainLoop, FuncBuilder.getInt32(-16),
-      "src.after.16byte.processing");
-  Value *RemainderAfter16ByteProcessing =
-      FuncBuilder.CreateAdd(RemainderAfter48Blocks, FuncBuilder.getInt32(-16),
-                            "Remainder.after.16byte.processing", false, true);
-  FuncBuilder.CreateBr(FinalCleanupBB);
-
-  FuncBuilder.SetInsertPoint(SkipTailProcessingBB);
-  PHINode *SrcForNoTailProcessing =
-      FuncBuilder.CreatePHI(PtrTy, 1, "src.for.no.tail.processing");
-  SrcForNoTailProcessing->addIncoming(SrcPtrAfterMainLoop, Check16ByteTailBB);
-  PHINode *DstForNoTailProcessing =
-      FuncBuilder.CreatePHI(PtrTy, 1, "dst.for.no.tail.processing");
-  DstForNoTailProcessing->addIncoming(DstPtrAfterMainLoop, Check16ByteTailBB);
-  PHINode *RemainderForNoTailProcessing = FuncBuilder.CreatePHI(
-      FuncBuilder.getInt32Ty(), 1, "Remainder.for.no.tail.processing");
-  RemainderForNoTailProcessing->addIncoming(RemainderAfter48Blocks,
-                                            Check16ByteTailBB);
-  Value *SrcAdjustedForUnaligned = FuncBuilder.CreateGEP(
-      FuncBuilder.getInt8Ty(), SrcForNoTailProcessing,
-      FuncBuilder.getInt32(-32), "src.adjusted.for.unaligned");
-  FuncBuilder.CreateBr(FinalCleanupBB);
-
-  FuncBuilder.SetInsertPoint(FinalCleanupBB);
-  PHINode *SrcForFinalProcessing =
-      FuncBuilder.CreatePHI(PtrTy, 4, "src.for.final.processing");
-  SrcForFinalProcessing->addIncoming(SrcAfter32ByteProcessing,
-                                     Process32ByteTailBB);
-  SrcForFinalProcessing->addIncoming(SrcAfter16ByteProcessing,
-                                     Process16ByteTailBB);
-  SrcForFinalProcessing->addIncoming(SrcArgOriginal, EntryBB);
-  SrcForFinalProcessing->addIncoming(SrcAdjustedForUnaligned,
-                                     SkipTailProcessingBB);
-  PHINode *DstForFinalProcessing =
-      FuncBuilder.CreatePHI(PtrTy, 4, "dst.for.final.processing");
-  DstForFinalProcessing->addIncoming(DstAfter32ByteProcessing,
-                                     Process32ByteTailBB);
-  DstForFinalProcessing->addIncoming(DstAfter16ByteProcessing,
-                                     Process16ByteTailBB);
-  DstForFinalProcessing->addIncoming(DstArgOriginal, EntryBB);
-  DstForFinalProcessing->addIncoming(DstForNoTailProcessing,
-                                     SkipTailProcessingBB);
-  PHINode *RemainderForFinalProcessing = FuncBuilder.CreatePHI(
-      FuncBuilder.getInt32Ty(), 4, "Remainder.for.final.processing");
-  RemainderForFinalProcessing->addIncoming(SizeArg, EntryBB);
-  RemainderForFinalProcessing->addIncoming(RemainderAfter32ByteProcessing,
-                                           Process32ByteTailBB);
-  RemainderForFinalProcessing->addIncoming(RemainderAfter16ByteProcessing,
-                                           Process16ByteTailBB);
-  RemainderForFinalProcessing->addIncoming(RemainderForNoTailProcessing,
-                                           SkipTailProcessingBB);
-
-  Value *HasRemainingBytes = FuncBuilder.CreateICmpEQ(
-      RemainderForFinalProcessing, FuncBuilder.getInt32(0),
-      "has.no.remaining.bytes");
-  FuncBuilder.CreateCondBr(HasRemainingBytes, ReturnBB, CallSmallSizeCleanupBB);
-
-  FuncBuilder.SetInsertPoint(ReturnBB);
-  FuncBuilder.CreateRetVoid();
-
-  FuncBuilder.SetInsertPoint(CallSmallSizeCleanupBB);
-  processMemCpyVarFrom1To15(
-      FuncBuilder, "esp32p4MemCpySrcUnalignDst16From1To15Opt",
-      DstForFinalProcessing, SrcForFinalProcessing, RemainderForFinalProcessing,
-      true, MemCpyType::SrcUnalign_Dst16_Var);
-  FuncBuilder.CreateBr(ReturnBB);
-
-  M->eraseFromParent();
-  return true;
-}
-
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst16Var(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrcUnalignDst16Common(M, BBI, true);
-}
-
-// src unaligned, dst 8-byte aligned, size is divisible by 16
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst8Const16(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-
-  std::string FuncName = "esp32p4MemCpySrcunalignDst8Const16";
-
-  // Check if the function already exists in the current TheModule
-  if (useExistingHelperFunction(M, Builder, FuncName, Dst, Src,
-                                Builder.getInt32(Len))) {
-    return true;
-  }
-
-  Function *MemCpyFunc = createMemCpyHelperFunctionPtr(
-      Builder, FuncName, Dst, Src, Builder.getInt32(Len), true);
-  // Create entry block
-  BasicBlock *EntryBB =
-      BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-  IRBuilder<> FuncBuilder(EntryBB);
-
-  // Extract function arguments
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-  Value *SizeArg = MemCpyFunc->arg_begin() + 2;
-  SizeArg->setName("size");
-
-  // Load and store the first 8 bytes in the entry block
-  Value *LoadVal =
-      FuncBuilder.CreateAlignedLoad(FuncBuilder.getInt64Ty(), SrcArg, Align(1));
-  FuncBuilder.CreateAlignedStore(LoadVal, DstArg, Align(1));
-
-  // Calculate the remaining size after processing first 8 bytes
-  Value *RemainingSizeAfterFirst8Bytes = FuncBuilder.CreateSub(
-      SizeArg, FuncBuilder.getInt32(8), "remaining.size.after.first.8bytes");
-
-  Value *DstOffsetBy8Bytes =
-      FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), DstArg,
-                            FuncBuilder.getInt32(8), "dst.offset.by.8bytes");
-  Value *SrcOffsetBy8Bytes =
-      FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), SrcArg,
-                            FuncBuilder.getInt32(8), "src.offset.by.8bytes");
-
-  FuncBuilder.CreateMemCpy(DstOffsetBy8Bytes, Align(16), SrcOffsetBy8Bytes,
-                           Align(1), RemainingSizeAfterFirst8Bytes);
-
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
-  return true;
-}
-
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst8Const8(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  if (Len == 8)
-    return false;
-  uint64_t mainSize = Len - 8;
-  uint64_t srcAlign = M->getSourceAlign()->value();
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-  Builder.CreateMemCpy(Dst, Align(8), Src, Align(srcAlign), 8);
-
-  Value *NewSrc =
-      Builder.CreateGEP(Builder.getInt8Ty(), Src, Builder.getInt64(8));
-  Value *NewDst =
-      Builder.CreateGEP(Builder.getInt8Ty(), Dst, Builder.getInt64(8));
-
-  Builder.CreateMemCpy(NewDst, Align(16), NewSrc, Align(srcAlign), mainSize);
-
-  M->eraseFromParent();
-  return true;
-}
-
-// src unaligned, dst 8-byte aligned, size is variable
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDst8Var(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  IRBuilder<> Builder(M);
-  Value *Src = M->getSource();
-  Value *Dst = M->getDest();
-  Value *Size = M->getLength();
-
-  std::string FuncName = "esp32p4MemCpySrcUnalignDst8Var";
-  // Check if the function already exists in the current TheModule
-  if (useExistingHelperFunction(M, Builder, FuncName, Dst, Src, Size)) {
-    return true;
-  }
-
-  Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtr(Builder, FuncName, Dst, Src, Size, true);
-  // Create entry block
-  BasicBlock *EntryBB =
-      BasicBlock::Create(M->getContext(), "entry", MemCpyFunc);
-  IRBuilder<> FuncBuilder(EntryBB);
-
-  // Extract function arguments
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-  Value *SizeArg = MemCpyFunc->arg_begin() + 2;
-  SizeArg->setName("size");
-
-  // Create basic blocks
-  BasicBlock *IfThenBB =
-      BasicBlock::Create(M->getContext(), "if.then", MemCpyFunc);
-  BasicBlock *IfEndBB =
-      BasicBlock::Create(M->getContext(), "if.end", MemCpyFunc);
-  BasicBlock *ReturnBB =
-      BasicBlock::Create(M->getContext(), "return", MemCpyFunc);
-
-  // entry block
-  Value *Cmp = FuncBuilder.CreateICmpULT(SizeArg, FuncBuilder.getInt32(8));
-  FuncBuilder.CreateCondBr(Cmp, IfThenBB, IfEndBB);
-
-  // if.end block
-  FuncBuilder.SetInsertPoint(IfThenBB);
-
-  processMemCpyVarFrom1To7(FuncBuilder,
-                           "esp32p4MemCpySrcUnalignDst8From1To7Opt", DstArg,
-                           SrcArg, SizeArg, true);
-
-  FuncBuilder.CreateBr(ReturnBB);
-
-  // if.then9 block
-  FuncBuilder.SetInsertPoint(IfEndBB);
-
-  // Load and store the first 8 bytes in the entry block
-  Value *LoadVal =
-      FuncBuilder.CreateAlignedLoad(FuncBuilder.getInt64Ty(), SrcArg, Align(1));
-  FuncBuilder.CreateAlignedStore(LoadVal, DstArg, Align(1));
-
-  Value *RemainingSizeAfter8Bytes = FuncBuilder.CreateSub(
-      SizeArg, FuncBuilder.getInt32(8), "remaining.size.after.8bytes");
-  Value *DstAfter8Bytes =
-      FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), DstArg,
-                            FuncBuilder.getInt32(8), "dst.after.8bytes");
-  Value *SrcAfter8Bytes =
-      FuncBuilder.CreateGEP(FuncBuilder.getInt8Ty(), SrcArg,
-                            FuncBuilder.getInt32(8), "src.after.8bytes");
-
-  FuncBuilder.CreateMemCpy(DstAfter8Bytes, Align(16), SrcAfter8Bytes, Align(1),
-                           RemainingSizeAfter8Bytes);
-
-  FuncBuilder.CreateBr(ReturnBB);
-
-  FuncBuilder.SetInsertPoint(ReturnBB);
-  FuncBuilder.CreateRetVoid();
-
-  M->eraseFromParent();
-
-  return true;
-}
-
-// src unaligned, dst unaligned, size is divisible by 16
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDstUnalignConst(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrcUnalignDst16Var(M, BBI);
-}
-
-// src unaligned, dst unaligned, size is variable
-bool RISCVEsp32P4MemIntrinPass::processSrcUnalignDstUnalignVar(
-    MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processSrcUnalignDst16Var(M, BBI);
 }
 
 void RISCVEsp32P4MemIntrinBase::inlineEsp32P4MemCpy() {
@@ -2875,6 +2005,10 @@ void RISCVEsp32P4MemIntrinBase::inlineEsp32P4MemCpy() {
 bool RISCVEsp32P4MemIntrinPass::processMemCpyToSIMD(MemCpyInst *M,
                                                     BasicBlock::iterator &BBI,
                                                     MemCpyType Type) {
+
+  // A source or destination that is not 8-byte aligned.
+  if (!isDivisibleBy8(SrcAlignValue) || !isDivisibleBy8(DstAlignValue))
+    return processUnalignCopy(M);
 
   switch (Type) {
   case MemCpyType::Src16_Dst16_Const16:
@@ -2910,19 +2044,6 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyToSIMD(MemCpyInst *M,
   }
   case MemCpyType::Src16_Dst8_Var:
     return processSrc16Dst8Var(M);
-  case MemCpyType::Src16_DstUnalign_Const16:
-    return processSrc16DstUnalignConst16(M, BBI);
-  case MemCpyType::Src16_DstUnalign_Const8:
-    return processSrc16DstUnalignConst8(M, BBI);
-  case MemCpyType::Src16_DstUnalign_OtherConst:
-    if (Len < 16) {
-      return processFromSrcUnalignDstUnalign1To15Const(M, BBI);
-    } else if (Len >= 16) {
-      return processSrc16DstUnalignOtherConst(M, BBI);
-    }
-    return false;
-  case MemCpyType::Src16_DstUnalign_Var:
-    return processSrc16DstUnalignVar(M, BBI);
   case MemCpyType::Src8_Dst16_Const16:
     return processSrc8Dst16Const16(Type, M, BBI);
   case MemCpyType::Src8_Dst16_Const8:
@@ -2949,56 +2070,6 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyToSIMD(MemCpyInst *M,
     return false;
   case MemCpyType::Src8_Dst8_Var:
     return processSrc8Dst8Var(M);
-  case MemCpyType::Src8_DstUnalign_Const16:
-    return processSrc8DstUnalignConst16(M, BBI);
-  case MemCpyType::Src8_DstUnalign_Const8:
-    return processSrc8DstUnalignConst8(M, BBI);
-  case MemCpyType::Src8_DstUnalign_OtherConst:
-    if (Len < 16) {
-      return processFromSrcUnalignDstUnalign1To15Const(M, BBI);
-    } else if (Len >= 16) {
-      return processSrc8DstUnalignOtherConst(M, BBI);
-    }
-    return false;
-  case MemCpyType::Src8_DstUnalign_Var:
-    return processSrc16DstUnalignVar(M, BBI);
-  case MemCpyType::SrcUnalign_Dst16_Const16:
-    return processSrcUnalignDst16Const16(M, BBI);
-  case MemCpyType::SrcUnalign_Dst16_Const8:
-    return processSrcUnalignDst16Const8(M, BBI);
-  case MemCpyType::SrcUnalign_Dst16_OtherConst:
-    if (Len < 16) {
-      return processFromSrcUnalignDstUnalign1To15Const(M, BBI);
-    } else if (Len >= 16) {
-      return processSrcUnalignDst16OtherConst(M, BBI);
-    }
-    return false;
-  case MemCpyType::SrcUnalign_Dst16_Var:
-    return processSrcUnalignDst16Var(M, BBI);
-  case MemCpyType::SrcUnalign_Dst8_Const16:
-    return processSrcUnalignDst8Const16(M, BBI);
-  case MemCpyType::SrcUnalign_Dst8_Const8:
-    return processSrcUnalignDst8Const8(M, BBI);
-  case MemCpyType::SrcUnalign_Dst8_OtherConst:
-    if (Len < 16) {
-      return processFromSrcUnalignDstUnalign1To15Const(M, BBI);
-    } else if (Len >= 16) {
-      return processSrcUnalignDst8OtherConst(M, BBI);
-    }
-    return false;
-  case MemCpyType::SrcUnalign_Dst8_Var:
-    return processSrcUnalignDst8Var(M, BBI);
-  case MemCpyType::SrcUnalign_DstUnalign_Const16:
-  case MemCpyType::SrcUnalign_DstUnalign_Const8:
-  case MemCpyType::SrcUnalign_DstUnalign_OtherConst:
-    if (Len < 16) {
-      return processFromSrcUnalignDstUnalign1To15Const(M, BBI);
-    } else if (Len >= 16) {
-      return processSrcUnalignDstUnalignConst(M, BBI);
-    }
-    return false;
-  case MemCpyType::SrcUnalign_DstUnalign_Var:
-    return processSrcUnalignDstUnalignVar(M, BBI);
   }
 
   return false;
@@ -3007,36 +2078,32 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyToSIMD(MemCpyInst *M,
 /// Executes one iteration of RISCVEsp32P4MemIntrinPass.
 bool RISCVEsp32P4MemIntrinPass::iterateOnFunction(Function &F) {
   bool MadeChange = false;
-  // Walk all instruction in the function.
-  for (BasicBlock &BB : F) {
-    for (BasicBlock::iterator BI = BB.begin(), BE = BB.end(); BI != BE;) {
-      // Avoid invalidating the iterator.
-      Instruction *I = &*BI++;
+  // Collect first: expanding a memcpy may split blocks.
+  SmallVector<MemCpyInst *, 8> Worklist;
+  for (BasicBlock &BB : F)
+    for (Instruction &I : BB)
+      if (auto *M = dyn_cast<MemCpyInst>(&I))
+        if (!M->isVolatile() && !M->getMetadata(MemIntrinSkipMD))
+          Worklist.push_back(M);
 
-      bool RepeatInstruction = false;
-
-      if (auto *M = dyn_cast<MemCpyInst>(I)) {
-        if (M->isVolatile())
-          continue;
-
-        // Add zero size check - if size is 0, directly remove the instruction
-        if (ConstantInt *CI = dyn_cast<ConstantInt>(M->getLength())) {
-          if (CI->isZero()) {
-            M->eraseFromParent();
-            MadeChange = true;
-            continue;
-          }
-        }
-
-        // Convert memcpy to vst/vld
-        MemCpyType Type = getMemCpyType(M);
-        RepeatInstruction = processMemCpyToSIMD(M, BI, Type);
-        if (RepeatInstruction)
-          MadeChange = true;
+  for (MemCpyInst *M : Worklist) {
+    // Add zero size check - if size is 0, directly remove the instruction
+    if (ConstantInt *CI = dyn_cast<ConstantInt>(M->getLength())) {
+      if (CI->isZero()) {
+        M->eraseFromParent();
+        MadeChange = true;
+        continue;
       }
     }
-    inlineEsp32P4MemCpy();
+
+    // Convert memcpy to vst/vld
+    MemCpyType Type = getMemCpyType(M);
+    BasicBlock::iterator BI = M->getIterator();
+    if (processMemCpyToSIMD(M, BI, Type))
+      MadeChange = true;
   }
+  if (MadeChange)
+    inlineEsp32P4MemCpy();
 
   return MadeChange;
 }
@@ -3083,9 +2150,12 @@ PreservedAnalyses RISCVEsp32P4MemIntrinPass::run(Function &F,
   auto *PDT = &AM.getResult<PostDominatorTreeAnalysis>(F);
   auto *MSSA = &AM.getResult<MemorySSAAnalysis>(F);
 
+  ChangedCFG = false;
   bool MadeChange = runImpl(F, &TLI, AA, AC, DT, PDT, &MSSA->getMSSA(), AM);
   if (!MadeChange)
     return PreservedAnalyses::all();
+  if (ChangedCFG)
+    AM.invalidate(F, PreservedAnalyses::none());
   if (MadeChange) {
     FunctionPassManager FPM;
     // Basic dead code elimination
@@ -3102,6 +2172,8 @@ PreservedAnalyses RISCVEsp32P4MemIntrinPass::run(Function &F,
   }
 
   PreservedAnalyses PA;
+  if (ChangedCFG)
+    return PA;
   PA.preserveSet<CFGAnalyses>();
   PA.preserve<MemorySSAAnalysis>();
 

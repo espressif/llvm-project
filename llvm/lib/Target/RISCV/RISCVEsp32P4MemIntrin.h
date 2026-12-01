@@ -248,6 +248,7 @@ protected:
   uint64_t SrcAlignValue = 0; // Source address alignment value
   uint64_t DstAlignValue = 0; // Destination address alignment value
   uint64_t Len = 0;           // Length of the memory copy array
+  bool ChangedCFG = false;    // A memcpy expansion split a block
   Value *SizeValue = nullptr; // Size value of the memory copy array
   bool useExistingHelperFunction(MemCpyInst *M, IRBuilder<> &Builder,
                                  const std::string &FuncName, Value *DstAddr,
@@ -372,6 +373,9 @@ public:
 
   bool processMemCpyToSIMD(MemCpyInst *M, BasicBlock::iterator &BI,
                            MemCpyType Type);
+  /// Source or destination not 8-byte aligned: aligned-only PIE expansion.
+  bool processUnalignCopy(MemCpyInst *M);
+  Function *getOrCreateUnalignHelper(Function &Caller, unsigned DstAlign);
   void processMemCpyFrom0To15(MemCpyInst *M, BasicBlock::iterator &BI,
                               MemCpyType Type);
 
@@ -399,11 +403,6 @@ public:
   bool processSrc16Dst8Var(MemCpyInst *M);
   bool processSrc8Dst16Var(MemCpyInst *M);
   bool processSrc8Dst8Var(MemCpyInst *M);
-  bool processSrc16DstUnalignConst16(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrc16DstUnalignConst8(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrc16DstUnalignOtherConst(MemCpyInst *M,
-                                        BasicBlock::iterator &BI);
-  bool processSrc16DstUnalignVar(MemCpyInst *M, BasicBlock::iterator &BI);
   bool processSrc8Dst16Const16(MemCpyType Type, MemCpyInst *M,
                                BasicBlock::iterator &BI);
 
@@ -418,38 +417,12 @@ public:
   bool processSrc8Dst8OtherConst(MemCpyInst *M, BasicBlock::iterator &BI);
   bool processSrc8Dst8Var(MemCpyInst *M, BasicBlock::iterator &BI);
 
-  bool processSrcUnalignDst16Const16(MemCpyInst *M, BasicBlock::iterator &BI);
-
-  bool processSrcUnalignDst16ConstDiv48(MemCpyInst *M, BasicBlock::iterator &BI,
-                                        uint64_t Quotient);
-  bool processSrcUnalignDst16ConstMod48From32To47(MemCpyInst *M,
-                                                  BasicBlock::iterator &BI,
-                                                  uint64_t Quotient,
-                                                  uint64_t Remainder);
-  bool processSrcUnalignDst16ConstMod48From16To31(MemCpyInst *M,
-                                                  BasicBlock::iterator &BI,
-                                                  uint64_t Quotient,
-                                                  uint64_t Remainder);
-  bool processSrcUnalignDst16ConstMod48From1To15(MemCpyInst *M,
-                                                 BasicBlock::iterator &BI,
-                                                 uint64_t Quotient,
-                                                 uint64_t Remainder);
-  bool processSrcUnalignDst16Const8(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDst16OtherConst(MemCpyInst *M,
-                                        BasicBlock::iterator &BI);
-  bool processSrcUnalignDst16Var(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDst8Const16(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDst8Const8(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDst8OtherConst(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDst8Var(MemCpyInst *M, BasicBlock::iterator &BI);
-  bool processSrcUnalignDstUnalignConst(MemCpyInst *M,
-                                        BasicBlock::iterator &BI);
-
-  bool processSrcUnalignDstUnalignVar(MemCpyInst *M, BasicBlock::iterator &BI);
   bool processSrcUnalignDst16ConstMod48(MemCpyInst *M, BasicBlock::iterator &BI,
                                         uint64_t Quotient, uint64_t Remainder,
                                         uint64_t RemainderThreshold);
 
+  void emitTrailing8Bytes(IRBuilder<> &Builder, MemCpyType Type,
+                          Value *&SrcAddr, Value *&DstAddr);
   bool processMemCpyWithAlignment(MemCpyType Type, MemCpyInst *M,
                                   BasicBlock::iterator &BBI,
                                   const std::string &FuncName,
@@ -457,8 +430,6 @@ public:
                                   uint64_t chunkSize = 16);
   bool processOtherConstAlign(MemCpyInst *M, BasicBlock::iterator &BI,
                               uint64_t dstAlign, uint64_t srcAlign);
-  bool processSrcUnalignDst16Common(MemCpyInst *M, BasicBlock::iterator &BBI,
-                                    bool isInline);
 
   bool processMemCpyWithAlignmentVar(MemCpyInst *M, std::string srcdstcase,
                                      unsigned SrcAlign, unsigned DstAlign);
@@ -479,15 +450,6 @@ public:
   void processMemCpyVarFrom1To7(IRBuilder<> &Builder,
                                 const std::string &FuncName, Value *Dst,
                                 Value *Src, Value *Size, bool isInline);
-
-  bool processFromSrcUnalignDstUnalign1To15Const(MemCpyInst *M,
-                                                 BasicBlock::iterator &BBI);
-
-  bool processSrc8DstUnalignConst16(MemCpyInst *M, BasicBlock::iterator &BBI);
-  bool processSrc8DstUnalignConst8(MemCpyInst *M, BasicBlock::iterator &BBI);
-  bool processSrc8DstUnalignOtherConst(MemCpyInst *M,
-                                       BasicBlock::iterator &BBI);
-  bool processSrc8DstUnalignVar(MemCpyInst *M, BasicBlock::iterator &BBI);
 
   void handleRemainingBytes(IRBuilder<> &Builder, Type *I16TimesTy, Type *I8Ty,
                             Value *&CurrentSrc, Value *&CurrentDst,
