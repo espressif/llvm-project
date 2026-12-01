@@ -2054,3 +2054,134 @@ define void @pass_v3i32ptr(i32 %pad, <3 x i32> %src) {
   call void @take_v3i32(<3 x i32> %src)
   ret void
 }
+
+; <4 x float>: passed element-wise like <4 x i32>
+; this used to crash.
+define void @store_v4f32ptr(<4 x float> %src, ptr %dst) {
+; WINDOWED-LABEL: store_v4f32ptr:
+; WINDOWED:         .cfi_startproc
+; WINDOWED-NEXT:  # %bb.0:
+; WINDOWED-NEXT:    entry a1, 32
+; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-NEXT:    s32i.n a5, a6, 12
+; WINDOWED-NEXT:    s32i.n a4, a6, 8
+; WINDOWED-NEXT:    s32i.n a3, a6, 4
+; WINDOWED-NEXT:    s32i.n a2, a6, 0
+; WINDOWED-NEXT:    retw.n
+;
+; CALL0-LABEL: store_v4f32ptr:
+; CALL0:         .cfi_startproc
+; CALL0-NEXT:  # %bb.0:
+; CALL0-NEXT:    s32i.n a5, a6, 12
+; CALL0-NEXT:    s32i.n a4, a6, 8
+; CALL0-NEXT:    s32i.n a3, a6, 4
+; CALL0-NEXT:    s32i.n a2, a6, 0
+; CALL0-NEXT:    ret.n
+  store <4 x float> %src, ptr %dst, align 16
+  ret void
+}
+
+define <4 x float> @load_v4f32ptr(ptr %src) {
+; WINDOWED-LABEL: load_v4f32ptr:
+; WINDOWED:         .cfi_startproc
+; WINDOWED-NEXT:  # %bb.0:
+; WINDOWED-NEXT:    entry a1, 32
+; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-NEXT:    l32i.n a3, a2, 4
+; WINDOWED-NEXT:    l32i.n a4, a2, 8
+; WINDOWED-NEXT:    l32i.n a5, a2, 12
+; WINDOWED-NEXT:    mov.n a2, a8
+; WINDOWED-NEXT:    retw.n
+;
+; CALL0-LABEL: load_v4f32ptr:
+; CALL0:         .cfi_startproc
+; CALL0-NEXT:  # %bb.0:
+; CALL0-NEXT:    l32i.n a8, a2, 0
+; CALL0-NEXT:    l32i.n a3, a2, 4
+; CALL0-NEXT:    l32i.n a4, a2, 8
+; CALL0-NEXT:    l32i.n a5, a2, 12
+; CALL0-NEXT:    mov.n a2, a8
+; CALL0-NEXT:    ret.n
+  %value = load <4 x float>, ptr %src, align 16
+  ret <4 x float> %value
+}
+
+declare <4 x float> @make_v4f32()
+define void @take_v4f32ptr(ptr %dst) {
+; WINDOWED-LABEL: take_v4f32ptr:
+; WINDOWED:         .cfi_startproc
+; WINDOWED-NEXT:  # %bb.0:
+; WINDOWED-NEXT:    entry a1, 32
+; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-NEXT:    l32r a8, .LCPI38_0
+; WINDOWED-NEXT:    callx8 a8
+; WINDOWED-NEXT:    s32i.n a13, a2, 12
+; WINDOWED-NEXT:    s32i.n a12, a2, 8
+; WINDOWED-NEXT:    s32i.n a11, a2, 4
+; WINDOWED-NEXT:    s32i.n a10, a2, 0
+; WINDOWED-NEXT:    retw.n
+;
+; CALL0-LABEL: take_v4f32ptr:
+; CALL0:         .cfi_startproc
+; CALL0-NEXT:  # %bb.0:
+; CALL0-NEXT:    addi a8, a1, -16
+; CALL0-NEXT:    mov.n a1, a8
+; CALL0-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-NEXT:    s32i.n a0, a1, 12
+; CALL0-NEXT:    s32i.n a12, a1, 8
+; CALL0-NEXT:    .cfi_offset a0, -4
+; CALL0-NEXT:    .cfi_offset a12, -8
+; CALL0-NEXT:    mov.n a12, a2
+; CALL0-NEXT:    l32r a8, .LCPI38_0
+; CALL0-NEXT:    callx0 a8
+; CALL0-NEXT:    s32i.n a5, a12, 12
+; CALL0-NEXT:    s32i.n a4, a12, 8
+; CALL0-NEXT:    s32i.n a3, a12, 4
+; CALL0-NEXT:    s32i.n a2, a12, 0
+; CALL0-NEXT:    l32i.n a12, a1, 8
+; CALL0-NEXT:    l32i.n a0, a1, 12
+; CALL0-NEXT:    addi a8, a1, 16
+; CALL0-NEXT:    mov.n a1, a8
+; CALL0-NEXT:    ret.n
+  %val = call <4 x float> @make_v4f32()
+  store <4 x float> %val, ptr %dst, align 16
+  ret void
+}
+
+declare void @take_v4f32(<4 x float>)
+define void @pass_v4f32ptr(i32 %pad, <4 x float> %src) {
+; WINDOWED-LABEL: pass_v4f32ptr:
+; WINDOWED:         .cfi_startproc
+; WINDOWED-NEXT:  # %bb.0:
+; WINDOWED-NEXT:    entry a1, 32
+; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-NEXT:    l32i.n a10, a1, 32
+; WINDOWED-NEXT:    l32i.n a11, a1, 36
+; WINDOWED-NEXT:    l32i.n a12, a1, 40
+; WINDOWED-NEXT:    l32i.n a13, a1, 44
+; WINDOWED-NEXT:    l32r a8, .LCPI39_0
+; WINDOWED-NEXT:    callx8 a8
+; WINDOWED-NEXT:    retw.n
+;
+; CALL0-LABEL: pass_v4f32ptr:
+; CALL0:         .cfi_startproc
+; CALL0-NEXT:  # %bb.0:
+; CALL0-NEXT:    addi a8, a1, -16
+; CALL0-NEXT:    mov.n a1, a8
+; CALL0-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-NEXT:    s32i.n a0, a1, 12
+; CALL0-NEXT:    .cfi_offset a0, -4
+; CALL0-NEXT:    l32i.n a2, a1, 16
+; CALL0-NEXT:    l32i.n a3, a1, 20
+; CALL0-NEXT:    l32i.n a4, a1, 24
+; CALL0-NEXT:    l32i.n a5, a1, 28
+; CALL0-NEXT:    l32r a8, .LCPI39_0
+; CALL0-NEXT:    callx0 a8
+; CALL0-NEXT:    l32i.n a0, a1, 12
+; CALL0-NEXT:    addi a8, a1, 16
+; CALL0-NEXT:    mov.n a1, a8
+; CALL0-NEXT:    ret.n
+  call void @take_v4f32(<4 x float> %src)
+  ret void
+}
