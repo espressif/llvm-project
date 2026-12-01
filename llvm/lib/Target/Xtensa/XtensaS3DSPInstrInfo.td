@@ -27,6 +27,8 @@ def EE_ANDQ:  EE_Inst24<(outs QR:$qa), (ins QR:$qx, QR:$qy),
   bits<3> qy;
   
   
+  let hasSideEffects = 0;
+
   let Inst{23-22} = 0x3;
   let Inst{21-20} = qa{2-1};
   let Inst{19-16} = 0xd;
@@ -1179,6 +1181,8 @@ def EE_ORQ:  EE_Inst24<(outs QR:$qa), (ins QR:$qx, QR:$qy),
   bits<3> qy;
   
   
+  let hasSideEffects = 0;
+
   let Inst{23-22} = 0x3;
   let Inst{21-20} = qa{2-1};
   let Inst{19-16} = 0xd;
@@ -6319,6 +6323,8 @@ def EE_XORQ:  EE_Inst24<(outs QR:$qa), (ins QR:$qx, QR:$qy),
   bits<3> qy;
   
   
+  let hasSideEffects = 0;
+
   let Inst{23-22} = 0x3;
   let Inst{21-20} = qa{2-1};
   let Inst{19-16} = 0xd;
