@@ -8,12 +8,15 @@ instructions:
         If MR cherry-picks a commit from another MR/PR, the description should include the link to the original MR/PR.
         If MR improves the performance, there should be some reference measurements to compare the performance before and
         after the changes.
-      2. Ensure that commit messages are clear and concise and follow LLVM Development Policy (https://llvm.org/docs/DeveloperPolicy.html#commit-messages).
+      2. Ensure that commit messages are clear and concise and follow 
+        [LLVM Development Policy](https://llvm.org/docs/DeveloperPolicy.html#commit-messages).
       3. If MR contains more than 3 commits ask to enable commits squashing and ensure that MR title can be used as commit message
         and follow LLVM Development Policy.
-      4. Ensure that the changes conform to LLVM coding standards (https://llvm.org/docs/CodingStandards.html).
+      4. Ensure that the changes conform to [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
       5. Every MR which implements a feature must have test cases which verify functionality including corner cases:
         expected successes, failures, malformed inputs, misconfigurations, etc.
+        Tests must be minimal and non-redundant: one test per distinct behaviour/code path, no copies of cases
+        already covered elsewhere (see "LLVM Tests Quality").
       6. Every MR which fixes an issue must have a test case which verifies the fix and related corner cases.
 
   - name: Changes in Code Base Out of Scope Of Espressif Workflow
@@ -78,15 +81,82 @@ instructions:
         e. etc.
         Avoid adding functions, definitions and classes in generic code base that are specific to Espressif.
 
-        General principle: Prefer isolating Espressif-specific changes from upstream generic LLVM code to minimize rebase friction and improve maintainability.
-        Exception — established LLVM community pattern: When a change follows a pattern already used by other vendors or extensions in the relevant LLVM subsystem, the same approach is acceptable for Espressif-specific code. Do not flag it as a blocking issue.
+        General principle: Prefer isolating Espressif-specific changes from upstream generic LLVM code to minimize rebase friction 
+        and improve maintainability.
+        Exception — established LLVM community pattern: When a change follows a pattern already used by other vendors or extensions 
+        in the relevant LLVM subsystem, the same approach is acceptable for Espressif-specific code. Do not flag it as a blocking issue.
         Specifically, a change in generic LLVM code is acceptable without isolation when:
 
-        - An equivalent pattern exists in upstream LLVM for another vendor, architecture, or extension in the same subsystem (e.g., another vendor's operand error handling, encoding function, or instruction definition).
-        - The LLVM subsystem provides no upstream mechanism to inject the change from a separate file without modifying the generic code (e.g., shared TableGen-generated headers, single-dispatch switch statements).
+        - An equivalent pattern exists in upstream LLVM for another vendor, architecture, or extension in the same subsystem 
+          (e.g., another vendor's operand error handling, encoding function, or instruction definition).
+        - The LLVM subsystem provides no upstream mechanism to inject the change from a separate file without modifying 
+          the generic code (e.g., shared TableGen-generated headers, single-dispatch switch statements).
         - The change is structurally identical to how other vendors have solved the same problem upstream.
 
-        When isolation IS still required: If a pattern does not have precedent in upstream LLVM for the relevant subsystem, the standard isolation rule applies — Espressif-specific logic should be kept in dedicated files and hooked into generic code minimally.
+        When isolation IS still required: If a pattern does not have precedent in upstream LLVM for the relevant subsystem, 
+        the standard isolation rule applies — Espressif-specific logic should be kept in dedicated files and hooked into generic code minimally.
         How to evaluate: Before flagging an Espressif-specific change in generic LLVM code as blocking, ask:
         "Does upstream LLVM solve this the same way for other vendors or extensions in this subsystem?"
         If yes → acceptable as-is. If no → isolation required.
+
+  - name: LLVM Tests Quality (ESP32-P4 and other Espressif targets)
+    fileFilters:
+      - "llvm/test/CodeGen/RISCV/esp*/**/*"
+      - "llvm/test/CodeGen/RISCV/esp*"
+      - "llvm/test/CodeGen/Xtensa/**/*"
+      - "llvm/test/Transforms/**/*"
+    instructions: |
+      Goal: keep tests minimal and non-redundant. Test count and size must not grow without a coverage reason.
+
+      A. Reduction of IR / pass tests
+      1. Test IR must be reduced to the smallest input that still exercises the code under test (use llvm-reduce or
+        reduce by hand). Do not accept whole functions copied from clang output (e.g. esp-dsp kernels). Flag IR-pass tests
+        that are far above ~100 lines per function, unless the size is justified.
+      2. Flag unused boilerplate in new .ll files:
+        - TBAA and other `!` metadata the pass does not use, `!llvm.ident` and clang version strings;
+        - `ModuleID`, `source_filename` and leftover header comments such as "Test ASM generation";
+        - large attribute groups (e.g. a long `target-features` list) and `noundef`, `range`, `local_unnamed_addr` and
+          similar annotations the test does not rely on.
+      3. Do not add one file per opcode or element type (add/sub/mul/mulc, s8/s16) unless the code under test has
+        opcode- or type-specific logic. Ask for one file per pass, with one function per distinct code path.
+        Ask the author to point to the code path each variant covers.
+      4. Each pass test must really run the pass. The RUN line must contain `-passes=<pass-name>` (and any enabling
+        option), and the CHECK lines must verify the pass's effect. Flag RUN lines such as plain `opt -S` and
+        CHECK lines that never mention the transformed construct (e.g. no intrinsic is checked for a "pattern to
+        intrinsic" pass).
+
+      B. Redundancy
+      5. Before accepting a new intrinsic or instruction test, check whether the same intrinsic is already tested with
+        the same RUN configuration in another file under the same directory. If it is, ask to extend the existing file,
+        or to reuse it, instead of adding a copy. Keep the case in the file that runs the most configurations
+        (e.g. 2.1 + 2.2 + MIR) and remove it from the others.
+      6. Do not add `*-unify.ll` / `*-xespv.ll` / `vector-*.ll` style siblings for an operation family that already
+        has a file. Prefer one file per operation family with multiple RUN lines and shared check prefixes.
+      7. If the same output is expected for several configurations (e.g. ESP 2.1 and 2.2), use shared prefixes
+        (`--check-prefixes=ASM,ASM21` / `ASM,ASM22`) and do not duplicate identical check blocks.
+      8. For size/alignment sweeps (e.g. memmove/memcpy with constant sizes), cover boundary values and one
+        representative per class (e.g. 1, 7, 9, 48), not every size. Many files with the same RUN line (e.g.
+        `esp32p4-memmove-*.ll`) should be merged into a few files by theme (const / variable).
+
+      C. Intrinsic test hygiene
+      9. Do not add `declare` lines for intrinsics. They are auto-declared in modern IR.
+      10. Do not add `"target-features"="+32bit,+xespv"` (or similar) function attributes when the RUN line already sets
+        the features via `-mattr` or `-xespv`. The attributes can re-enable features and contradict the RUN line
+        (e.g. `-xespv` on the RUN line while attributes turn it on, or `.option arch, +xespv` in the output).
+        If an attribute is really needed, ask for a comment explaining why.
+      11. Where `+espv-lowering` makes it legal, prefer plain `load <16 x i8>` / `store` over
+        `vld.128.ip` + `extractvalue`, unless the test is specifically about those intrinsics. Do not suggest passing
+        vector values as function arguments or return values: the calling convention has no support for it.
+
+      D. Check generation
+      12. Prefer `update_llc_test_checks.py` / `update_test_checks.py` (with the NOTE header) over hand-written CHECK
+        lines. For hand-written checks, ask why autogeneration is not used.
+        Use UTC for small/reduced functions, and allow hand-written focused CHECKs (marked UTC_EXEMPT) when a pass expands
+        one call into hundreds of IR lines (e.g. variable-size memmove).
+
+      E. Review behaviour
+      13. Comment on test bloat only when the redundancy is concrete: name the existing test that already covers it.
+        Do not ask to remove coverage that is unique. If unsure whether a variant is unique, ask for coverage evidence
+        (e.g. a coverage report) and do not block.
+      14. When an MR adds more than ~300 lines of new test code, ask the author to state in the description what each new
+        file covers that existing tests do not.
