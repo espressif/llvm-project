@@ -36,27 +36,76 @@ define void @store_v4i8ptr(<4 x i8> %src, ptr %dst) {
 }
 
 define <4 x i8> @load_v4i8ptr(ptr %src) {
-; WINDOWED-LABEL: load_v4i8ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l8ui a8, a2, 0
-; WINDOWED-NEXT:    l8ui a3, a2, 1
-; WINDOWED-NEXT:    l8ui a4, a2, 2
-; WINDOWED-NEXT:    l8ui a5, a2, 3
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v4i8ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l8ui a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l8ui a3, a2, 1
+; WINDOWED-DEFAULT-NEXT:    l8ui a4, a2, 2
+; WINDOWED-DEFAULT-NEXT:    l8ui a5, a2, 3
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v4i8ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l8ui a8, a2, 0
-; CALL0-NEXT:    l8ui a3, a2, 1
-; CALL0-NEXT:    l8ui a4, a2, 2
-; CALL0-NEXT:    l8ui a5, a2, 3
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v4i8ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 64
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-QR-NEXT:    l8ui a8, a2, 3
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 12
+; WINDOWED-QR-NEXT:    l8ui a8, a2, 2
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 8
+; WINDOWED-QR-NEXT:    l8ui a8, a2, 1
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 4
+; WINDOWED-QR-NEXT:    l8ui a8, a2, 0
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 16
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 16
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 20
+; WINDOWED-QR-NEXT:    l32i.n a4, a1, 24
+; WINDOWED-QR-NEXT:    l32i.n a5, a1, 28
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v4i8ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l8ui a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l8ui a3, a2, 1
+; CALL0-DEFAULT-NEXT:    l8ui a4, a2, 2
+; CALL0-DEFAULT-NEXT:    l8ui a5, a2, 3
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v4i8ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    l8ui a8, a2, 3
+; CALL0-QR-NEXT:    s32i.n a8, a1, 12
+; CALL0-QR-NEXT:    l8ui a8, a2, 2
+; CALL0-QR-NEXT:    s32i.n a8, a1, 8
+; CALL0-QR-NEXT:    l8ui a8, a2, 1
+; CALL0-QR-NEXT:    s32i.n a8, a1, 4
+; CALL0-QR-NEXT:    l8ui a8, a2, 0
+; CALL0-QR-NEXT:    s32i.n a8, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 16
+; CALL0-QR-NEXT:    l32i.n a3, a1, 20
+; CALL0-QR-NEXT:    l32i.n a4, a1, 24
+; CALL0-QR-NEXT:    l32i.n a5, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <4 x i8>, ptr %src, align 16
   ret <4 x i8> %value
 }
@@ -162,23 +211,50 @@ define void @store_v2i32ptr(<2 x i32> %src, ptr %dst) {
 }
 
 define <2 x i32> @load_v2i32ptr(ptr %src) {
-; WINDOWED-LABEL: load_v2i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a2, 0
-; WINDOWED-NEXT:    l32i.n a3, a2, 4
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v2i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v2i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a2, 0
-; CALL0-NEXT:    l32i.n a3, a2, 4
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v2i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    ld.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 0
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 4
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v2i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v2i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    ld.qr q0, a2, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 0
+; CALL0-QR-NEXT:    l32i.n a3, a1, 4
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <2 x i32>, ptr %src, align 16
   ret <2 x i32> %value
 }
@@ -256,92 +332,196 @@ define void @pass_v2i32ptr(i32 %pad, <2 x i32> %src) {
 
 ;<4 x i32> legal with esp-lowering.
 define void @store_v4i32ptr(<4 x i32> %src, ptr %dst) {
-; WINDOWED-LABEL: store_v4i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    s32i.n a5, a6, 12
-; WINDOWED-NEXT:    s32i.n a4, a6, 8
-; WINDOWED-NEXT:    s32i.n a3, a6, 4
-; WINDOWED-NEXT:    s32i.n a2, a6, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: store_v4i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    s32i.n a5, a6, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a4, a6, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a3, a6, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a2, a6, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: store_v4i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    s32i.n a5, a6, 12
-; CALL0-NEXT:    s32i.n a4, a6, 8
-; CALL0-NEXT:    s32i.n a3, a6, 4
-; CALL0-NEXT:    s32i.n a2, a6, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: store_v4i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    s32i.n a5, a1, 12
+; WINDOWED-QR-NEXT:    s32i.n a4, a1, 8
+; WINDOWED-QR-NEXT:    s32i.n a3, a1, 4
+; WINDOWED-QR-NEXT:    s32i.n a2, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a6, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: store_v4i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    s32i.n a5, a6, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a4, a6, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a3, a6, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a2, a6, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: store_v4i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    s32i.n a5, a1, 12
+; CALL0-QR-NEXT:    s32i.n a4, a1, 8
+; CALL0-QR-NEXT:    s32i.n a3, a1, 4
+; CALL0-QR-NEXT:    s32i.n a2, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    st.qr q0, a6, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   store <4 x i32> %src, ptr %dst, align 16
   ret void
 }
 
 define <4 x i32> @load_v4i32ptr(ptr %src) {
-; WINDOWED-LABEL: load_v4i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a2, 0
-; WINDOWED-NEXT:    l32i.n a3, a2, 4
-; WINDOWED-NEXT:    l32i.n a4, a2, 8
-; WINDOWED-NEXT:    l32i.n a5, a2, 12
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v4i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a5, a2, 12
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v4i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a2, 0
-; CALL0-NEXT:    l32i.n a3, a2, 4
-; CALL0-NEXT:    l32i.n a4, a2, 8
-; CALL0-NEXT:    l32i.n a5, a2, 12
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v4i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    ld.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 0
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 4
+; WINDOWED-QR-NEXT:    l32i.n a4, a1, 8
+; WINDOWED-QR-NEXT:    l32i.n a5, a1, 12
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v4i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a5, a2, 12
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v4i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    ld.qr q0, a2, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 0
+; CALL0-QR-NEXT:    l32i.n a3, a1, 4
+; CALL0-QR-NEXT:    l32i.n a4, a1, 8
+; CALL0-QR-NEXT:    l32i.n a5, a1, 12
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <4 x i32>, ptr %src, align 16
   ret <4 x i32> %value
 }
 
 declare <4 x i32> @make_v4i32()
 define void @take_v4i32ptr(ptr %dst) {
-; WINDOWED-LABEL: take_v4i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32r a8, .LCPI10_0
-; WINDOWED-NEXT:    callx8 a8
-; WINDOWED-NEXT:    s32i.n a13, a2, 12
-; WINDOWED-NEXT:    s32i.n a12, a2, 8
-; WINDOWED-NEXT:    s32i.n a11, a2, 4
-; WINDOWED-NEXT:    s32i.n a10, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: take_v4i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32r a8, .LCPI10_0
+; WINDOWED-DEFAULT-NEXT:    callx8 a8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a13, a2, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a12, a2, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a11, a2, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a10, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: take_v4i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    addi a8, a1, -16
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    .cfi_def_cfa_offset 16
-; CALL0-NEXT:    s32i.n a0, a1, 12
-; CALL0-NEXT:    s32i.n a12, a1, 8
-; CALL0-NEXT:    .cfi_offset a0, -4
-; CALL0-NEXT:    .cfi_offset a12, -8
-; CALL0-NEXT:    mov.n a12, a2
-; CALL0-NEXT:    l32r a8, .LCPI10_0
-; CALL0-NEXT:    callx0 a8
-; CALL0-NEXT:    s32i.n a5, a12, 12
-; CALL0-NEXT:    s32i.n a4, a12, 8
-; CALL0-NEXT:    s32i.n a3, a12, 4
-; CALL0-NEXT:    s32i.n a2, a12, 0
-; CALL0-NEXT:    l32i.n a12, a1, 8
-; CALL0-NEXT:    l32i.n a0, a1, 12
-; CALL0-NEXT:    addi a8, a1, 16
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: take_v4i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    l32r a8, .LCPI10_0
+; WINDOWED-QR-NEXT:    callx8 a8
+; WINDOWED-QR-NEXT:    s32i.n a13, a1, 12
+; WINDOWED-QR-NEXT:    s32i.n a12, a1, 8
+; WINDOWED-QR-NEXT:    s32i.n a11, a1, 4
+; WINDOWED-QR-NEXT:    s32i.n a10, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: take_v4i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    addi a8, a1, -16
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-DEFAULT-NEXT:    s32i.n a0, a1, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a12, a1, 8
+; CALL0-DEFAULT-NEXT:    .cfi_offset a0, -4
+; CALL0-DEFAULT-NEXT:    .cfi_offset a12, -8
+; CALL0-DEFAULT-NEXT:    mov.n a12, a2
+; CALL0-DEFAULT-NEXT:    l32r a8, .LCPI10_0
+; CALL0-DEFAULT-NEXT:    callx0 a8
+; CALL0-DEFAULT-NEXT:    s32i.n a5, a12, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a4, a12, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a3, a12, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a2, a12, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a12, a1, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a0, a1, 12
+; CALL0-DEFAULT-NEXT:    addi a8, a1, 16
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: take_v4i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    s32i.n a0, a1, 28
+; CALL0-QR-NEXT:    s32i.n a12, a1, 24
+; CALL0-QR-NEXT:    .cfi_offset a0, -4
+; CALL0-QR-NEXT:    .cfi_offset a12, -8
+; CALL0-QR-NEXT:    mov.n a12, a2
+; CALL0-QR-NEXT:    l32r a8, .LCPI10_0
+; CALL0-QR-NEXT:    callx0 a8
+; CALL0-QR-NEXT:    s32i.n a5, a1, 12
+; CALL0-QR-NEXT:    s32i.n a4, a1, 8
+; CALL0-QR-NEXT:    s32i.n a3, a1, 4
+; CALL0-QR-NEXT:    s32i.n a2, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    st.qr q0, a12, 0
+; CALL0-QR-NEXT:    l32i.n a12, a1, 24
+; CALL0-QR-NEXT:    l32i.n a0, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %val = call <4 x i32> @make_v4i32()
   store <4 x i32> %val, ptr %dst, align 16
   ret void
@@ -386,154 +566,280 @@ define void @pass_v4i32ptr(i32 %pad, <4 x i32> %src) {
 
 ; <8 x i32>: generic legalization would split it into two v4i32.
 define void @store_v8i32ptr(<8 x i32> %src, ptr %dst) {
-; WINDOWED-LABEL: store_v8i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a1, 40
-; WINDOWED-NEXT:    l32i.n a9, a1, 36
-; WINDOWED-NEXT:    s32i.n a9, a8, 28
-; WINDOWED-NEXT:    l32i.n a9, a1, 32
-; WINDOWED-NEXT:    s32i.n a9, a8, 24
-; WINDOWED-NEXT:    s32i.n a7, a8, 20
-; WINDOWED-NEXT:    s32i.n a6, a8, 16
-; WINDOWED-NEXT:    s32i.n a5, a8, 12
-; WINDOWED-NEXT:    s32i.n a4, a8, 8
-; WINDOWED-NEXT:    s32i.n a3, a8, 4
-; WINDOWED-NEXT:    s32i.n a2, a8, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: store_v8i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a1, 40
+; WINDOWED-DEFAULT-NEXT:    l32i.n a9, a1, 36
+; WINDOWED-DEFAULT-NEXT:    s32i.n a9, a8, 28
+; WINDOWED-DEFAULT-NEXT:    l32i.n a9, a1, 32
+; WINDOWED-DEFAULT-NEXT:    s32i.n a9, a8, 24
+; WINDOWED-DEFAULT-NEXT:    s32i.n a7, a8, 20
+; WINDOWED-DEFAULT-NEXT:    s32i.n a6, a8, 16
+; WINDOWED-DEFAULT-NEXT:    s32i.n a5, a8, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a4, a8, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a3, a8, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a2, a8, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: store_v8i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a1, 8
-; CALL0-NEXT:    l32i.n a9, a1, 4
-; CALL0-NEXT:    s32i.n a9, a8, 28
-; CALL0-NEXT:    l32i.n a9, a1, 0
-; CALL0-NEXT:    s32i.n a9, a8, 24
-; CALL0-NEXT:    s32i.n a7, a8, 20
-; CALL0-NEXT:    s32i.n a6, a8, 16
-; CALL0-NEXT:    s32i.n a5, a8, 12
-; CALL0-NEXT:    s32i.n a4, a8, 8
-; CALL0-NEXT:    s32i.n a3, a8, 4
-; CALL0-NEXT:    s32i.n a2, a8, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: store_v8i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 64
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-QR-NEXT:    l32i a8, a1, 68
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 28
+; WINDOWED-QR-NEXT:    l32i a8, a1, 64
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 24
+; WINDOWED-QR-NEXT:    s32i.n a7, a1, 20
+; WINDOWED-QR-NEXT:    s32i.n a6, a1, 16
+; WINDOWED-QR-NEXT:    l32i a8, a1, 72
+; WINDOWED-QR-NEXT:    addi a9, a8, 16
+; WINDOWED-QR-NEXT:    addi a10, a1, 16
+; WINDOWED-QR-NEXT:    ld.qr q0, a10, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a9, 0
+; WINDOWED-QR-NEXT:    s32i.n a5, a1, 12
+; WINDOWED-QR-NEXT:    s32i.n a4, a1, 8
+; WINDOWED-QR-NEXT:    s32i.n a3, a1, 4
+; WINDOWED-QR-NEXT:    s32i.n a2, a1, 0
+; WINDOWED-QR-NEXT:    addi a9, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a9, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: store_v8i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a9, a1, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a9, a8, 28
+; CALL0-DEFAULT-NEXT:    l32i.n a9, a1, 0
+; CALL0-DEFAULT-NEXT:    s32i.n a9, a8, 24
+; CALL0-DEFAULT-NEXT:    s32i.n a7, a8, 20
+; CALL0-DEFAULT-NEXT:    s32i.n a6, a8, 16
+; CALL0-DEFAULT-NEXT:    s32i.n a5, a8, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a4, a8, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a3, a8, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a2, a8, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: store_v8i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    l32i.n a8, a1, 36
+; CALL0-QR-NEXT:    s32i.n a8, a1, 28
+; CALL0-QR-NEXT:    l32i.n a8, a1, 32
+; CALL0-QR-NEXT:    s32i.n a8, a1, 24
+; CALL0-QR-NEXT:    s32i.n a7, a1, 20
+; CALL0-QR-NEXT:    s32i.n a6, a1, 16
+; CALL0-QR-NEXT:    l32i.n a8, a1, 40
+; CALL0-QR-NEXT:    addi a9, a8, 16
+; CALL0-QR-NEXT:    addi a10, a1, 16
+; CALL0-QR-NEXT:    ld.qr q0, a10, 0
+; CALL0-QR-NEXT:    st.qr q0, a9, 0
+; CALL0-QR-NEXT:    s32i.n a5, a1, 12
+; CALL0-QR-NEXT:    s32i.n a4, a1, 8
+; CALL0-QR-NEXT:    s32i.n a3, a1, 4
+; CALL0-QR-NEXT:    s32i.n a2, a1, 0
+; CALL0-QR-NEXT:    addi a9, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a9, 0
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   store <8 x i32> %src, ptr %dst, align 16
   ret void
 }
 
 define <8 x i32> @load_v8i32ptr(ptr %src) {
-; WINDOWED-LABEL: load_v8i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a3, 28
-; WINDOWED-NEXT:    s32i.n a8, a2, 28
-; WINDOWED-NEXT:    l32i.n a8, a3, 24
-; WINDOWED-NEXT:    s32i.n a8, a2, 24
-; WINDOWED-NEXT:    l32i.n a8, a3, 20
-; WINDOWED-NEXT:    s32i.n a8, a2, 20
-; WINDOWED-NEXT:    l32i.n a8, a3, 16
-; WINDOWED-NEXT:    s32i.n a8, a2, 16
-; WINDOWED-NEXT:    l32i.n a8, a3, 12
-; WINDOWED-NEXT:    s32i.n a8, a2, 12
-; WINDOWED-NEXT:    l32i.n a8, a3, 8
-; WINDOWED-NEXT:    s32i.n a8, a2, 8
-; WINDOWED-NEXT:    l32i.n a8, a3, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 4
-; WINDOWED-NEXT:    l32i.n a8, a3, 0
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v8i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 28
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 28
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 24
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 24
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 20
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 20
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 16
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 16
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v8i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a3, 28
-; CALL0-NEXT:    s32i.n a8, a2, 28
-; CALL0-NEXT:    l32i.n a8, a3, 24
-; CALL0-NEXT:    s32i.n a8, a2, 24
-; CALL0-NEXT:    l32i.n a8, a3, 20
-; CALL0-NEXT:    s32i.n a8, a2, 20
-; CALL0-NEXT:    l32i.n a8, a3, 16
-; CALL0-NEXT:    s32i.n a8, a2, 16
-; CALL0-NEXT:    l32i.n a8, a3, 12
-; CALL0-NEXT:    s32i.n a8, a2, 12
-; CALL0-NEXT:    l32i.n a8, a3, 8
-; CALL0-NEXT:    s32i.n a8, a2, 8
-; CALL0-NEXT:    l32i.n a8, a3, 4
-; CALL0-NEXT:    s32i.n a8, a2, 4
-; CALL0-NEXT:    l32i.n a8, a3, 0
-; CALL0-NEXT:    s32i.n a8, a2, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v8i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 32
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-QR-NEXT:    ld.qr q0, a3, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    addi a8, a3, 16
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    addi a8, a2, 16
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v8i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 28
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 28
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 24
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 24
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 20
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 20
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 16
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 16
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v8i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    ld.qr q0, a3, 0
+; CALL0-QR-NEXT:    st.qr q0, a2, 0
+; CALL0-QR-NEXT:    addi a8, a3, 16
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a2, 16
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    ret.n
   %value = load <8 x i32>, ptr %src, align 16
   ret <8 x i32> %value
 }
 
 declare <8 x i32> @make_v8i32()
 define void @take_v8i32ptr(ptr %dst) {
-; WINDOWED-LABEL: take_v8i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 64
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 64
-; WINDOWED-NEXT:    addi a10, a1, 0
-; WINDOWED-NEXT:    l32r a8, .LCPI14_0
-; WINDOWED-NEXT:    callx8 a8
-; WINDOWED-NEXT:    l32i.n a8, a1, 0
-; WINDOWED-NEXT:    l32i.n a9, a1, 4
-; WINDOWED-NEXT:    l32i.n a10, a1, 8
-; WINDOWED-NEXT:    l32i.n a11, a1, 12
-; WINDOWED-NEXT:    l32i.n a12, a1, 16
-; WINDOWED-NEXT:    l32i.n a13, a1, 20
-; WINDOWED-NEXT:    l32i.n a14, a1, 24
-; WINDOWED-NEXT:    l32i.n a15, a1, 28
-; WINDOWED-NEXT:    s32i.n a15, a2, 28
-; WINDOWED-NEXT:    s32i.n a14, a2, 24
-; WINDOWED-NEXT:    s32i.n a13, a2, 20
-; WINDOWED-NEXT:    s32i.n a12, a2, 16
-; WINDOWED-NEXT:    s32i.n a11, a2, 12
-; WINDOWED-NEXT:    s32i.n a10, a2, 8
-; WINDOWED-NEXT:    s32i.n a9, a2, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: take_v8i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 64
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-DEFAULT-NEXT:    addi a10, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l32r a8, .LCPI14_0
+; WINDOWED-DEFAULT-NEXT:    callx8 a8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a9, a1, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a10, a1, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a11, a1, 12
+; WINDOWED-DEFAULT-NEXT:    l32i.n a12, a1, 16
+; WINDOWED-DEFAULT-NEXT:    l32i.n a13, a1, 20
+; WINDOWED-DEFAULT-NEXT:    l32i.n a14, a1, 24
+; WINDOWED-DEFAULT-NEXT:    l32i.n a15, a1, 28
+; WINDOWED-DEFAULT-NEXT:    s32i.n a15, a2, 28
+; WINDOWED-DEFAULT-NEXT:    s32i.n a14, a2, 24
+; WINDOWED-DEFAULT-NEXT:    s32i.n a13, a2, 20
+; WINDOWED-DEFAULT-NEXT:    s32i.n a12, a2, 16
+; WINDOWED-DEFAULT-NEXT:    s32i.n a11, a2, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a10, a2, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a9, a2, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: take_v8i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    addi a8, a1, -64
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    .cfi_def_cfa_offset 64
-; CALL0-NEXT:    s32i.n a0, a1, 60
-; CALL0-NEXT:    s32i.n a12, a1, 56
-; CALL0-NEXT:    .cfi_offset a0, -4
-; CALL0-NEXT:    .cfi_offset a12, -8
-; CALL0-NEXT:    mov.n a12, a2
-; CALL0-NEXT:    addi a2, a1, 0
-; CALL0-NEXT:    l32r a8, .LCPI14_0
-; CALL0-NEXT:    callx0 a8
-; CALL0-NEXT:    l32i.n a8, a1, 0
-; CALL0-NEXT:    l32i.n a9, a1, 4
-; CALL0-NEXT:    l32i.n a10, a1, 8
-; CALL0-NEXT:    l32i.n a11, a1, 12
-; CALL0-NEXT:    l32i.n a7, a1, 16
-; CALL0-NEXT:    l32i.n a6, a1, 20
-; CALL0-NEXT:    l32i.n a5, a1, 24
-; CALL0-NEXT:    l32i.n a4, a1, 28
-; CALL0-NEXT:    s32i.n a4, a12, 28
-; CALL0-NEXT:    s32i.n a5, a12, 24
-; CALL0-NEXT:    s32i.n a6, a12, 20
-; CALL0-NEXT:    s32i.n a7, a12, 16
-; CALL0-NEXT:    s32i.n a11, a12, 12
-; CALL0-NEXT:    s32i.n a10, a12, 8
-; CALL0-NEXT:    s32i.n a9, a12, 4
-; CALL0-NEXT:    s32i.n a8, a12, 0
-; CALL0-NEXT:    l32i.n a12, a1, 56
-; CALL0-NEXT:    l32i.n a0, a1, 60
-; CALL0-NEXT:    addi a8, a1, 64
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: take_v8i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 64
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-QR-NEXT:    addi a7, a1, 0
+; WINDOWED-QR-NEXT:    l32r a8, .LCPI14_0
+; WINDOWED-QR-NEXT:    mov.n a10, a7
+; WINDOWED-QR-NEXT:    callx8 a8
+; WINDOWED-QR-NEXT:    movi.n a8, 16
+; WINDOWED-QR-NEXT:    or a8, a7, a8
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    ld.qr q1, a7, 0
+; WINDOWED-QR-NEXT:    addi a8, a2, 16
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    st.qr q1, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: take_v8i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    addi a8, a1, -64
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    .cfi_def_cfa_offset 64
+; CALL0-DEFAULT-NEXT:    s32i.n a0, a1, 60
+; CALL0-DEFAULT-NEXT:    s32i.n a12, a1, 56
+; CALL0-DEFAULT-NEXT:    .cfi_offset a0, -4
+; CALL0-DEFAULT-NEXT:    .cfi_offset a12, -8
+; CALL0-DEFAULT-NEXT:    mov.n a12, a2
+; CALL0-DEFAULT-NEXT:    addi a2, a1, 0
+; CALL0-DEFAULT-NEXT:    l32r a8, .LCPI14_0
+; CALL0-DEFAULT-NEXT:    callx0 a8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a9, a1, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a10, a1, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a11, a1, 12
+; CALL0-DEFAULT-NEXT:    l32i.n a7, a1, 16
+; CALL0-DEFAULT-NEXT:    l32i.n a6, a1, 20
+; CALL0-DEFAULT-NEXT:    l32i.n a5, a1, 24
+; CALL0-DEFAULT-NEXT:    l32i.n a4, a1, 28
+; CALL0-DEFAULT-NEXT:    s32i.n a4, a12, 28
+; CALL0-DEFAULT-NEXT:    s32i.n a5, a12, 24
+; CALL0-DEFAULT-NEXT:    s32i.n a6, a12, 20
+; CALL0-DEFAULT-NEXT:    s32i.n a7, a12, 16
+; CALL0-DEFAULT-NEXT:    s32i.n a11, a12, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a10, a12, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a9, a12, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a12, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a12, a1, 56
+; CALL0-DEFAULT-NEXT:    l32i.n a0, a1, 60
+; CALL0-DEFAULT-NEXT:    addi a8, a1, 64
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: take_v8i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -64
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 64
+; CALL0-QR-NEXT:    s32i.n a0, a1, 60
+; CALL0-QR-NEXT:    s32i.n a12, a1, 56
+; CALL0-QR-NEXT:    s32i.n a13, a1, 52
+; CALL0-QR-NEXT:    .cfi_offset a0, -4
+; CALL0-QR-NEXT:    .cfi_offset a12, -8
+; CALL0-QR-NEXT:    .cfi_offset a13, -12
+; CALL0-QR-NEXT:    mov.n a12, a2
+; CALL0-QR-NEXT:    addi a13, a1, 0
+; CALL0-QR-NEXT:    l32r a8, .LCPI14_0
+; CALL0-QR-NEXT:    mov.n a2, a13
+; CALL0-QR-NEXT:    callx0 a8
+; CALL0-QR-NEXT:    movi.n a8, 16
+; CALL0-QR-NEXT:    or a8, a13, a8
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    ld.qr q1, a13, 0
+; CALL0-QR-NEXT:    addi a8, a12, 16
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    st.qr q1, a12, 0
+; CALL0-QR-NEXT:    l32i.n a13, a1, 52
+; CALL0-QR-NEXT:    l32i.n a12, a1, 56
+; CALL0-QR-NEXT:    l32i.n a0, a1, 60
+; CALL0-QR-NEXT:    addi a8, a1, 64
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %val = call <8 x i32> @make_v8i32()
   store <8 x i32> %val, ptr %dst, align 16
   ret void
@@ -615,27 +921,76 @@ define void @store_v4i16ptr(<4 x i16> %src, ptr %dst) {
 }
 
 define <4 x i16> @load_v4i16ptr(ptr %src) {
-; WINDOWED-LABEL: load_v4i16ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l16ui a8, a2, 0
-; WINDOWED-NEXT:    l16ui a3, a2, 2
-; WINDOWED-NEXT:    l16ui a4, a2, 4
-; WINDOWED-NEXT:    l16ui a5, a2, 6
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v4i16ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l16ui a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l16ui a3, a2, 2
+; WINDOWED-DEFAULT-NEXT:    l16ui a4, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l16ui a5, a2, 6
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v4i16ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l16ui a8, a2, 0
-; CALL0-NEXT:    l16ui a3, a2, 2
-; CALL0-NEXT:    l16ui a4, a2, 4
-; CALL0-NEXT:    l16ui a5, a2, 6
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v4i16ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 64
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-QR-NEXT:    l16ui a8, a2, 6
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 12
+; WINDOWED-QR-NEXT:    l16ui a8, a2, 4
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 8
+; WINDOWED-QR-NEXT:    l16ui a8, a2, 2
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 4
+; WINDOWED-QR-NEXT:    l16ui a8, a2, 0
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 16
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 16
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 20
+; WINDOWED-QR-NEXT:    l32i.n a4, a1, 24
+; WINDOWED-QR-NEXT:    l32i.n a5, a1, 28
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v4i16ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l16ui a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l16ui a3, a2, 2
+; CALL0-DEFAULT-NEXT:    l16ui a4, a2, 4
+; CALL0-DEFAULT-NEXT:    l16ui a5, a2, 6
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v4i16ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    l16ui a8, a2, 6
+; CALL0-QR-NEXT:    s32i.n a8, a1, 12
+; CALL0-QR-NEXT:    l16ui a8, a2, 4
+; CALL0-QR-NEXT:    s32i.n a8, a1, 8
+; CALL0-QR-NEXT:    l16ui a8, a2, 2
+; CALL0-QR-NEXT:    s32i.n a8, a1, 4
+; CALL0-QR-NEXT:    l16ui a8, a2, 0
+; CALL0-QR-NEXT:    s32i.n a8, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 16
+; CALL0-QR-NEXT:    l32i.n a3, a1, 20
+; CALL0-QR-NEXT:    l32i.n a4, a1, 24
+; CALL0-QR-NEXT:    l32i.n a5, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <4 x i16>, ptr %src, align 16
   ret <4 x i16> %value
 }
@@ -721,134 +1076,234 @@ define void @pass_v4i16ptr(i32 %pad, <4 x i16> %src) {
 
 ; <8 x i16>: will be made legal.
 define void @store_v8i16ptr(<8 x i16> %src, ptr %dst) {
-; WINDOWED-LABEL: store_v8i16ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a1, 40
-; WINDOWED-NEXT:    l16ui a9, a1, 36
-; WINDOWED-NEXT:    s16i a9, a8, 14
-; WINDOWED-NEXT:    l16ui a9, a1, 32
-; WINDOWED-NEXT:    s16i a9, a8, 12
-; WINDOWED-NEXT:    s16i a7, a8, 10
-; WINDOWED-NEXT:    s16i a6, a8, 8
-; WINDOWED-NEXT:    s16i a5, a8, 6
-; WINDOWED-NEXT:    s16i a4, a8, 4
-; WINDOWED-NEXT:    s16i a3, a8, 2
-; WINDOWED-NEXT:    s16i a2, a8, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: store_v8i16ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a1, 40
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 36
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a8, 14
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 32
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a8, 12
+; WINDOWED-DEFAULT-NEXT:    s16i a7, a8, 10
+; WINDOWED-DEFAULT-NEXT:    s16i a6, a8, 8
+; WINDOWED-DEFAULT-NEXT:    s16i a5, a8, 6
+; WINDOWED-DEFAULT-NEXT:    s16i a4, a8, 4
+; WINDOWED-DEFAULT-NEXT:    s16i a3, a8, 2
+; WINDOWED-DEFAULT-NEXT:    s16i a2, a8, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: store_v8i16ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a1, 8
-; CALL0-NEXT:    l16ui a9, a1, 4
-; CALL0-NEXT:    s16i a9, a8, 14
-; CALL0-NEXT:    l16ui a9, a1, 0
-; CALL0-NEXT:    s16i a9, a8, 12
-; CALL0-NEXT:    s16i a7, a8, 10
-; CALL0-NEXT:    s16i a6, a8, 8
-; CALL0-NEXT:    s16i a5, a8, 6
-; CALL0-NEXT:    s16i a4, a8, 4
-; CALL0-NEXT:    s16i a3, a8, 2
-; CALL0-NEXT:    s16i a2, a8, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: store_v8i16ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    l16ui a8, a1, 52
+; WINDOWED-QR-NEXT:    s16i a8, a1, 14
+; WINDOWED-QR-NEXT:    l16ui a8, a1, 48
+; WINDOWED-QR-NEXT:    s16i a8, a1, 12
+; WINDOWED-QR-NEXT:    s16i a7, a1, 10
+; WINDOWED-QR-NEXT:    s16i a6, a1, 8
+; WINDOWED-QR-NEXT:    s16i a5, a1, 6
+; WINDOWED-QR-NEXT:    s16i a4, a1, 4
+; WINDOWED-QR-NEXT:    s16i a3, a1, 2
+; WINDOWED-QR-NEXT:    s16i a2, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a8, a1, 56
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: store_v8i16ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 8
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 4
+; CALL0-DEFAULT-NEXT:    s16i a9, a8, 14
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 0
+; CALL0-DEFAULT-NEXT:    s16i a9, a8, 12
+; CALL0-DEFAULT-NEXT:    s16i a7, a8, 10
+; CALL0-DEFAULT-NEXT:    s16i a6, a8, 8
+; CALL0-DEFAULT-NEXT:    s16i a5, a8, 6
+; CALL0-DEFAULT-NEXT:    s16i a4, a8, 4
+; CALL0-DEFAULT-NEXT:    s16i a3, a8, 2
+; CALL0-DEFAULT-NEXT:    s16i a2, a8, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: store_v8i16ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    l16ui a8, a1, 20
+; CALL0-QR-NEXT:    s16i a8, a1, 14
+; CALL0-QR-NEXT:    l16ui a8, a1, 16
+; CALL0-QR-NEXT:    s16i a8, a1, 12
+; CALL0-QR-NEXT:    s16i a7, a1, 10
+; CALL0-QR-NEXT:    s16i a6, a1, 8
+; CALL0-QR-NEXT:    s16i a5, a1, 6
+; CALL0-QR-NEXT:    s16i a4, a1, 4
+; CALL0-QR-NEXT:    s16i a3, a1, 2
+; CALL0-QR-NEXT:    s16i a2, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a8, a1, 24
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   store <8 x i16> %src, ptr %dst, align 16
   ret void
 }
 
 define <8 x i16> @load_v8i16ptr(ptr %src) {
-; WINDOWED-LABEL: load_v8i16ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a3, 12
-; WINDOWED-NEXT:    s32i.n a8, a2, 12
-; WINDOWED-NEXT:    l32i.n a8, a3, 8
-; WINDOWED-NEXT:    s32i.n a8, a2, 8
-; WINDOWED-NEXT:    l32i.n a8, a3, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 4
-; WINDOWED-NEXT:    l32i.n a8, a3, 0
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v8i16ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v8i16ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a3, 12
-; CALL0-NEXT:    s32i.n a8, a2, 12
-; CALL0-NEXT:    l32i.n a8, a3, 8
-; CALL0-NEXT:    s32i.n a8, a2, 8
-; CALL0-NEXT:    l32i.n a8, a3, 4
-; CALL0-NEXT:    s32i.n a8, a2, 4
-; CALL0-NEXT:    l32i.n a8, a3, 0
-; CALL0-NEXT:    s32i.n a8, a2, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v8i16ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 32
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-QR-NEXT:    ld.qr q0, a3, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v8i16ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v8i16ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    ld.qr q0, a3, 0
+; CALL0-QR-NEXT:    st.qr q0, a2, 0
+; CALL0-QR-NEXT:    ret.n
   %value = load <8 x i16>, ptr %src, align 16
   ret <8 x i16> %value
 }
 
 declare <8 x i16> @make_v8i16()
 define void @take_v8i16ptr(ptr %dst) {
-; WINDOWED-LABEL: take_v8i16ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 48
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 48
-; WINDOWED-NEXT:    addi a10, a1, 0
-; WINDOWED-NEXT:    l32r a8, .LCPI22_0
-; WINDOWED-NEXT:    callx8 a8
-; WINDOWED-NEXT:    l32i.n a8, a1, 0
-; WINDOWED-NEXT:    l16ui a9, a1, 14
-; WINDOWED-NEXT:    s16i a9, a2, 14
-; WINDOWED-NEXT:    l16ui a9, a1, 12
-; WINDOWED-NEXT:    s16i a9, a2, 12
-; WINDOWED-NEXT:    l16ui a9, a1, 10
-; WINDOWED-NEXT:    s16i a9, a2, 10
-; WINDOWED-NEXT:    l16ui a9, a1, 8
-; WINDOWED-NEXT:    s16i a9, a2, 8
-; WINDOWED-NEXT:    l16ui a9, a1, 6
-; WINDOWED-NEXT:    s16i a9, a2, 6
-; WINDOWED-NEXT:    l16ui a9, a1, 4
-; WINDOWED-NEXT:    s16i a9, a2, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: take_v8i16ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 48
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-DEFAULT-NEXT:    addi a10, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l32r a8, .LCPI22_0
+; WINDOWED-DEFAULT-NEXT:    callx8 a8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 14
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 14
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 12
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 12
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 10
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 10
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 8
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 6
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 6
+; WINDOWED-DEFAULT-NEXT:    l16ui a9, a1, 4
+; WINDOWED-DEFAULT-NEXT:    s16i a9, a2, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: take_v8i16ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    addi a8, a1, -32
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    .cfi_def_cfa_offset 32
-; CALL0-NEXT:    s32i.n a0, a1, 28
-; CALL0-NEXT:    s32i.n a12, a1, 24
-; CALL0-NEXT:    .cfi_offset a0, -4
-; CALL0-NEXT:    .cfi_offset a12, -8
-; CALL0-NEXT:    mov.n a12, a2
-; CALL0-NEXT:    addi a2, a1, 0
-; CALL0-NEXT:    l32r a8, .LCPI22_0
-; CALL0-NEXT:    callx0 a8
-; CALL0-NEXT:    l32i.n a8, a1, 0
-; CALL0-NEXT:    l16ui a9, a1, 14
-; CALL0-NEXT:    s16i a9, a12, 14
-; CALL0-NEXT:    l16ui a9, a1, 12
-; CALL0-NEXT:    s16i a9, a12, 12
-; CALL0-NEXT:    l16ui a9, a1, 10
-; CALL0-NEXT:    s16i a9, a12, 10
-; CALL0-NEXT:    l16ui a9, a1, 8
-; CALL0-NEXT:    s16i a9, a12, 8
-; CALL0-NEXT:    l16ui a9, a1, 6
-; CALL0-NEXT:    s16i a9, a12, 6
-; CALL0-NEXT:    l16ui a9, a1, 4
-; CALL0-NEXT:    s16i a9, a12, 4
-; CALL0-NEXT:    s32i.n a8, a12, 0
-; CALL0-NEXT:    l32i.n a12, a1, 24
-; CALL0-NEXT:    l32i.n a0, a1, 28
-; CALL0-NEXT:    addi a8, a1, 32
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: take_v8i16ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    addi a7, a1, 0
+; WINDOWED-QR-NEXT:    l32r a8, .LCPI22_0
+; WINDOWED-QR-NEXT:    mov.n a10, a7
+; WINDOWED-QR-NEXT:    callx8 a8
+; WINDOWED-QR-NEXT:    ld.qr q0, a7, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: take_v8i16ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    addi a8, a1, -32
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-DEFAULT-NEXT:    s32i.n a0, a1, 28
+; CALL0-DEFAULT-NEXT:    s32i.n a12, a1, 24
+; CALL0-DEFAULT-NEXT:    .cfi_offset a0, -4
+; CALL0-DEFAULT-NEXT:    .cfi_offset a12, -8
+; CALL0-DEFAULT-NEXT:    mov.n a12, a2
+; CALL0-DEFAULT-NEXT:    addi a2, a1, 0
+; CALL0-DEFAULT-NEXT:    l32r a8, .LCPI22_0
+; CALL0-DEFAULT-NEXT:    callx0 a8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 14
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 14
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 12
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 12
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 10
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 10
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 8
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 8
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 6
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 6
+; CALL0-DEFAULT-NEXT:    l16ui a9, a1, 4
+; CALL0-DEFAULT-NEXT:    s16i a9, a12, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a12, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a12, a1, 24
+; CALL0-DEFAULT-NEXT:    l32i.n a0, a1, 28
+; CALL0-DEFAULT-NEXT:    addi a8, a1, 32
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: take_v8i16ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    s32i.n a0, a1, 28
+; CALL0-QR-NEXT:    s32i.n a12, a1, 24
+; CALL0-QR-NEXT:    s32i.n a13, a1, 20
+; CALL0-QR-NEXT:    .cfi_offset a0, -4
+; CALL0-QR-NEXT:    .cfi_offset a12, -8
+; CALL0-QR-NEXT:    .cfi_offset a13, -12
+; CALL0-QR-NEXT:    mov.n a12, a2
+; CALL0-QR-NEXT:    addi a13, a1, 0
+; CALL0-QR-NEXT:    l32r a8, .LCPI22_0
+; CALL0-QR-NEXT:    mov.n a2, a13
+; CALL0-QR-NEXT:    callx0 a8
+; CALL0-QR-NEXT:    ld.qr q0, a13, 0
+; CALL0-QR-NEXT:    st.qr q0, a12, 0
+; CALL0-QR-NEXT:    l32i.n a13, a1, 20
+; CALL0-QR-NEXT:    l32i.n a12, a1, 24
+; CALL0-QR-NEXT:    l32i.n a0, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %val = call <8 x i16> @make_v8i16()
   store <8 x i16> %val, ptr %dst, align 16
   ret void
@@ -905,154 +1360,286 @@ define void @pass_v8i16ptr(i32 %pad, <8 x i16> %src) {
 
 ; <16 x i8>: legal with esp-lowering.
 define void @store_v16i8ptr(<16 x i8> %src, ptr %dst) {
-; WINDOWED-LABEL: store_v16i8ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i a8, a1, 72
-; WINDOWED-NEXT:    l8ui a9, a1, 68
-; WINDOWED-NEXT:    s8i a9, a8, 15
-; WINDOWED-NEXT:    l8ui a9, a1, 64
-; WINDOWED-NEXT:    s8i a9, a8, 14
-; WINDOWED-NEXT:    l8ui a9, a1, 60
-; WINDOWED-NEXT:    s8i a9, a8, 13
-; WINDOWED-NEXT:    l8ui a9, a1, 56
-; WINDOWED-NEXT:    s8i a9, a8, 12
-; WINDOWED-NEXT:    l8ui a9, a1, 52
-; WINDOWED-NEXT:    s8i a9, a8, 11
-; WINDOWED-NEXT:    l8ui a9, a1, 48
-; WINDOWED-NEXT:    s8i a9, a8, 10
-; WINDOWED-NEXT:    l8ui a9, a1, 44
-; WINDOWED-NEXT:    s8i a9, a8, 9
-; WINDOWED-NEXT:    l8ui a9, a1, 40
-; WINDOWED-NEXT:    s8i a9, a8, 8
-; WINDOWED-NEXT:    l8ui a9, a1, 36
-; WINDOWED-NEXT:    s8i a9, a8, 7
-; WINDOWED-NEXT:    l8ui a9, a1, 32
-; WINDOWED-NEXT:    s8i a9, a8, 6
-; WINDOWED-NEXT:    s8i a7, a8, 5
-; WINDOWED-NEXT:    s8i a6, a8, 4
-; WINDOWED-NEXT:    s8i a5, a8, 3
-; WINDOWED-NEXT:    s8i a4, a8, 2
-; WINDOWED-NEXT:    s8i a3, a8, 1
-; WINDOWED-NEXT:    s8i a2, a8, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: store_v16i8ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i a8, a1, 72
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 68
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 15
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 64
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 14
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 60
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 13
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 56
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 12
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 52
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 11
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 48
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 10
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 44
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 9
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 40
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 8
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 36
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 7
+; WINDOWED-DEFAULT-NEXT:    l8ui a9, a1, 32
+; WINDOWED-DEFAULT-NEXT:    s8i a9, a8, 6
+; WINDOWED-DEFAULT-NEXT:    s8i a7, a8, 5
+; WINDOWED-DEFAULT-NEXT:    s8i a6, a8, 4
+; WINDOWED-DEFAULT-NEXT:    s8i a5, a8, 3
+; WINDOWED-DEFAULT-NEXT:    s8i a4, a8, 2
+; WINDOWED-DEFAULT-NEXT:    s8i a3, a8, 1
+; WINDOWED-DEFAULT-NEXT:    s8i a2, a8, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: store_v16i8ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a1, 40
-; CALL0-NEXT:    l8ui a9, a1, 36
-; CALL0-NEXT:    s8i a9, a8, 15
-; CALL0-NEXT:    l8ui a9, a1, 32
-; CALL0-NEXT:    s8i a9, a8, 14
-; CALL0-NEXT:    l8ui a9, a1, 28
-; CALL0-NEXT:    s8i a9, a8, 13
-; CALL0-NEXT:    l8ui a9, a1, 24
-; CALL0-NEXT:    s8i a9, a8, 12
-; CALL0-NEXT:    l8ui a9, a1, 20
-; CALL0-NEXT:    s8i a9, a8, 11
-; CALL0-NEXT:    l8ui a9, a1, 16
-; CALL0-NEXT:    s8i a9, a8, 10
-; CALL0-NEXT:    l8ui a9, a1, 12
-; CALL0-NEXT:    s8i a9, a8, 9
-; CALL0-NEXT:    l8ui a9, a1, 8
-; CALL0-NEXT:    s8i a9, a8, 8
-; CALL0-NEXT:    l8ui a9, a1, 4
-; CALL0-NEXT:    s8i a9, a8, 7
-; CALL0-NEXT:    l8ui a9, a1, 0
-; CALL0-NEXT:    s8i a9, a8, 6
-; CALL0-NEXT:    s8i a7, a8, 5
-; CALL0-NEXT:    s8i a6, a8, 4
-; CALL0-NEXT:    s8i a5, a8, 3
-; CALL0-NEXT:    s8i a4, a8, 2
-; CALL0-NEXT:    s8i a3, a8, 1
-; CALL0-NEXT:    s8i a2, a8, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: store_v16i8ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 84
+; WINDOWED-QR-NEXT:    s8i a8, a1, 15
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 80
+; WINDOWED-QR-NEXT:    s8i a8, a1, 14
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 76
+; WINDOWED-QR-NEXT:    s8i a8, a1, 13
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 72
+; WINDOWED-QR-NEXT:    s8i a8, a1, 12
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 68
+; WINDOWED-QR-NEXT:    s8i a8, a1, 11
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 64
+; WINDOWED-QR-NEXT:    s8i a8, a1, 10
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 60
+; WINDOWED-QR-NEXT:    s8i a8, a1, 9
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 56
+; WINDOWED-QR-NEXT:    s8i a8, a1, 8
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 52
+; WINDOWED-QR-NEXT:    s8i a8, a1, 7
+; WINDOWED-QR-NEXT:    l8ui a8, a1, 48
+; WINDOWED-QR-NEXT:    s8i a8, a1, 6
+; WINDOWED-QR-NEXT:    s8i a7, a1, 5
+; WINDOWED-QR-NEXT:    s8i a6, a1, 4
+; WINDOWED-QR-NEXT:    s8i a5, a1, 3
+; WINDOWED-QR-NEXT:    s8i a4, a1, 2
+; WINDOWED-QR-NEXT:    s8i a3, a1, 1
+; WINDOWED-QR-NEXT:    s8i a2, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i a8, a1, 88
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: store_v16i8ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 40
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 36
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 15
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 32
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 14
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 28
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 13
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 24
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 12
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 20
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 11
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 16
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 10
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 12
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 9
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 8
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 8
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 4
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 7
+; CALL0-DEFAULT-NEXT:    l8ui a9, a1, 0
+; CALL0-DEFAULT-NEXT:    s8i a9, a8, 6
+; CALL0-DEFAULT-NEXT:    s8i a7, a8, 5
+; CALL0-DEFAULT-NEXT:    s8i a6, a8, 4
+; CALL0-DEFAULT-NEXT:    s8i a5, a8, 3
+; CALL0-DEFAULT-NEXT:    s8i a4, a8, 2
+; CALL0-DEFAULT-NEXT:    s8i a3, a8, 1
+; CALL0-DEFAULT-NEXT:    s8i a2, a8, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: store_v16i8ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    l8ui a8, a1, 52
+; CALL0-QR-NEXT:    s8i a8, a1, 15
+; CALL0-QR-NEXT:    l8ui a8, a1, 48
+; CALL0-QR-NEXT:    s8i a8, a1, 14
+; CALL0-QR-NEXT:    l8ui a8, a1, 44
+; CALL0-QR-NEXT:    s8i a8, a1, 13
+; CALL0-QR-NEXT:    l8ui a8, a1, 40
+; CALL0-QR-NEXT:    s8i a8, a1, 12
+; CALL0-QR-NEXT:    l8ui a8, a1, 36
+; CALL0-QR-NEXT:    s8i a8, a1, 11
+; CALL0-QR-NEXT:    l8ui a8, a1, 32
+; CALL0-QR-NEXT:    s8i a8, a1, 10
+; CALL0-QR-NEXT:    l8ui a8, a1, 28
+; CALL0-QR-NEXT:    s8i a8, a1, 9
+; CALL0-QR-NEXT:    l8ui a8, a1, 24
+; CALL0-QR-NEXT:    s8i a8, a1, 8
+; CALL0-QR-NEXT:    l8ui a8, a1, 20
+; CALL0-QR-NEXT:    s8i a8, a1, 7
+; CALL0-QR-NEXT:    l8ui a8, a1, 16
+; CALL0-QR-NEXT:    s8i a8, a1, 6
+; CALL0-QR-NEXT:    s8i a7, a1, 5
+; CALL0-QR-NEXT:    s8i a6, a1, 4
+; CALL0-QR-NEXT:    s8i a5, a1, 3
+; CALL0-QR-NEXT:    s8i a4, a1, 2
+; CALL0-QR-NEXT:    s8i a3, a1, 1
+; CALL0-QR-NEXT:    s8i a2, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a8, a1, 56
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   store <16 x i8> %src, ptr %dst, align 16
   ret void
 }
 
 define <16 x i8> @load_v16i8ptr(ptr %src) {
-; WINDOWED-LABEL: load_v16i8ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a3, 12
-; WINDOWED-NEXT:    s32i.n a8, a2, 12
-; WINDOWED-NEXT:    l32i.n a8, a3, 8
-; WINDOWED-NEXT:    s32i.n a8, a2, 8
-; WINDOWED-NEXT:    l32i.n a8, a3, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 4
-; WINDOWED-NEXT:    l32i.n a8, a3, 0
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v16i8ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v16i8ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a3, 12
-; CALL0-NEXT:    s32i.n a8, a2, 12
-; CALL0-NEXT:    l32i.n a8, a3, 8
-; CALL0-NEXT:    s32i.n a8, a2, 8
-; CALL0-NEXT:    l32i.n a8, a3, 4
-; CALL0-NEXT:    s32i.n a8, a2, 4
-; CALL0-NEXT:    l32i.n a8, a3, 0
-; CALL0-NEXT:    s32i.n a8, a2, 0
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v16i8ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 32
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-QR-NEXT:    ld.qr q0, a3, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v16i8ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 12
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a3, 0
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v16i8ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    ld.qr q0, a3, 0
+; CALL0-QR-NEXT:    st.qr q0, a2, 0
+; CALL0-QR-NEXT:    ret.n
   %value = load <16 x i8>, ptr %src, align 16
   ret <16 x i8> %value
 }
 
 declare <16 x i8> @make_v16i8()
 define void @take_v16i8ptr(ptr %dst) {
-; WINDOWED-LABEL: take_v16i8ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 48
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 48
-; WINDOWED-NEXT:    addi a10, a1, 0
-; WINDOWED-NEXT:    l32r a8, .LCPI26_0
-; WINDOWED-NEXT:    callx8 a8
-; WINDOWED-NEXT:    l32i.n a8, a1, 0
-; WINDOWED-NEXT:    l32i.n a9, a1, 4
-; WINDOWED-NEXT:    l32i.n a10, a1, 8
-; WINDOWED-NEXT:    l32i.n a11, a1, 12
-; WINDOWED-NEXT:    s32i.n a11, a2, 12
-; WINDOWED-NEXT:    s32i.n a10, a2, 8
-; WINDOWED-NEXT:    s32i.n a9, a2, 4
-; WINDOWED-NEXT:    s32i.n a8, a2, 0
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: take_v16i8ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 48
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-DEFAULT-NEXT:    addi a10, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l32r a8, .LCPI26_0
+; WINDOWED-DEFAULT-NEXT:    callx8 a8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a9, a1, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a10, a1, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a11, a1, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a11, a2, 12
+; WINDOWED-DEFAULT-NEXT:    s32i.n a10, a2, 8
+; WINDOWED-DEFAULT-NEXT:    s32i.n a9, a2, 4
+; WINDOWED-DEFAULT-NEXT:    s32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: take_v16i8ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    addi a8, a1, -32
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    .cfi_def_cfa_offset 32
-; CALL0-NEXT:    s32i.n a0, a1, 28
-; CALL0-NEXT:    s32i.n a12, a1, 24
-; CALL0-NEXT:    .cfi_offset a0, -4
-; CALL0-NEXT:    .cfi_offset a12, -8
-; CALL0-NEXT:    mov.n a12, a2
-; CALL0-NEXT:    addi a2, a1, 0
-; CALL0-NEXT:    l32r a8, .LCPI26_0
-; CALL0-NEXT:    callx0 a8
-; CALL0-NEXT:    l32i.n a8, a1, 0
-; CALL0-NEXT:    l32i.n a9, a1, 4
-; CALL0-NEXT:    l32i.n a10, a1, 8
-; CALL0-NEXT:    l32i.n a11, a1, 12
-; CALL0-NEXT:    s32i.n a11, a12, 12
-; CALL0-NEXT:    s32i.n a10, a12, 8
-; CALL0-NEXT:    s32i.n a9, a12, 4
-; CALL0-NEXT:    s32i.n a8, a12, 0
-; CALL0-NEXT:    l32i.n a12, a1, 24
-; CALL0-NEXT:    l32i.n a0, a1, 28
-; CALL0-NEXT:    addi a8, a1, 32
-; CALL0-NEXT:    mov.n a1, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: take_v16i8ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    addi a7, a1, 0
+; WINDOWED-QR-NEXT:    l32r a8, .LCPI26_0
+; WINDOWED-QR-NEXT:    mov.n a10, a7
+; WINDOWED-QR-NEXT:    callx8 a8
+; WINDOWED-QR-NEXT:    ld.qr q0, a7, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: take_v16i8ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    addi a8, a1, -32
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-DEFAULT-NEXT:    s32i.n a0, a1, 28
+; CALL0-DEFAULT-NEXT:    s32i.n a12, a1, 24
+; CALL0-DEFAULT-NEXT:    .cfi_offset a0, -4
+; CALL0-DEFAULT-NEXT:    .cfi_offset a12, -8
+; CALL0-DEFAULT-NEXT:    mov.n a12, a2
+; CALL0-DEFAULT-NEXT:    addi a2, a1, 0
+; CALL0-DEFAULT-NEXT:    l32r a8, .LCPI26_0
+; CALL0-DEFAULT-NEXT:    callx0 a8
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a1, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a9, a1, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a10, a1, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a11, a1, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a11, a12, 12
+; CALL0-DEFAULT-NEXT:    s32i.n a10, a12, 8
+; CALL0-DEFAULT-NEXT:    s32i.n a9, a12, 4
+; CALL0-DEFAULT-NEXT:    s32i.n a8, a12, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a12, a1, 24
+; CALL0-DEFAULT-NEXT:    l32i.n a0, a1, 28
+; CALL0-DEFAULT-NEXT:    addi a8, a1, 32
+; CALL0-DEFAULT-NEXT:    mov.n a1, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: take_v16i8ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    s32i.n a0, a1, 28
+; CALL0-QR-NEXT:    s32i.n a12, a1, 24
+; CALL0-QR-NEXT:    s32i.n a13, a1, 20
+; CALL0-QR-NEXT:    .cfi_offset a0, -4
+; CALL0-QR-NEXT:    .cfi_offset a12, -8
+; CALL0-QR-NEXT:    .cfi_offset a13, -12
+; CALL0-QR-NEXT:    mov.n a12, a2
+; CALL0-QR-NEXT:    addi a13, a1, 0
+; CALL0-QR-NEXT:    l32r a8, .LCPI26_0
+; CALL0-QR-NEXT:    mov.n a2, a13
+; CALL0-QR-NEXT:    callx0 a8
+; CALL0-QR-NEXT:    ld.qr q0, a13, 0
+; CALL0-QR-NEXT:    st.qr q0, a12, 0
+; CALL0-QR-NEXT:    l32i.n a13, a1, 20
+; CALL0-QR-NEXT:    l32i.n a12, a1, 24
+; CALL0-QR-NEXT:    l32i.n a0, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %val = call <16 x i8> @make_v16i8()
   store <16 x i8> %val, ptr %dst, align 16
   ret void
@@ -1164,27 +1751,76 @@ define void @store_v2i64ptr(<2 x i64> %src, ptr %dst) {
 }
 
 define <2 x i64> @load_v2i64ptr(ptr %src) {
-; WINDOWED-LABEL: load_v2i64ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a2, 0
-; WINDOWED-NEXT:    l32i.n a3, a2, 4
-; WINDOWED-NEXT:    l32i.n a4, a2, 8
-; WINDOWED-NEXT:    l32i.n a5, a2, 12
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v2i64ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; WINDOWED-DEFAULT-NEXT:    l32i.n a5, a2, 12
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v2i64ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a2, 0
-; CALL0-NEXT:    l32i.n a3, a2, 4
-; CALL0-NEXT:    l32i.n a4, a2, 8
-; CALL0-NEXT:    l32i.n a5, a2, 12
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v2i64ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 64
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 64
+; WINDOWED-QR-NEXT:    l32i.n a8, a2, 12
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 12
+; WINDOWED-QR-NEXT:    l32i.n a8, a2, 8
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 8
+; WINDOWED-QR-NEXT:    l32i.n a8, a2, 4
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 4
+; WINDOWED-QR-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-QR-NEXT:    s32i.n a8, a1, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    ld.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 16
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 16
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 20
+; WINDOWED-QR-NEXT:    l32i.n a4, a1, 24
+; WINDOWED-QR-NEXT:    l32i.n a5, a1, 28
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v2i64ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; CALL0-DEFAULT-NEXT:    l32i.n a5, a2, 12
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v2i64ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 32
+; CALL0-QR-NEXT:    l32i.n a8, a2, 12
+; CALL0-QR-NEXT:    s32i.n a8, a1, 12
+; CALL0-QR-NEXT:    l32i.n a8, a2, 8
+; CALL0-QR-NEXT:    s32i.n a8, a1, 8
+; CALL0-QR-NEXT:    l32i.n a8, a2, 4
+; CALL0-QR-NEXT:    s32i.n a8, a1, 4
+; CALL0-QR-NEXT:    l32i.n a8, a2, 0
+; CALL0-QR-NEXT:    s32i.n a8, a1, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    ld.qr q0, a8, 0
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 16
+; CALL0-QR-NEXT:    l32i.n a3, a1, 20
+; CALL0-QR-NEXT:    l32i.n a4, a1, 24
+; CALL0-QR-NEXT:    l32i.n a5, a1, 28
+; CALL0-QR-NEXT:    addi a8, a1, 32
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <2 x i64>, ptr %src, align 16
   ret <2 x i64> %value
 }
@@ -1292,25 +1928,54 @@ define void @store_v3i32ptr(<3 x i32> %src, ptr %dst) {
 }
 
 define <3 x i32> @load_v3i32ptr(ptr %src) {
-; WINDOWED-LABEL: load_v3i32ptr:
-; WINDOWED:         .cfi_startproc
-; WINDOWED-NEXT:  # %bb.0:
-; WINDOWED-NEXT:    entry a1, 32
-; WINDOWED-NEXT:    .cfi_def_cfa_offset 32
-; WINDOWED-NEXT:    l32i.n a8, a2, 0
-; WINDOWED-NEXT:    l32i.n a3, a2, 4
-; WINDOWED-NEXT:    l32i.n a4, a2, 8
-; WINDOWED-NEXT:    mov.n a2, a8
-; WINDOWED-NEXT:    retw.n
+; WINDOWED-DEFAULT-LABEL: load_v3i32ptr:
+; WINDOWED-DEFAULT:         .cfi_startproc
+; WINDOWED-DEFAULT-NEXT:  # %bb.0:
+; WINDOWED-DEFAULT-NEXT:    entry a1, 32
+; WINDOWED-DEFAULT-NEXT:    .cfi_def_cfa_offset 32
+; WINDOWED-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; WINDOWED-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; WINDOWED-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; WINDOWED-DEFAULT-NEXT:    mov.n a2, a8
+; WINDOWED-DEFAULT-NEXT:    retw.n
 ;
-; CALL0-LABEL: load_v3i32ptr:
-; CALL0:         .cfi_startproc
-; CALL0-NEXT:  # %bb.0:
-; CALL0-NEXT:    l32i.n a8, a2, 0
-; CALL0-NEXT:    l32i.n a3, a2, 4
-; CALL0-NEXT:    l32i.n a4, a2, 8
-; CALL0-NEXT:    mov.n a2, a8
-; CALL0-NEXT:    ret.n
+; WINDOWED-QR-LABEL: load_v3i32ptr:
+; WINDOWED-QR:         .cfi_startproc
+; WINDOWED-QR-NEXT:  # %bb.0:
+; WINDOWED-QR-NEXT:    entry a1, 48
+; WINDOWED-QR-NEXT:    .cfi_def_cfa_offset 48
+; WINDOWED-QR-NEXT:    ld.qr q0, a2, 0
+; WINDOWED-QR-NEXT:    addi a8, a1, 0
+; WINDOWED-QR-NEXT:    st.qr q0, a8, 0
+; WINDOWED-QR-NEXT:    l32i.n a2, a1, 0
+; WINDOWED-QR-NEXT:    l32i.n a3, a1, 4
+; WINDOWED-QR-NEXT:    l32i.n a4, a1, 8
+; WINDOWED-QR-NEXT:    retw.n
+;
+; CALL0-DEFAULT-LABEL: load_v3i32ptr:
+; CALL0-DEFAULT:         .cfi_startproc
+; CALL0-DEFAULT-NEXT:  # %bb.0:
+; CALL0-DEFAULT-NEXT:    l32i.n a8, a2, 0
+; CALL0-DEFAULT-NEXT:    l32i.n a3, a2, 4
+; CALL0-DEFAULT-NEXT:    l32i.n a4, a2, 8
+; CALL0-DEFAULT-NEXT:    mov.n a2, a8
+; CALL0-DEFAULT-NEXT:    ret.n
+;
+; CALL0-QR-LABEL: load_v3i32ptr:
+; CALL0-QR:         .cfi_startproc
+; CALL0-QR-NEXT:  # %bb.0:
+; CALL0-QR-NEXT:    addi a8, a1, -16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    .cfi_def_cfa_offset 16
+; CALL0-QR-NEXT:    ld.qr q0, a2, 0
+; CALL0-QR-NEXT:    addi a8, a1, 0
+; CALL0-QR-NEXT:    st.qr q0, a8, 0
+; CALL0-QR-NEXT:    l32i.n a2, a1, 0
+; CALL0-QR-NEXT:    l32i.n a3, a1, 4
+; CALL0-QR-NEXT:    l32i.n a4, a1, 8
+; CALL0-QR-NEXT:    addi a8, a1, 16
+; CALL0-QR-NEXT:    mov.n a1, a8
+; CALL0-QR-NEXT:    ret.n
   %value = load <3 x i32>, ptr %src, align 16
   ret <3 x i32> %value
 }
@@ -1389,8 +2054,3 @@ define void @pass_v3i32ptr(i32 %pad, <3 x i32> %src) {
   call void @take_v3i32(<3 x i32> %src)
   ret void
 }
-;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; CALL0-DEFAULT: {{.*}}
-; CALL0-QR: {{.*}}
-; WINDOWED-DEFAULT: {{.*}}
-; WINDOWED-QR: {{.*}}
