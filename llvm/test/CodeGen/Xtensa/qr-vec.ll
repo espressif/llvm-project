@@ -77,6 +77,23 @@ define void @copy_v16i8_align4(ptr %dst, ptr %src) {
   ret void
 }
 
+; Volatile accesses need memw before them, like the scalar loads and stores.
+define void @copy_v4i32_volatile(ptr %dst, ptr %src) {
+; CHECK-LABEL: copy_v4i32_volatile:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  # %bb.0:
+; CHECK-NEXT:    entry a1, 32
+; CHECK-NEXT:    .cfi_def_cfa_offset 32
+; CHECK-NEXT:    memw
+; CHECK-NEXT:    ld.qr q0, a3, 0
+; CHECK-NEXT:    memw
+; CHECK-NEXT:    st.qr q0, a2, 0
+; CHECK-NEXT:    retw.n
+  %val = load volatile <4 x i32>, ptr %src, align 16
+  store volatile <4 x i32> %val, ptr %dst, align 16
+  ret void
+}
+
 define void @xor_v4i32(ptr %dst, ptr %srcA, ptr %srcB) {
 ; CHECK-LABEL: xor_v4i32:
 ; CHECK:         .cfi_startproc

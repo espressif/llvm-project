@@ -2284,7 +2284,9 @@ MachineBasicBlock *XtensaTargetLowering::EmitInstrWithCustomInserter(
   case Xtensa::LSI:
   case Xtensa::LSIP:
   case Xtensa::LSX:
-  case Xtensa::LSXP: {
+  case Xtensa::LSXP:
+  case Xtensa::LD_QR:
+  case Xtensa::ST_QR: {
     // Insert memory wait instruction "memw" before volatile load/store as it is
     // implemented in gcc. If memoperands is empty then assume that it aslo
     // maybe volatile load/store and insert "memw".
