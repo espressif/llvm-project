@@ -6396,6 +6396,7 @@ def LD_QR:  EE_Inst24<(outs QR:$qu), (ins AR:$as, offset_16_16:$imm4),
 
   let mayLoad = 1;
   let hasSideEffects = 0;
+  let usesCustomInserter = 1;
 
   let Inst{23-22} = 0x3;
   let Inst{21-20} = qu{2-1};
@@ -6416,6 +6417,7 @@ def ST_QR:  EE_Inst24<(outs), (ins QR:$qs, AR:$as, offset_16_16:$imm4),
 
   let mayStore = 1;
   let hasSideEffects = 0;
+  let usesCustomInserter = 1;
 
   let Inst{23-22} = 0x3;
   let Inst{21-20} = qs{2-1};
