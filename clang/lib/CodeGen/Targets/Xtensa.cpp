@@ -94,16 +94,18 @@ ABIArgInfo XtensaABIInfo::classifyArgumentType(QualType Ty,
   // describe the pointee, so on a byval argument they would wrongly be
   // applied to the stack slot that holds the pointer. (The return path
   // already preserves pointer types via DefaultABIInfo.)
-  if (Ty->hasPointerRepresentation())
+  if (Ty->isPointerType() || Ty->isReferenceType() ||
+      Ty->isBlockPointerType() || Ty->isObjCObjectPointerType())
     return ABIArgInfo::getDirect();
 
   if (!isAggregateTypeForABI(Ty) && !Ty->isVectorType() && !MustUseStack) {
     // Treat an enum type as its underlying type.
     if (const auto *ED = Ty->getAsEnumDecl())
       Ty = ED->getIntegerType();
+
     // All integral types are promoted to XLen width, unless passed on the
     // stack.
-    if (Size < 32 && Ty->isIntegralOrEnumerationType() && !MustUseStack) {
+    if (Size < 32 && Ty->isIntegralOrEnumerationType()) {
       return extendType(Ty);
     }
     // Assume that type has 32, 64 or 128 bits
