@@ -176,9 +176,9 @@ body: |
     ; CHECK-LABEL: name: store_incoming_arg_call0
     ; CHECK: liveins: $a0, $a12, $a13, $a14, $a15
     ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: $a8 = MOVI -256
-    ; CHECK-NEXT: $a8 = ADD $sp, killed $a8
-    ; CHECK-NEXT: $sp = OR killed $a8, killed $a8
+    ; CHECK-NEXT: $a8 = frame-setup MOVI -256
+    ; CHECK-NEXT: $a8 = frame-setup ADD $sp, killed $a8
+    ; CHECK-NEXT: $sp = frame-setup OR killed $a8, killed $a8
     ; CHECK-NEXT: CFI_INSTRUCTION def_cfa_offset 256
     ; CHECK-NEXT: S32I killed $a0, $sp, 252 :: (store (s32) into %stack.2)
     ; CHECK-NEXT: S32I killed $a12, $sp, 248 :: (store (s32) into %stack.3)
@@ -216,9 +216,9 @@ body: |
     ; CHECK-NEXT: $a13 = L32I $sp, 244 :: (load (s32) from %stack.4)
     ; CHECK-NEXT: $a12 = L32I $sp, 248 :: (load (s32) from %stack.3)
     ; CHECK-NEXT: $a0 = L32I $sp, 252 :: (load (s32) from %stack.2)
-    ; CHECK-NEXT: $a8 = MOVI 256
-    ; CHECK-NEXT: $a8 = ADD $sp, killed $a8
-    ; CHECK-NEXT: $sp = OR killed $a8, killed $a8
+    ; CHECK-NEXT: $a8 = frame-destroy MOVI 256
+    ; CHECK-NEXT: $a8 = frame-destroy ADD $sp, killed $a8
+    ; CHECK-NEXT: $sp = frame-destroy OR killed $a8, killed $a8
     ; CHECK-NEXT: RET implicit $a0
     $a0 = MOVI 0
     $a2 = MOVI 0

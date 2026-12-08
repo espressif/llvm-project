@@ -76,14 +76,20 @@ Register XtensaInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
   return Register();
 }
 
-/// Adjust SP by Amount bytes.
+/// Adjust SP by Amount bytes. Flag is set on every instruction built.
 void XtensaInstrInfo::adjustStackPtr(MCRegister SP, int64_t Amount,
                                      MachineBasicBlock &MBB,
-                                     MachineBasicBlock::iterator I) const {
+                                     MachineBasicBlock::iterator I,
+                                     MachineInstr::MIFlag Flag) const {
   DebugLoc DL = I != MBB.end() ? I->getDebugLoc() : DebugLoc();
 
   if (Amount == 0)
     return;
+
+  // Remember where the new instructions start, so that the flag also reaches
+  // the ones built by loadImmediate.
+  bool AtBegin = I == MBB.begin();
+  MachineBasicBlock::iterator Prev = AtBegin ? I : std::prev(I);
 
   MachineRegisterInfo &RegInfo = MBB.getParent()->getRegInfo();
   const TargetRegisterClass *RC = &Xtensa::ARRegClass;
@@ -108,6 +114,12 @@ void XtensaInstrInfo::adjustStackPtr(MCRegister SP, int64_t Amount,
         .addReg(Reg, RegState::Kill)
         .addReg(Reg, RegState::Kill);
   }
+
+  if (Flag != MachineInstr::NoFlags)
+    for (MachineBasicBlock::iterator It = AtBegin ? MBB.begin()
+                                                  : std::next(Prev);
+         It != I; ++It)
+      It->setFlag(Flag);
 }
 
 void XtensaInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
@@ -122,6 +134,12 @@ void XtensaInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
   if (Xtensa::ARRegClass.contains(DestReg, SrcReg)) {
     BuildMI(MBB, MBBI, DL, get(Xtensa::OR), DestReg)
         .addReg(SrcReg, getKillRegState(KillSrc))
+        .addReg(SrcReg, getKillRegState(KillSrc));
+    return;
+  }
+
+  if (STI.hasESP32S3Ops() && Xtensa::QRRegClass.contains(DestReg, SrcReg)) {
+    BuildMI(MBB, MBBI, DL, get(Xtensa::mv_QR), DestReg)
         .addReg(SrcReg, getKillRegState(KillSrc));
     return;
   }
@@ -177,6 +195,9 @@ void XtensaInstrInfo::getLoadStoreOpcodes(const TargetRegisterClass *RC,
   } else if (RC == &Xtensa::FPRRegClass) {
     LoadOpcode = Xtensa::LSI;
     StoreOpcode = Xtensa::SSI;
+  } else if (STI.hasESP32S3Ops() && RC == &Xtensa::QRRegClass) {
+    LoadOpcode = Xtensa::LD_QR;
+    StoreOpcode = Xtensa::ST_QR;
   } else {
     llvm_unreachable("Unsupported regclass to load or store");
   }

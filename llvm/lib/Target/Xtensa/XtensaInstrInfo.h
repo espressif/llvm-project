@@ -36,7 +36,8 @@ public:
   XtensaInstrInfo(const XtensaSubtarget &STI);
 
   void adjustStackPtr(MCRegister SP, int64_t Amount, MachineBasicBlock &MBB,
-                      MachineBasicBlock::iterator I) const;
+                      MachineBasicBlock::iterator I,
+                      MachineInstr::MIFlag Flag = MachineInstr::NoFlags) const;
 
   unsigned getInstSizeInBytes(const MachineInstr &MI) const override;
 

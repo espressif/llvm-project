@@ -148,8 +148,9 @@ void XtensaFrameLowering::emitPrologue(MachineFunction &MF,
     if (StackSize == 0 && !MFI.adjustsStack())
       return;
 
-    // Adjust stack.
-    TII.adjustStackPtr(SP, -StackSize, MBB, MBBI);
+    // Adjust stack. The register scavenger must not place a spill before this
+    // adjustment, so mark it as frame setup.
+    TII.adjustStackPtr(SP, -StackSize, MBB, MBBI, MachineInstr::FrameSetup);
 
     // emit ".cfi_def_cfa_offset StackSize"
     unsigned CFIIndex =
@@ -297,7 +298,7 @@ void XtensaFrameLowering::emitEpilogue(MachineFunction &MF,
     return;
 
   // Adjust stack.
-  TII.adjustStackPtr(SP, StackSize, MBB, MBBI);
+  TII.adjustStackPtr(SP, StackSize, MBB, MBBI, MachineInstr::FrameDestroy);
 }
 
 bool XtensaFrameLowering::spillCalleeSavedRegisters(
