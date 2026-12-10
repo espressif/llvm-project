@@ -17,7 +17,7 @@ namespace llvm {
 class formatted_raw_ostream;
 
 class XtensaTargetStreamer : public MCTargetStreamer {
-  StringRef LiteralSectionPrefix = "";
+  std::string LiteralSectionPrefix;
   bool TextSectionLiterals = false;
 public:
   XtensaTargetStreamer(MCStreamer &S);
@@ -34,7 +34,9 @@ public:
   // literal section name.
   virtual void startLiteralSection(MCSection *BaseSection) {};
 
-  void setLiteralSectionPrefix(StringRef Name) { LiteralSectionPrefix = Name; }
+  void setLiteralSectionPrefix(StringRef Name) {
+    LiteralSectionPrefix = Name.str();
+  }
 
   StringRef getLiteralSectionPrefix() { return LiteralSectionPrefix; }
 

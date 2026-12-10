@@ -16,6 +16,7 @@
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCFixup.h"
 #include "llvm/MC/MCObjectWriter.h"
+#include "llvm/MC/MCSymbolELF.h"
 #include "llvm/MC/MCValue.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <cassert>
@@ -47,6 +48,13 @@ unsigned XtensaObjectWriter::getRelocType(const MCFixup &Fixup,
                                           const MCValue &Target,
                                           bool IsPCRel) const {
   uint8_t Specifier = Target.getSpecifier();
+
+  // Symbols referenced through a TLS specifier must be typed STT_TLS even
+  // when undefined in this object (GAS does the same); GNU ld rejects a
+  // TLS definition matched against an untyped reference.
+  if (Specifier == Xtensa::S_TPOFF)
+    if (auto *SA = const_cast<MCSymbol *>(Target.getAddSym()))
+      static_cast<MCSymbolELF *>(SA)->setType(ELF::STT_TLS);
 
   switch ((unsigned)Fixup.getKind()) {
   case FK_Data_4:

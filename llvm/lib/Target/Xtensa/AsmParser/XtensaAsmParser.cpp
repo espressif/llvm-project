@@ -40,20 +40,36 @@ class XtensaAsmParser : public MCTargetAsmParser {
   enum XtensaRegisterType { Xtensa_Generic, Xtensa_SR, Xtensa_UR };
 
   // Xtensa GNU assembler supports region definitions using
-  // .begin and .end directives. Currently only .literal_prefix regions are
-  // supported.
+  // .begin and .end directives. The literal_prefix, [no-]schedule,
+  // [no-]transform and [no-]absolute-literals regions are accepted; see
+  // parseBeginDirective for what each of them does.
   struct RegionInfo {
   public:
     SMLoc Loc;
-    StringRef RegionDirectiveName;
-    StringRef LiteralPrefixName;
+    // Owned copies: directive names can come from transient parser storage.
+    std::string RegionDirectiveName;
+    std::string LiteralPrefixName;
     RegionInfo() = default;
-    RegionInfo( SMLoc L, StringRef DirectiveName, StringRef Name = "")
-     : Loc(L), RegionDirectiveName(DirectiveName), LiteralPrefixName(Name) {}
+    RegionInfo(SMLoc L, StringRef DirectiveName, StringRef Name = "")
+        : Loc(L), RegionDirectiveName(DirectiveName.str()),
+          LiteralPrefixName(Name.str()) {}
   };
 
   // Stack of active region definitions.
   SmallVector<RegionInfo, 1> RegionInProgress;
+
+  // GAS "transform" region state: assembler transformations (e.g. expanding
+  // an out-of-range MOVI into a literal + L32R) are legal unless the
+  // innermost transform/no-transform region disables them.
+  bool transformsEnabled() const {
+    for (const RegionInfo &R : llvm::reverse(RegionInProgress)) {
+      if (R.RegionDirectiveName == "no-transform")
+        return false;
+      if (R.RegionDirectiveName == "transform")
+        return true;
+    }
+    return true;
+  }
 
   SMLoc getLoc() const { return getParser().getTok().getLoc(); }
 
@@ -476,6 +492,10 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
     // ADDI rd, rs, imm - > ADMI rd, rs, (imm & 0xff00); ADDI rd, rd, (imm &
     // 0xff)
     if ((Imm < -128) || (Imm > 127)) {
+      if (!transformsEnabled())
+        return Error(IDLoc, "out-of-range immediate needs expansion to addmi "
+                            "and addi, which is disabled inside a "
+                            "no-transform region");
       unsigned DReg = Inst.getOperand(0).getReg();
       unsigned SReg = Inst.getOperand(1).getReg();
       MCInst ADDMIInst;
@@ -519,6 +539,12 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
       uint64_t ImmOp64 = Inst.getOperand(1).getImm();
       int32_t Imm = ImmOp64;
       if (!isInt<12>(Imm)) {
+        // GAS treats the MOVI->L32R rewrite as an assembler transformation
+        // and rejects it where a no-transform region demands exact bytes.
+        if (!transformsEnabled())
+          return Error(IDLoc, "out-of-range immediate needs expansion to "
+                              "l32r, which is disabled inside a no-transform "
+                              "region");
         XtensaTargetStreamer &TS = this->getTargetStreamer();
         MCInst TmpInst;
         TmpInst.setLoc(IDLoc);
@@ -533,6 +559,11 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
         Inst = TmpInst;
       }
     } else {
+      // A symbolic MOVI always becomes a literal + L32R; that too is a
+      // transformation.
+      if (!transformsEnabled())
+        return Error(IDLoc, "symbolic immediate needs expansion to l32r, "
+                            "which is disabled inside a no-transform region");
       MCInst TmpInst;
       TmpInst.setLoc(IDLoc);
       TmpInst.setOpcode(Xtensa::L32R);
@@ -551,6 +582,9 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
     uint32_t ImmOp32 = static_cast<uint32_t>(Inst.getOperand(2).getImm());
     int64_t Imm = ImmOp32;
     if (Imm >= 16 && Imm <= 31) {
+      if (!transformsEnabled())
+        return Error(IDLoc, "shift amount needs expansion to extui, which is "
+                            "disabled inside a no-transform region");
       MCInst TmpInst;
       TmpInst.setLoc(IDLoc);
       TmpInst.setOpcode(Xtensa::EXTUI);
@@ -565,6 +599,9 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
     uint32_t ImmOp32 = static_cast<uint32_t>(Inst.getOperand(2).getImm());
     int64_t Imm = ImmOp32;
     if (Imm == 0) {
+      if (!transformsEnabled())
+        return Error(IDLoc, "zero shift amount needs expansion to or, which "
+                            "is disabled inside a no-transform region");
       MCInst TmpInst;
       TmpInst.setLoc(IDLoc);
       TmpInst.setOpcode(Xtensa::OR);
@@ -578,7 +615,7 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
     break;
   }
 
-  return true;
+  return false;
 }
 
 bool XtensaAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
@@ -594,7 +631,8 @@ bool XtensaAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
   default:
     break;
   case Match_Success:
-    processInstruction(Inst, IDLoc, Out, STI);
+    if (processInstruction(Inst, IDLoc, Out, STI))
+      return true;
     Inst.setLoc(IDLoc);
     Out.emitInstruction(Inst, getSTI());
     return false;
@@ -1046,20 +1084,34 @@ bool XtensaAsmParser::parseLiteralDirective(SMLoc L) {
   return false;
 }
 
+// Region names are plain words that may contain '-' (no-schedule,
+// no-transform); read them lexically rather than as an expression.
+static bool parseRegionName(MCAsmParser &Parser, std::string &Name) {
+  if (Parser.getTok().isNot(AsmToken::Identifier))
+    return true;
+  Name = Parser.getTok().getString().str();
+  Parser.Lex();
+  while (Parser.getTok().is(AsmToken::Minus)) {
+    Parser.Lex();
+    if (Parser.getTok().isNot(AsmToken::Identifier))
+      return true;
+    Name += "-";
+    Name += Parser.getTok().getString().str();
+    Parser.Lex();
+  }
+  return false;
+}
+
 bool XtensaAsmParser::parseBeginDirective(SMLoc L) {
   MCAsmParser &Parser = getParser();
   const MCExpr *Value;
   SMLoc BeginLoc = getLexer().getLoc();
   XtensaTargetStreamer &TS = this->getTargetStreamer();
 
-  if (Parser.parseExpression(Value))
-    return true;
-
-  const MCSymbolRefExpr *SE = dyn_cast<MCSymbolRefExpr>(Value);
-  if (!SE)
+  std::string RegionNameStorage;
+  if (parseRegionName(Parser, RegionNameStorage))
     return Error(BeginLoc, "region option must be a symbol");
-
-  StringRef RegionDirectiveName = SE->getSymbol().getName();
+  StringRef RegionDirectiveName = RegionNameStorage;
 
   if (RegionDirectiveName == "literal_prefix") {
 
@@ -1071,44 +1123,68 @@ bool XtensaAsmParser::parseBeginDirective(SMLoc L) {
       return true;
 
     OpcodeLoc = getLexer().getLoc();
-    SE = dyn_cast<MCSymbolRefExpr>(Value);
+    const MCSymbolRefExpr *SE = dyn_cast<MCSymbolRefExpr>(Value);
     if (!SE)
       return Error(OpcodeLoc, "literal_prefix name must be a symbol");
 
     StringRef LiteralPrefixName = SE->getSymbol().getName();
     TS.setLiteralSectionPrefix(LiteralPrefixName);
     RegionInProgress.emplace_back(BeginLoc, RegionDirectiveName, LiteralPrefixName);
+  } else if (RegionDirectiveName == "schedule" ||
+             RegionDirectiveName == "no-schedule" ||
+             RegionDirectiveName == "transform" ||
+             RegionDirectiveName == "no-transform" ||
+             RegionDirectiveName == "no-absolute-literals") {
+    // GAS region directives used by newlib/picolibc Xtensa assembly.
+    // Scheduling hints have no semantic content (no FLIX bundling on these
+    // cores). no-transform disables assembler transformations, which
+    // processInstruction honors by rejecting every instruction it would
+    // otherwise rewrite. no-absolute-literals (PC-relative literals) is the
+    // only literal mode we implement, so it is a no-op. Accept and track so
+    // the matching .end pairs up.
+    RegionInProgress.emplace_back(BeginLoc, RegionDirectiveName, "");
+  } else if (RegionDirectiveName == "absolute-literals") {
+    // Every ESP core is configured without absolute-literal support
+    // (XSHAL_USE_ABSOLUTE_LITERALS = 0), so GAS on these targets warns and
+    // ignores this directive instead of routing literals to .lit4; match
+    // that rather than implementing a literal mode no supported core uses.
+    Warning(BeginLoc, "Xtensa absolute literals option not supported; "
+                      "ignored");
+    RegionInProgress.emplace_back(BeginLoc, RegionDirectiveName, "");
   } else {
     return Error(BeginLoc, "unsupported region directive");
   }
 
-  return false;
+  return parseEOL();
 }
 
 bool XtensaAsmParser::parseEndDirective(SMLoc L) {
   MCAsmParser &Parser = getParser();
-  const MCExpr *Value;
   SMLoc EndLoc = getLexer().getLoc();
   XtensaTargetStreamer &TS = this->getTargetStreamer();
 
-  if (Parser.parseExpression(Value))
-    return true;
-
-  const MCSymbolRefExpr *SE = dyn_cast<MCSymbolRefExpr>(Value);
-  if (!SE)
+  std::string RegionNameStorage;
+  if (parseRegionName(Parser, RegionNameStorage))
     return Error(EndLoc, "region option must be a symbol");
-
-  StringRef RegionDirectiveName = SE->getSymbol().getName();
+  StringRef RegionDirectiveName = RegionNameStorage;
 
   if (RegionInProgress.empty())
     return Error(EndLoc, ".end of the region without .begin");
   else {
     RegionInfo Region = RegionInProgress.pop_back_val();
 
-    if (RegionInProgress.empty())
-      TS.setLiteralSectionPrefix("");
-    else
-      TS.setLiteralSectionPrefix(Region.LiteralPrefixName);
+    if (Region.RegionDirectiveName == "literal_prefix") {
+      // Back to the prefix of the nearest enclosing literal_prefix region,
+      // or to the default literal section if there is none.
+      StringRef Prefix;
+      for (const RegionInfo &R : llvm::reverse(RegionInProgress)) {
+        if (R.RegionDirectiveName == "literal_prefix") {
+          Prefix = R.LiteralPrefixName;
+          break;
+        }
+      }
+      TS.setLiteralSectionPrefix(Prefix);
+    }
 
     if (RegionDirectiveName != Region.RegionDirectiveName) {
       return Error(EndLoc, ".end directive differs from .begin directive");
@@ -1116,7 +1192,7 @@ bool XtensaAsmParser::parseEndDirective(SMLoc L) {
   }
 
   // Error: does not match begin literal_prefix
-  return false;
+  return parseEOL();
 }
 
 ParseStatus XtensaAsmParser::parseDirective(AsmToken DirectiveID) {

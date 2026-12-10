@@ -86,6 +86,17 @@ ABIArgInfo XtensaABIInfo::classifyArgumentType(QualType Ty,
   }
   ArgGPRsLeft -= NeededArgGPRs;
 
+  // Pointers and references are passed in their natural IR type, in a GPR or,
+  // once the GPRs are used up, in a stack slot, just like i32. clang attaches
+  // pointer attributes (nonnull, dereferenceable, align) to reference/pointer
+  // parameters based on the AST type. Those are only valid on pointer-typed
+  // IR arguments, so coercing to i32 would produce invalid IR, and they
+  // describe the pointee, so on a byval argument they would wrongly be
+  // applied to the stack slot that holds the pointer. (The return path
+  // already preserves pointer types via DefaultABIInfo.)
+  if (Ty->hasPointerRepresentation())
+    return ABIArgInfo::getDirect();
+
   if (!isAggregateTypeForABI(Ty) && !Ty->isVectorType() && !MustUseStack) {
     // Treat an enum type as its underlying type.
     if (const auto *ED = Ty->getAsEnumDecl())
