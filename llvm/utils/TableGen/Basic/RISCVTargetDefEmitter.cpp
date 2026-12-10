@@ -48,10 +48,15 @@ static void printExtensionTable(raw_ostream &OS,
     if (R->getValueAsBit("Experimental") != Experimental)
       continue;
 
+    // The default version of an extension is the record that owns the bare
+    // extension name as its -mattr name. The other versions of a multi-version
+    // extension are omitted from -mattr, so their Name is empty.
     OS.indent(4) << "{\"" << getExtensionName(R) << "\", {"
                  << R->getValueAsInt("MajorVersion") << ", "
                  << R->getValueAsInt("MinorVersion") << "}, \""
-                 << R->getValueAsString("Desc") << "\"},\n";
+                 << R->getValueAsString("Desc") << "\", "
+                 << (R->getValueAsString("Name").empty() ? "false" : "true")
+                 << "},\n";
   }
 
   OS << "};\n";
@@ -102,8 +107,7 @@ static void emitRISCVExtensions(const RecordKeeper &Records, raw_ostream &OS) {
     if (Name1 != Name2)
       return Name1 < Name2;
     // A multi-version extension registers the same name at several versions.
-    // Give them a deterministic, ascending-by-version order so consumers can
-    // rely on the last equal-name entry being the latest version.
+    // Give them a deterministic, ascending-by-version order.
     return std::make_pair(Rec1->getValueAsInt("MajorVersion"),
                           Rec1->getValueAsInt("MinorVersion")) <
            std::make_pair(Rec2->getValueAsInt("MajorVersion"),

@@ -31,6 +31,11 @@ struct RISCVSupportedExtension {
   /// record). Distinct per version, so multi-version extensions can be
   /// listed with the correct per-version text.
   const char *Desc;
+  /// True for the version an unversioned request selects (the one enabled by
+  /// the bare extension name). Always true for a single-version extension; a
+  /// multi-version extension has exactly one default, not necessarily the
+  /// latest.
+  bool IsDefault;
 
   bool operator<(const RISCVSupportedExtension &RHS) const {
     return StringRef(Name) < StringRef(RHS.Name);
@@ -90,13 +95,14 @@ using MultiVersionExtensionMap =
                   std::pair<RISCVISAUtils::ExtensionVersion, const char *>,
                   RISCVISAUtils::ExtensionComparator>;
 
-static RISCVISAUtils::ExtensionVersion getLatestSupportedVersion(StringRef Ext);
+static RISCVISAUtils::ExtensionVersion
+getDefaultSupportedVersion(StringRef Ext);
 static std::string getExtensionVersionFeature(StringRef Ext, unsigned Major,
                                               unsigned Minor);
 
 // Returns the description to show for one (Name, Version) row of the extension
 // listing. The caller's DescMap supplies the text for an extension's
-// latest/primary entry (looked up under KeyBase, e.g. the bare name). Other
+// default entry (looked up under KeyBase, e.g. the bare name). Other
 // versions of a multi-version extension instead use the per-version catalog
 // description (CatalogDesc), but only when the caller actually included that
 // version (its version feature is a DescMap key), so a sparse DescMap still
@@ -106,8 +112,8 @@ static StringRef extensionRowDescription(
     RISCVISAUtils::ExtensionVersion Version, const char *CatalogDesc) {
   if (DescMap.empty())
     return StringRef();
-  RISCVISAUtils::ExtensionVersion Latest = getLatestSupportedVersion(Name);
-  if (Version.Major == Latest.Major && Version.Minor == Latest.Minor)
+  RISCVISAUtils::ExtensionVersion Default = getDefaultSupportedVersion(Name);
+  if (Version.Major == Default.Major && Version.Minor == Default.Minor)
     return DescMap.lookup(KeyBase);
   if (DescMap.count(
           getExtensionVersionFeature(Name, Version.Major, Version.Minor)))
@@ -168,15 +174,12 @@ void RISCVISAInfo::printEnabledExtensions(
   MultiVersionExtensionMap ExtMap;
   for (const auto &E : SupportedExtensions) {
     // For a multi-version extension only the enabled version is present in
-    // EnabledFeatureNames: the latest version under the bare extension name,
+    // EnabledFeatureNames: the default version under the bare extension name,
     // any other version under its version feature (e.g. "xespv2p1").
-    RISCVISAUtils::ExtensionVersion Latest = getLatestSupportedVersion(E.Name);
-    bool IsLatest =
-        E.Version.Major == Latest.Major && E.Version.Minor == Latest.Minor;
     std::string EnabledName =
-        IsLatest ? std::string(E.Name)
-                 : getExtensionVersionFeature(E.Name, E.Version.Major,
-                                              E.Version.Minor);
+        E.IsDefault ? std::string(E.Name)
+                    : getExtensionVersionFeature(E.Name, E.Version.Major,
+                                                 E.Version.Minor);
     if (EnabledFeatureNames.count(EnabledName) != 0) {
       FullExtMap[E.Name] = {E.Version.Major, E.Version.Minor};
       ExtMap.emplace(E.Name, std::make_pair(E.Version, E.Desc));
@@ -256,15 +259,13 @@ findDefaultVersion(StringRef ExtName) {
   for (auto &ExtInfo : {ArrayRef(SupportedExtensions),
                         ArrayRef(SupportedExperimentalExtensions)}) {
     // An extension may be registered at several versions (e.g. a multi-version
-    // vendor extension like xespv). The table is sorted by name and ascending
-    // by version within a name, so default an unversioned request to the
-    // latest supported version (the last entry of the equal-name range).
+    // vendor extension like xespv); an unversioned request selects the one
+    // marked as the default.
     auto [First, Last] = std::equal_range(ExtInfo.begin(), ExtInfo.end(),
                                           ExtName, LessExtName());
-    if (First == Last)
-      continue;
-
-    return std::prev(Last)->Version;
+    for (auto I = First; I != Last; ++I)
+      if (I->IsDefault)
+        return I->Version;
   }
   return std::nullopt;
 }
@@ -358,19 +359,11 @@ static bool isMultiVersionExtension(StringRef Ext) {
 }
 
 static RISCVISAUtils::ExtensionVersion
-getLatestSupportedVersion(StringRef Ext) {
-  RISCVISAUtils::ExtensionVersion Latest{0, 0};
-  for (auto ExtInfo : {ArrayRef(SupportedExtensions),
-                       ArrayRef(SupportedExperimentalExtensions)}) {
-    auto Range =
-        std::equal_range(ExtInfo.begin(), ExtInfo.end(), Ext, LessExtName());
-    for (auto I = Range.first, E = Range.second; I != E; ++I) {
-      if (I->Version.Major > Latest.Major ||
-          (I->Version.Major == Latest.Major && I->Version.Minor > Latest.Minor))
-        Latest = I->Version;
-    }
-  }
-  return Latest;
+getDefaultSupportedVersion(StringRef Ext) {
+  std::optional<RISCVISAUtils::ExtensionVersion> Default =
+      findDefaultVersion(Ext);
+  assert(Default && "extension has no default version");
+  return *Default;
 }
 
 static std::string getExtensionVersionFeature(StringRef Ext, unsigned Major,
@@ -389,9 +382,9 @@ std::vector<std::string> RISCVISAInfo::toFeatures(bool AddAllExtensions,
     if (isExperimentalExtension(ExtName)) {
       Features.push_back((llvm::Twine("+experimental-") + ExtName).str());
     } else if (isMultiVersionExtension(ExtName)) {
-      RISCVISAUtils::ExtensionVersion Latest =
-          getLatestSupportedVersion(ExtName);
-      if (Version.Major == Latest.Major && Version.Minor == Latest.Minor)
+      RISCVISAUtils::ExtensionVersion Default =
+          getDefaultSupportedVersion(ExtName);
+      if (Version.Major == Default.Major && Version.Minor == Default.Minor)
         Features.push_back((llvm::Twine("+") + ExtName).str());
       else
         Features.push_back("+" + getExtensionVersionFeature(
@@ -567,7 +560,7 @@ RISCVISAInfo::parseFeatures(unsigned XLen,
 
     if (Add) {
       if (isMultiVersionExtension(ExtName))
-        ISAInfo->Exts[ExtName.str()] = getLatestSupportedVersion(ExtName);
+        ISAInfo->Exts[ExtName.str()] = getDefaultSupportedVersion(ExtName);
       else
         ISAInfo->Exts[ExtName.str()] = ExtensionInfoIterator->Version;
     } else
