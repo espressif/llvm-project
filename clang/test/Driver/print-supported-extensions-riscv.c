@@ -183,6 +183,7 @@
 // CHECK-NEXT:     xesploop             1.0       'Xesploop' ('Espressif ESPLOOP')
 // CHECK-NEXT:     xespv                2.1       'Xespv' ('Espressif ESPV 2.1')
 // CHECK-NEXT:     xespv                2.2       'Xespv' ('Espressif ESPV 2.2')
+// CHECK-NEXT:     xespv                3.0       'Xespv' ('Espressif ESPV 3.0')
 // CHECK-NEXT:     xmipscbop            1.0       'XMIPSCBOP' (MIPS Software Prefetch)
 // CHECK-NEXT:     xmipscmov            1.0       'XMIPSCMov' (MIPS conditional move instruction (mips.ccmov))
 // CHECK-NEXT:     xmipsexectl          1.0       'XMIPSEXECTL' (MIPS execution control)

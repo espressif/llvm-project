@@ -38,6 +38,10 @@ class Esp32V2P2Inst<dag outs, dag ins, string asmstr, list<dag> pattern,
                    InstrItinClass itin = NoItinerary> 
   : EspBase<outs, ins, asmstr, pattern, "ESPV2P2", itin>, Requires<[HasVendorXespv2p2]>;
 
+class Esp32V3P0Inst<dag outs, dag ins, string asmstr, list<dag> pattern,
+                   InstrItinClass itin = NoItinerary>
+  : EspBase<outs, ins, asmstr, pattern, "ESPV3P0", itin>, Requires<[HasVendorXespv3p0]>;
+
 class EspVInst<dag outs, dag ins, string asmstr, list<dag> pattern,
                 InstrItinClass itin = NoItinerary>
   : EspBase<outs, ins, asmstr, pattern, "ESPV2P1", itin>, Requires<[HasVendorXespv2p1]>;

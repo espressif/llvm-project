@@ -460,6 +460,18 @@ void RISCVInstPrinter::printSelect_16_AsmOperand(const MCInst *MI, int OpNum,
     printOperand(MI, OpNum, STI, O);
 }
 
+void RISCVInstPrinter::printSelect_32_AsmOperand(const MCInst *MI, int OpNum,
+                                                 const MCSubtargetInfo &STI,
+                                                 raw_ostream &O) {
+  if (MI->getOperand(OpNum).isImm()) {
+    int64_t Value = MI->getOperand(OpNum).getImm();
+    assert((Value >= 0 && Value <= 31) &&
+           "Invalid argument, value must be in range [0,31]");
+    O << Value;
+  } else
+    printOperand(MI, OpNum, STI, O);
+}
+
 void RISCVInstPrinter::printOffset_16_16_AsmOperand(const MCInst *MI, int OpNum,
                                                     const MCSubtargetInfo &STI,
                                                     raw_ostream &O) {
@@ -526,6 +538,21 @@ void RISCVInstPrinter::printOffset_256_4_AsmOperand(const MCInst *MI, int OpNum,
     O << Value;
   } else
     printOperand(MI, OpNum, STI, O);
+}
+
+void RISCVInstPrinter::printOffset_256_32_AsmOperand(const MCInst *MI,
+                                                     int OpNum,
+                                                     const MCSubtargetInfo &STI,
+                                                     raw_ostream &O) {
+  if (MI->getOperand(OpNum).isImm()) {
+    int64_t Value = MI->getOperand(OpNum).getImm();
+    assert((Value >= -4096 && Value <= 4064 && (Value & 0x1f) == 0) &&
+           "Invalid argument, value must be in range [-4096,4064], first 5 "
+           "bits should be zero");
+    O << Value;
+  } else {
+    printOperand(MI, OpNum, STI, O);
+  }
 }
 
 void RISCVInstPrinter::printSATOperand(const MCInst *MI, int OpNum,

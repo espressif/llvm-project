@@ -986,6 +986,19 @@ TEST(ToFeatures, MultiVersionXespvEmitsVersionFeature) {
   auto Features2p2 = (*MaybeISAInfo2p2)->toFeatures();
   EXPECT_NE(std::find(Features2p2.begin(), Features2p2.end(), "+xespv"),
             Features2p2.end());
+
+  auto MaybeISAInfo3p0 =
+      RISCVISAInfo::parseArchString("rv32i_xespv3p0", true, false);
+  ASSERT_THAT_EXPECTED(MaybeISAInfo3p0, Succeeded());
+  auto Features3p0 = (*MaybeISAInfo3p0)->toFeatures();
+  EXPECT_NE(std::find(Features3p0.begin(), Features3p0.end(), "+xespv3p0"),
+            Features3p0.end());
+
+  // The unversioned name selects the default version (2.2), not the latest.
+  auto MaybeISAInfoDefault =
+      RISCVISAInfo::parseArchString("rv32i_xespv", true, false);
+  ASSERT_THAT_EXPECTED(MaybeISAInfoDefault, Succeeded());
+  EXPECT_EQ((*MaybeISAInfoDefault)->toString(), "rv32i2p1_xespv2p2");
 }
 
 TEST(OrderedExtensionMap, ExtensionsAreCorrectlyOrdered) {
@@ -1569,6 +1582,7 @@ R"(All available -march extensions for RISC-V
     xesploop             1.0
     xespv                2.1
     xespv                2.2
+    xespv                3.0
     xmipscbop            1.0
     xmipscmov            1.0
     xmipsexectl          1.0

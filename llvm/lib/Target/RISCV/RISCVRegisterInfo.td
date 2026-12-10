@@ -760,6 +760,15 @@ def FPR32 : FPRRegisterClass<[f32], 32, "F">;
 
 def FPR32C : FPRCRegisterClass<[f32], 32, "F">;
 
+// FP registers encodable by ESPV 3.0 instructions: like GPRPIE, the register
+// field drops bit 3 of the register number and assumes it is set.
+def FPR32PIE : RISCVRegisterClass<[f32], 32,
+                                  (add (sequence "F%u_F", 15, 10), // fa5-fa0
+                                       (sequence "F%u_F", 28, 31), // ft8-ft11
+                                       (sequence "F%u_F", 8, 9),   // fs0-fs1
+                                       (sequence "F%u_F", 24, 27)  // fs8-fs11
+)>;
+
 // The order of registers represents the preferred allocation sequence,
 // meaning caller-save regs are listed before callee-save.
 def FPR64 : FPRRegisterClass<[f64], 64, "D">;

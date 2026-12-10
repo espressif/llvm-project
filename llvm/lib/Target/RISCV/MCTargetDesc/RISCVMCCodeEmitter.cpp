@@ -149,6 +149,10 @@ public:
                               SmallVectorImpl<MCFixup> &Fixups,
                               const MCSubtargetInfo &STI) const;
 
+  uint8_t getSelect_32OpValue(const MCInst &MI, unsigned OpNo,
+                              SmallVectorImpl<MCFixup> &Fixups,
+                              const MCSubtargetInfo &STI) const;
+
   uint8_t getSelect_256OpValue(const MCInst &MI, unsigned OpNo,
                                SmallVectorImpl<MCFixup> &Fixups,
                                const MCSubtargetInfo &STI) const;
@@ -172,6 +176,10 @@ public:
   int16_t getOffset_256_4OpValue(const MCInst &MI, unsigned OpNo,
                                  SmallVectorImpl<MCFixup> &Fixups,
                                  const MCSubtargetInfo &STI) const;
+
+  int16_t getOffset_256_32OpValue(const MCInst &MI, unsigned OpNo,
+                                  SmallVectorImpl<MCFixup> &Fixups,
+                                  const MCSubtargetInfo &STI) const;
 
   uint16_t getUImm10_Step4Operand(const MCInst &MI, unsigned OpNo,
                                  SmallVectorImpl<MCFixup> &Fixups,
@@ -1108,6 +1116,18 @@ RISCVMCCodeEmitter::getSelect_16OpValue(const MCInst &MI, unsigned OpNo,
   return static_cast<uint8_t>(Res);
 }
 
+uint8_t
+RISCVMCCodeEmitter::getSelect_32OpValue(const MCInst &MI, unsigned OpNo,
+                                        SmallVectorImpl<MCFixup> &Fixups,
+                                        const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  int64_t Res = MO.getImm();
+
+  assert(((Res >= 0) && (Res <= 31)) && "Unexpected operand value!");
+
+  return static_cast<uint8_t>(Res);
+}
+
 int8_t
 RISCVMCCodeEmitter::getOffset_16_16OpValue(const MCInst &MI, unsigned OpNo,
                                            SmallVectorImpl<MCFixup> &Fixups,
@@ -1171,6 +1191,19 @@ RISCVMCCodeEmitter::getOffset_256_4OpValue(const MCInst &MI, unsigned OpNo,
          "Unexpected operand value!");
 
   return static_cast<int16_t>(Res / 4);
+}
+
+int16_t
+RISCVMCCodeEmitter::getOffset_256_32OpValue(const MCInst &MI, unsigned OpNo,
+                                            SmallVectorImpl<MCFixup> &Fixups,
+                                            const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  int64_t Res = MO.getImm();
+
+  assert(((Res >= -4096) && (Res <= 4064) && ((Res & 0x1f) == 0)) &&
+         "Unexpected operand value!");
+
+  return static_cast<int16_t>(Res / 32);
 }
 
 uint16_t

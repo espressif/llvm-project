@@ -72,6 +72,14 @@ def offset_256_4: Immediate<i32, [{ return (Imm >= -512 && Imm <= 508) && ((Imm 
   let DecoderMethod = "decodeOffset_256_4Operand";
 }
 
+// offset_256_32 predicate - 8-bit signed immediate in the range [-4096,4064] with an interval
+// of 32.
+def Offset_256_32_AsmOperand: P4ImmAsmOperand<"Offset_256_32">;
+def offset_256_32: Immediate<i32, [{ return (Imm >= -4096 && Imm <= 4064) && ((Imm & 0x1f) == 0); }], "Offset_256_32_AsmOperand"> {
+  let EncoderMethod = "getOffset_256_32OpValue";
+  let DecoderMethod = "decodeOffset_256_32Operand";
+}
+
 // select_2 predicate - Immediate in the range [0,1]
 def Select_2_AsmOperand: P4ImmAsmOperand<"Select_2">;
 def select_2: Immediate<i32, [{ return Imm >= 0 && Imm <= 1; }], "Select_2_AsmOperand"> {
@@ -98,6 +106,13 @@ def Select_16_AsmOperand: P4ImmAsmOperand<"Select_16">;
 def select_16: Immediate<i32, [{ return Imm >= 0 && Imm <= 15; }], "Select_16_AsmOperand"> {
   let EncoderMethod = "getSelect_16OpValue";
   let DecoderMethod = "decodeSelect_16Operand";
+}
+
+// select_32 predicate - Immediate in the range [0,31]
+def Select_32_AsmOperand: P4ImmAsmOperand<"Select_32">;
+def select_32: Immediate<i32, [{ return Imm >= 0 && Imm <= 31; }], "Select_32_AsmOperand"> {
+  let EncoderMethod = "getSelect_32OpValue";
+  let DecoderMethod = "decodeSelect_32Operand";
 }
 
 // Espressif hardware-loop byte offsets: a bare symbol, or an even constant in

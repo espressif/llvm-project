@@ -151,9 +151,16 @@ void validate(const Triple &TT, const FeatureBitset &FeatureBits) {
     reportFatalUsageError("RV32 and RV64 can't be combined");
   if ((FeatureBits[RISCV::FeatureXespvVersion2p1] ||
        FeatureBits[RISCV::FeatureXespvVersion2p2] ||
+       FeatureBits[RISCV::FeatureXespvVersion3p0] ||
        FeatureBits[RISCV::FeatureVendorXespvLowering]) &&
       FeatureBits[RISCV::FeatureStdExtZve32x])
     reportFatalUsageError("ESPV does not support RVV/Zve extensions");
+  // ESPV 3.0 reuses the 2.x mnemonics with different encodings, so enabling
+  // both would make the choice of encoding ambiguous.
+  if (FeatureBits[RISCV::FeatureXespvVersion3p0] &&
+      (FeatureBits[RISCV::FeatureXespvVersion2p1] ||
+       FeatureBits[RISCV::FeatureXespvVersion2p2]))
+    reportFatalUsageError("ESPV 3.0 cannot be combined with ESPV 2.x");
 }
 
 llvm::Expected<std::unique_ptr<RISCVISAInfo>>

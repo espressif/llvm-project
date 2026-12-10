@@ -1034,6 +1034,10 @@ public:
     return isSImmPred([](int64_t Imm) { return ((Imm >= 0) && (Imm <= 15)); });
   }
 
+  bool isSelect_32() const {
+    return isSImmPred([](int64_t Imm) { return ((Imm >= 0) && (Imm <= 31)); });
+  }
+
   bool isOffset_16_16() const {
     return isSImmPred([](int64_t Imm) {
       return ((Imm >= -128) && (Imm <= 112) && ((Imm & 0xf) == 0));
@@ -1061,6 +1065,12 @@ public:
   bool isOffset_256_4() const {
     return isSImmPred([](int64_t Imm) {
       return ((Imm >= -512) && (Imm <= 508) && ((Imm & 0x3) == 0));
+    });
+  }
+
+  bool isOffset_256_32() const {
+    return isSImmPred([](int64_t Imm) {
+      return ((Imm >= -4096) && (Imm <= 4064) && ((Imm & 0x1f) == 0));
     });
   }
 
@@ -1604,6 +1614,14 @@ unsigned RISCVAsmParser::validateTargetOperandClass(MCParsedAsmOperand &AsmOp,
     Op.Reg.Reg = convertFPR64ToFPR32(Reg);
     return Match_Success;
   }
+  // Likewise for the FP registers ESPV 3.0 instructions can encode.
+  if (IsRegFPR64 && Kind == MCK_FPR32PIE) {
+    MCRegister FPR32 = convertFPR64ToFPR32(Reg);
+    if (!getRISCVMCRegisterClass(RISCV::FPR32PIERegClassID).contains(FPR32))
+      return Match_InvalidOperand;
+    Op.Reg.Reg = FPR32;
+    return Match_Success;
+  }
   // As the parser couldn't differentiate an FPR16 from an FPR64, coerce the
   // register from FPR64 to FPR16 if necessary.
   if (IsRegFPR64 && Kind == MCK_FPR16) {
@@ -1794,6 +1812,8 @@ std::string RISCVAsmParser::getCustomOperandDiag(unsigned MatchError) {
     return Range(0, 7);
   case Match_InvalidSelect_16:
     return Range(0, 15);
+  case Match_InvalidSelect_32:
+    return Range(0, 31);
   case Match_InvalidOffset_16_16:
     return Range(-128, 112, "immediate must be a multiple of 16 in the range");
   case Match_InvalidOffset_256_2:
@@ -1805,6 +1825,9 @@ std::string RISCVAsmParser::getCustomOperandDiag(unsigned MatchError) {
   case Match_InvalidOffset_256_16:
     return Range(-2048, 2032,
                  "immediate must be a multiple of 16 in the range");
+  case Match_InvalidOffset_256_32:
+    return Range(-4096, 4064,
+                 "immediate must be a multiple of 32 in the range");
   case Match_InvalidUImm11:
     return Range(0, (1 << 11) - 1);
   case Match_InvalidUImm12:

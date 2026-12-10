@@ -1636,6 +1636,12 @@ def FeatureXespvVersion2p2
     : SubtargetFeature<"xespv2p2", "HasVendorXespv2p2", "true",
                        "'Espressif ESPV 2.2'", [FeatureVendorXespvEnable]>;
 
+// ESPV 3.0 is a separate instruction set: it shares mnemonics with 2.x but not
+// encodings, so it does not imply FeatureVendorXespvEnable (the 2.x umbrella).
+def FeatureXespvVersion3p0
+    : SubtargetFeature<"xespv3p0", "HasVendorXespv3p0", "true",
+                       "'Espressif ESPV 3.0'">;
+
 def FeatureVendorXespv2p1
     : RISCVExtension<2, 1, "'Espressif ESPV 2.1'", [FeatureXespvVersion2p1],
                      "HasVendorXespv2p1Catalog", "true", false, true> {
@@ -1651,12 +1657,23 @@ def FeatureVendorXespv
   let Desc = "'Xespv' ('Espressif ESPV 2.2')";
 }
 
+// xespv 3.0 is selected explicitly (xespv3p0); the bare name stays 2.2.
+def FeatureVendorXespv3p0
+    : RISCVExtension<3, 0, "'Espressif ESPV 3.0'", [FeatureXespvVersion3p0],
+                     "HasVendorXespv3p0Catalog", "true", false, true> {
+  let ExtensionName = "xespv";
+  let Desc = "'Xespv' ('Espressif ESPV 3.0')";
+}
+
 def HasVendorXespv2p1
     : Predicate<"Subtarget->hasVendorXespv2p1()">,
       AssemblerPredicate<(all_of FeatureXespvVersion2p1), "'Espressif ESPV 2.1'">;
 def HasVendorXespv2p2
     : Predicate<"Subtarget->hasVendorXespv2p2()">,
       AssemblerPredicate<(all_of FeatureXespvVersion2p2), "'Espressif ESPV 2.2'">;
+def HasVendorXespv3p0
+    : Predicate<"Subtarget->hasVendorXespv3p0()">,
+      AssemblerPredicate<(all_of FeatureXespvVersion3p0), "'Espressif ESPV 3.0'">;
 def HasVendorXespv
     : Predicate<"Subtarget->hasVendorXespv()">,
       AssemblerPredicate<(any_of FeatureXespvVersion2p1, FeatureXespvVersion2p2),

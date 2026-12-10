@@ -110,6 +110,17 @@ static DecodeStatus DecodeGPRPIERegisterClass(MCInst &Inst, uint64_t RegNo,
   return MCDisassembler::Fail;
 }
 
+static DecodeStatus DecodeFPR32PIERegisterClass(MCInst &Inst, uint64_t RegNo,
+                                                uint64_t Address,
+                                                const MCDisassembler *Decoder) {
+  // FPR32PIE is f8-f15 and f24-f31, so bit 3 of the register number is always
+  // set and has no encoding bit. RegNo arrives with the encoded bits already at
+  // their register-number positions (bits 4 and 2-0), i.e. as 0-7 or 16-23.
+  RegNo |= (1 << 3);
+  Inst.addOperand(MCOperand::createReg(RISCV::F0_F + RegNo));
+  return MCDisassembler::Success;
+}
+
 static DecodeStatus DecodeGPRX1X5RegisterClass(MCInst &Inst, uint32_t RegNo,
                                                uint64_t Address,
                                                const MCDisassembler *Decoder) {
@@ -562,6 +573,14 @@ static DecodeStatus decodeSelect_16Operand(MCInst &Inst, uint64_t Imm,
   return MCDisassembler::Success;
 }
 
+static DecodeStatus decodeSelect_32Operand(MCInst &Inst, uint64_t Imm,
+                                           int64_t Address,
+                                           const void *Decoder) {
+  assert(isUInt<5>(Imm) && "Invalid immediate");
+  Inst.addOperand(MCOperand::createImm(Imm));
+  return MCDisassembler::Success;
+}
+
 static DecodeStatus decodeOffset_16_16Operand(MCInst &Inst, int64_t Imm,
                                               int64_t Address,
                                               const void *Decoder) {
@@ -611,6 +630,14 @@ static DecodeStatus decodeOffset_256_4Operand(MCInst &Inst, int64_t Imm,
   assert(isInt<32>(Imm) && "Invalid immediate");
   auto ImmSigned = SignExtend64<8>(Imm);
   Inst.addOperand(MCOperand::createImm(ImmSigned * 4));
+  return MCDisassembler::Success;
+}
+
+static DecodeStatus decodeOffset_256_32Operand(MCInst &Inst, int64_t Imm,
+                                               int64_t Address,
+                                               const void *Decoder) {
+  assert(isUInt<8>(Imm) && "Invalid immediate");
+  Inst.addOperand(MCOperand::createImm(SignExtend64<8>(Imm) * 32));
   return MCDisassembler::Success;
 }
 
@@ -731,6 +758,9 @@ static constexpr DecoderListEntry DecoderList32[]{
     {DecoderTableESPV2P232,
      {RISCV::FeatureXespvVersion2p2},
      "XESPV 2.2 Instruction opcode table"},
+    {DecoderTableESPV3P032,
+     {RISCV::FeatureXespvVersion3p0},
+     "XESPV 3.0 Instruction opcode table"},
     {DecoderTableESPLOOP32,
      {RISCV::FeatureVendorXesploop},
      "ESP hardware-loop extension"},

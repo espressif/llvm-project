@@ -5,6 +5,8 @@
 # RUN:   | llvm-objdump -d --mattr=+xespv2p1 --no-print-imm-hex - | FileCheck %s
 # RUN: llvm-mc -triple riscv32 -mattr=+xespv2p2 -filetype=obj %s \
 # RUN:   | llvm-objdump -d --mattr=+xespv2p2 --no-print-imm-hex - | FileCheck %s
+# RUN: llvm-mc -triple riscv32 -mattr=+xespv3p0 -filetype=obj %s \
+# RUN:   | llvm-objdump -d --mattr=+xespv3p0 --no-print-imm-hex - | FileCheck %s
 
 # CHECK: esp.vld.128.ip q0, a0, 416
 esp.vld.128.ip q0, a0, 416
