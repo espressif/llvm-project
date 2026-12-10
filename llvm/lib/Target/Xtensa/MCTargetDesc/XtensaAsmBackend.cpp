@@ -57,6 +57,7 @@ MCFixupKindInfo XtensaAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_xtensa_call_18", 6, 18, 0},
       {"fixup_xtensa_l32r_16", 8, 16, 0},
       {"fixup_xtensa_loop_8", 16, 8, 0},
+      {"fixup_xtensa_asm_expand", 0, 0, 0},
   };
 
   if (Kind < FirstTargetFixupKind)
@@ -77,6 +78,8 @@ static uint64_t adjustFixupValue(const MCFixup &Fixup, uint64_t Value,
   case FK_Data_4:
   case FK_Data_8:
     return Value;
+  case Xtensa::fixup_xtensa_asm_expand:
+    return 0;
   case Xtensa::fixup_xtensa_branch_6: {
     if (!Value)
       return 0;
@@ -146,6 +149,7 @@ std::optional<bool> XtensaAsmBackend::evaluateFixup(const MCFragment &F,
   switch (Fixup.getKind()) {
   case Xtensa::fixup_xtensa_call_18:
   case Xtensa::fixup_xtensa_l32r_16:
+  case Xtensa::fixup_xtensa_asm_expand:
     Value = (Asm->getFragmentOffset(F) + Fixup.getOffset()) % 4;
   }
   return {};

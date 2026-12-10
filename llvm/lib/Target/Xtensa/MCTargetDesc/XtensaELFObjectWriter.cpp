@@ -8,6 +8,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "MCTargetDesc/XtensaFixupKinds.h"
 #include "MCTargetDesc/XtensaMCAsmInfo.h"
 #include "MCTargetDesc/XtensaMCTargetDesc.h"
 #include "llvm/ADT/STLExtras.h"
@@ -60,6 +61,8 @@ unsigned XtensaObjectWriter::getRelocType(const MCFixup &Fixup,
   case FK_Data_4:
     return Specifier == Xtensa::S_TPOFF ? ELF::R_XTENSA_TLS_TPOFF
                                         : ELF::R_XTENSA_32;
+  case Xtensa::fixup_xtensa_asm_expand:
+    return ELF::R_XTENSA_ASM_EXPAND;
   default:
     return ELF::R_XTENSA_SLOT0_OP;
   }

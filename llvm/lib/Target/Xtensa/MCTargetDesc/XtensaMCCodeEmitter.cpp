@@ -14,6 +14,7 @@
 
 #include "MCTargetDesc/XtensaFixupKinds.h"
 #include "MCTargetDesc/XtensaMCAsmInfo.h"
+#include "MCTargetDesc/XtensaMCExpr.h"
 #include "MCTargetDesc/XtensaMCTargetDesc.h"
 #include "llvm/MC/MCCodeEmitter.h"
 #include "llvm/MC/MCContext.h"
@@ -21,6 +22,7 @@
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
+#include "llvm/Support/Casting.h"
 
 #define GET_INSTRMAP_INFO
 #include "XtensaGenInstrInfo.inc"
@@ -348,6 +350,11 @@ XtensaMCCodeEmitter::getL32RTargetEncoding(const MCInst &MI, unsigned OpNum,
   assert((MO.isExpr()) && "Unexpected operand value!");
 
   addFixup(Fixups, 0, MO.getExpr(), Xtensa::fixup_xtensa_l32r_16);
+
+  if (auto *XMCExpr = dyn_cast<XtensaMCExpr>(MO.getExpr()))
+    if (const MCExpr *SymRef = XMCExpr->getSymbolRefExpr())
+      addFixup(Fixups, 0, SymRef, Xtensa::fixup_xtensa_asm_expand);
+
   return 0;
 }
 

@@ -9,6 +9,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "MCTargetDesc/XtensaMCAsmInfo.h"
+#include "MCTargetDesc/XtensaMCExpr.h"
 #include "MCTargetDesc/XtensaMCTargetDesc.h"
 #include "MCTargetDesc/XtensaTargetStreamer.h"
 #include "TargetInfo/XtensaTargetInfo.h"
@@ -528,7 +529,10 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
   case Xtensa::L32R: {
     const MCSymbolRefExpr *OpExpr =
         static_cast<const MCSymbolRefExpr *>(Inst.getOperand(1).getExpr());
-    Inst.getOperand(1).setExpr(OpExpr);
+    const MCExpr *NewOpExpr =
+        XtensaMCExpr::create(OpExpr, /* SymbolRefExpr */ nullptr,
+                             XtensaMCExpr::VK_Xtensa_None, getContext());
+    Inst.getOperand(1).setExpr(NewOpExpr);
     break;
   }
   case Xtensa::MOVI: {
@@ -552,8 +556,11 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
         const MCExpr *Value = MCConstantExpr::create(ImmOp64, getContext());
         MCSymbol *Sym = getContext().createTempSymbol();
         const MCExpr *Expr = MCSymbolRefExpr::create(Sym, getContext());
+        const MCExpr *NewExpr =
+            XtensaMCExpr::create(Expr, /* SymbolRefExpr */ nullptr,
+                                 XtensaMCExpr::VK_Xtensa_None, getContext());
         TmpInst.addOperand(Inst.getOperand(0));
-        MCOperand Op1 = MCOperand::createExpr(Expr);
+        MCOperand Op1 = MCOperand::createExpr(NewExpr);
         TmpInst.addOperand(Op1);
         TS.emitLiteral(Sym, Value, true, IDLoc);
         Inst = TmpInst;
@@ -570,8 +577,11 @@ bool XtensaAsmParser::processInstruction(MCInst &Inst, SMLoc IDLoc,
       const MCExpr *Value = Inst.getOperand(1).getExpr();
       MCSymbol *Sym = getContext().createTempSymbol();
       const MCExpr *Expr = MCSymbolRefExpr::create(Sym, getContext());
+      const MCExpr *NewExpr =
+          XtensaMCExpr::create(Expr, /* SymbolRefExpr */ nullptr,
+                               XtensaMCExpr::VK_Xtensa_None, getContext());
       TmpInst.addOperand(Inst.getOperand(0));
-      MCOperand Op1 = MCOperand::createExpr(Expr);
+      MCOperand Op1 = MCOperand::createExpr(NewExpr);
       TmpInst.addOperand(Op1);
       Inst = TmpInst;
       TS.emitLiteral(Sym, Value, true, IDLoc);

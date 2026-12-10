@@ -14,6 +14,7 @@
 #include "XtensaAsmPrinter.h"
 #include "MCTargetDesc/XtensaInstPrinter.h"
 #include "MCTargetDesc/XtensaMCAsmInfo.h"
+#include "MCTargetDesc/XtensaMCExpr.h"
 #include "MCTargetDesc/XtensaTargetStreamer.h"
 #include "TargetInfo/XtensaTargetInfo.h"
 #include "XtensaConstantPoolValue.h"
@@ -246,6 +247,21 @@ bool XtensaAsmPrinter::PrintAsmMemoryOperand(const MachineInstr *MI,
   return false;
 }
 
+MCSymbol *XtensaAsmPrinter::getMCSymbol(XtensaConstantPoolValue *XCPV) const {
+  if (!XCPV->isExtSymbol())
+    return nullptr;
+
+  XtensaConstantPoolSymbol *XtensaSym = cast<XtensaConstantPoolSymbol>(XCPV);
+  const char *SymName = XtensaSym->getSymbol();
+
+  if (XtensaSym->isPrivateLinkage()) {
+    const DataLayout &DL = getDataLayout();
+    return OutContext.getOrCreateSymbol(Twine(DL.getInternalSymbolPrefix()) +
+                                        SymName);
+  }
+  return OutContext.getOrCreateSymbol(SymName);
+}
+
 MCSymbol *
 XtensaAsmPrinter::GetConstantPoolIndexSymbol(const MachineOperand &MO) const {
   // Create a symbol for the name.
@@ -256,11 +272,57 @@ MCSymbol *XtensaAsmPrinter::GetJumpTableSymbol(const MachineOperand &MO) const {
   return GetJTISymbol(MO.getIndex());
 }
 
+static bool isLiveOut(const MachineBasicBlock &MBB, Register Reg) {
+  assert(Reg.isPhysical() && "Block live-ins only track physical registers");
+  MCRegister PhysReg = Reg.asMCReg();
+
+  for (const MachineBasicBlock *Succ : MBB.successors())
+    if (Succ->isLiveIn(PhysReg))
+      return true;
+  return false;
+}
+
+// True only if every use of the register defined by this L32R is one single
+// call in the same block, and the register is not live out.
+static bool hasSingleCallUser(const MachineOperand &MO,
+                              const TargetRegisterInfo *TRI) {
+  const MachineInstr *MI = MO.getParent();
+  const MachineBasicBlock *MBB = MI->getParent();
+  const MachineOperand &Dest = MI->getOperand(0);
+  if (!Dest.isReg())
+    return false;
+  Register Reg = Dest.getReg();
+
+  unsigned Cnt = 0;
+  for (auto I = std::next(MI->getIterator()), E = MBB->instr_end(); I != E;
+       ++I) {
+    const MachineInstr &Cur = *I;
+    bool IsCallTarget = Cur.isCall() && Cur.getOperand(0).isReg() &&
+                        Cur.getOperand(0).getReg() == Reg;
+    if (Cur.isDebugInstr())
+      continue;
+    for (const MachineOperand &Op : Cur.operands()) {
+      if (!Op.isReg() || !Op.isUse() || !TRI->regsOverlap(Op.getReg(), Reg))
+        continue;
+      if (!IsCallTarget) // stored, passed as an argument, anything else
+        return false;
+      ++Cnt;
+    }
+    if (Cur.definesRegister(Reg, TRI)) // any redefinition, not just L32R
+      return Cnt == 1;
+  }
+  // Reached the end of the block: the value may be live out.
+  return Cnt == 1 && !isLiveOut(*MBB, Reg);
+}
+
 MCOperand
 XtensaAsmPrinter::LowerSymbolOperand(const MachineOperand &MO,
                                      MachineOperand::MachineOperandType MOTy,
                                      unsigned Offset) const {
   const MCSymbol *Symbol;
+  const MCSymbol *CPSymbol;
+  const MCExpr *XtensaSymbolRefExpr = nullptr;
+
   switch (MOTy) {
   case MachineOperand::MO_GlobalAddress:
     Symbol = getSymbol(MO.getGlobal());
@@ -280,15 +342,30 @@ XtensaAsmPrinter::LowerSymbolOperand(const MachineOperand &MO,
   case MachineOperand::MO_JumpTableIndex:
     Symbol = GetJumpTableSymbol(MO);
     break;
-  case MachineOperand::MO_ConstantPoolIndex:
+  case MachineOperand::MO_ConstantPoolIndex: {
     Symbol = GetConstantPoolIndexSymbol(MO);
     Offset += MO.getOffset();
+    const MachineFunction *MF = MO.getParent()->getParent()->getParent();
+    const MachineConstantPoolEntry &CPE =
+        MF->getConstantPool()->getConstants()[MO.getIndex()];
+    if (CPE.isMachineConstantPoolEntry()) {
+      XtensaConstantPoolValue *XCPV =
+          static_cast<XtensaConstantPoolValue *>(CPE.Val.MachineCPVal);
+      CPSymbol = getMCSymbol(XCPV);
+      if (CPSymbol && !CPSymbol->getName().empty() &&
+          hasSingleCallUser(MO, MF->getSubtarget().getRegisterInfo()))
+        XtensaSymbolRefExpr = MCSymbolRefExpr::create(CPSymbol, OutContext);
+    }
     break;
+  }
   default:
     report_fatal_error("<unknown operand type>");
   }
 
   const MCExpr *ME = MCSymbolRefExpr::create(Symbol, OutContext);
+  ME = XtensaMCExpr::create(ME, XtensaSymbolRefExpr,
+                            XtensaMCExpr::VK_Xtensa_None, OutContext);
+
   if (Offset) {
     // Assume offset is never negative.
     assert(Offset > 0);
