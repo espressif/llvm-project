@@ -12,7 +12,7 @@ define i32 @test_hwloop(i32 %a, i32 %b, i32 %n) local_unnamed_addr #0 {
 ; CHECK-NEXT:    blti a4, 1, .LBB0_5
 ; CHECK-NEXT:  # %bb.1: # %for.body.preheader
 ; CHECK-NEXT:    movi.n a8, 0
-; CHECK-NEXT:    mov.n a9, a8
+; CHECK-NEXT:    movi.n a9, 0
 ; CHECK-NEXT:    j .LBB0_3
 ; CHECK-NEXT:  .LBB0_2: # %for.body
 ; CHECK-NEXT:    # in Loop: Header=BB0_3 Depth=1
@@ -21,7 +21,7 @@ define i32 @test_hwloop(i32 %a, i32 %b, i32 %n) local_unnamed_addr #0 {
 ; CHECK-NEXT:    bge a9, a4, .LBB0_5
 ; CHECK-NEXT:  .LBB0_3: # %for.body
 ; CHECK-NEXT:    # =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.n a10, a8
+; CHECK-NEXT:    movi.n a10, 0
 ; CHECK-NEXT:    bge a8, a2, .LBB0_2
 ; CHECK-NEXT:  # %bb.4: # %for.body
 ; CHECK-NEXT:    # in Loop: Header=BB0_3 Depth=1

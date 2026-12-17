@@ -10,35 +10,35 @@ define <4 x i1> @log_buffer_hexdump_line(<4 x i8> %0) {
 ; CHECK-NEXT:  # %bb.0:
 ; CHECK-NEXT:    entry a1, 32
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
-; CHECK-NEXT:    movi a10, 255
-; CHECK-NEXT:    and a12, a3, a10
+; CHECK-NEXT:    movi a9, 255
+; CHECK-NEXT:    and a12, a3, a9
 ; CHECK-NEXT:    movi.n a8, 1
-; CHECK-NEXT:    movi.n a9, 0
-; CHECK-NEXT:    mov.n a11, a8
-; CHECK-NEXT:    beq a12, a9, .LBB0_2
+; CHECK-NEXT:    movi.n a10, 0
+; CHECK-NEXT:    movi.n a11, 1
+; CHECK-NEXT:    beq a12, a10, .LBB0_2
 ; CHECK-NEXT:  # %bb.1:
-; CHECK-NEXT:    mov.n a11, a9
+; CHECK-NEXT:    movi.n a11, 0
 ; CHECK-NEXT:  .LBB0_2:
-; CHECK-NEXT:    and a13, a4, a10
-; CHECK-NEXT:    mov.n a12, a8
-; CHECK-NEXT:    beq a13, a9, .LBB0_4
+; CHECK-NEXT:    and a13, a4, a9
+; CHECK-NEXT:    movi.n a12, 1
+; CHECK-NEXT:    beq a13, a10, .LBB0_4
 ; CHECK-NEXT:  # %bb.3:
-; CHECK-NEXT:    mov.n a12, a9
+; CHECK-NEXT:    movi.n a12, 0
 ; CHECK-NEXT:  .LBB0_4:
 ; CHECK-NEXT:    _slli a12, a12, 1
 ; CHECK-NEXT:    or a11, a11, a12
-; CHECK-NEXT:    and a13, a5, a10
-; CHECK-NEXT:    mov.n a12, a8
-; CHECK-NEXT:    beq a13, a9, .LBB0_6
+; CHECK-NEXT:    and a13, a5, a9
+; CHECK-NEXT:    movi.n a12, 1
+; CHECK-NEXT:    beq a13, a10, .LBB0_6
 ; CHECK-NEXT:  # %bb.5:
-; CHECK-NEXT:    mov.n a12, a9
+; CHECK-NEXT:    movi.n a12, 0
 ; CHECK-NEXT:  .LBB0_6:
 ; CHECK-NEXT:    _slli a12, a12, 2
 ; CHECK-NEXT:    or a11, a11, a12
-; CHECK-NEXT:    and a10, a6, a10
-; CHECK-NEXT:    beq a10, a9, .LBB0_8
+; CHECK-NEXT:    and a9, a6, a9
+; CHECK-NEXT:    beq a9, a10, .LBB0_8
 ; CHECK-NEXT:  # %bb.7:
-; CHECK-NEXT:    mov.n a8, a9
+; CHECK-NEXT:    movi.n a8, 0
 ; CHECK-NEXT:  .LBB0_8:
 ; CHECK-NEXT:    _slli a8, a8, 3
 ; CHECK-NEXT:    or a8, a11, a8

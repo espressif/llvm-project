@@ -49,7 +49,7 @@ define i64 @rotl_64(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    addi a5, a4, -32
 ; XTENSA-NEXT:    blt a5, a10, .LBB2_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a7, a10, a10
+; XTENSA-NEXT:    movi a7, 0
 ; XTENSA-NEXT:  .LBB2_4:
 ; XTENSA-NEXT:    ssl a4
 ; XTENSA-NEXT:    src a6, a3, a2
@@ -64,7 +64,7 @@ define i64 @rotl_64(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    srl a8, a3
 ; XTENSA-NEXT:    blt a9, a10, .LBB2_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a8, a10, a10
+; XTENSA-NEXT:    movi a8, 0
 ; XTENSA-NEXT:  .LBB2_8:
 ; XTENSA-NEXT:    or a3, a6, a8
 ; XTENSA-NEXT:    ret
@@ -96,7 +96,7 @@ define i64 @rotr_64(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    sll a6, a2
 ; XTENSA-NEXT:    blt a7, a9, .LBB3_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a6, a9, a9
+; XTENSA-NEXT:    movi a6, 0
 ; XTENSA-NEXT:  .LBB3_4:
 ; XTENSA-NEXT:    ssl a11
 ; XTENSA-NEXT:    src a11, a3, a2
@@ -111,7 +111,7 @@ define i64 @rotr_64(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    srl a10, a3
 ; XTENSA-NEXT:    blt a8, a9, .LBB3_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a10, a9, a9
+; XTENSA-NEXT:    movi a10, 0
 ; XTENSA-NEXT:  .LBB3_8:
 ; XTENSA-NEXT:    or a3, a10, a11
 ; XTENSA-NEXT:    ret
@@ -201,7 +201,7 @@ define i64 @rotl_64_mask(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    addi a6, a7, -32
 ; XTENSA-NEXT:    blt a6, a9, .LBB8_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a11, a9, a9
+; XTENSA-NEXT:    movi a11, 0
 ; XTENSA-NEXT:  .LBB8_4:
 ; XTENSA-NEXT:    ssr a7
 ; XTENSA-NEXT:    src a7, a3, a2
@@ -216,7 +216,7 @@ define i64 @rotl_64_mask(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    sll a10, a2
 ; XTENSA-NEXT:    blt a8, a9, .LBB8_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a10, a9, a9
+; XTENSA-NEXT:    movi a10, 0
 ; XTENSA-NEXT:  .LBB8_8:
 ; XTENSA-NEXT:    or a2, a10, a7
 ; XTENSA-NEXT:    ret
@@ -251,7 +251,7 @@ define i64 @rotl_64_mask_and_127_and_63(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    addi a5, a6, -32
 ; XTENSA-NEXT:    blt a5, a10, .LBB9_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a7, a10, a10
+; XTENSA-NEXT:    movi a7, 0
 ; XTENSA-NEXT:  .LBB9_4:
 ; XTENSA-NEXT:    ssr a6
 ; XTENSA-NEXT:    src a6, a3, a2
@@ -266,7 +266,7 @@ define i64 @rotl_64_mask_and_127_and_63(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    sll a8, a2
 ; XTENSA-NEXT:    blt a9, a10, .LBB9_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a8, a10, a10
+; XTENSA-NEXT:    movi a8, 0
 ; XTENSA-NEXT:  .LBB9_8:
 ; XTENSA-NEXT:    or a2, a8, a6
 ; XTENSA-NEXT:    ret
@@ -300,7 +300,7 @@ define i64 @rotr_64_mask(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    addi a6, a7, -32
 ; XTENSA-NEXT:    blt a6, a9, .LBB10_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a11, a9, a9
+; XTENSA-NEXT:    movi a11, 0
 ; XTENSA-NEXT:  .LBB10_4:
 ; XTENSA-NEXT:    ssl a7
 ; XTENSA-NEXT:    src a7, a3, a2
@@ -315,7 +315,7 @@ define i64 @rotr_64_mask(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    srl a10, a3
 ; XTENSA-NEXT:    blt a8, a9, .LBB10_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a10, a9, a9
+; XTENSA-NEXT:    movi a10, 0
 ; XTENSA-NEXT:  .LBB10_8:
 ; XTENSA-NEXT:    or a3, a10, a7
 ; XTENSA-NEXT:    ret
@@ -350,7 +350,7 @@ define i64 @rotr_64_mask_and_127_and_63(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    addi a5, a6, -32
 ; XTENSA-NEXT:    blt a5, a10, .LBB11_4
 ; XTENSA-NEXT:  # %bb.3:
-; XTENSA-NEXT:    or a7, a10, a10
+; XTENSA-NEXT:    movi a7, 0
 ; XTENSA-NEXT:  .LBB11_4:
 ; XTENSA-NEXT:    ssl a6
 ; XTENSA-NEXT:    src a6, a3, a2
@@ -365,7 +365,7 @@ define i64 @rotr_64_mask_and_127_and_63(i64 %x, i64 %y) nounwind {
 ; XTENSA-NEXT:    srl a8, a3
 ; XTENSA-NEXT:    blt a9, a10, .LBB11_8
 ; XTENSA-NEXT:  # %bb.7:
-; XTENSA-NEXT:    or a8, a10, a10
+; XTENSA-NEXT:    movi a8, 0
 ; XTENSA-NEXT:  .LBB11_8:
 ; XTENSA-NEXT:    or a3, a8, a6
 ; XTENSA-NEXT:    ret

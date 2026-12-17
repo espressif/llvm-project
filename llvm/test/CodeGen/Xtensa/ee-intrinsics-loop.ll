@@ -8,11 +8,11 @@ define dso_local void @test(i32 noundef %ptr.coerce, i32 noundef %ptr2.coerce) l
 ; CHECK-NEXT:    entry a1, 32
 ; CHECK-NEXT:    l32i.n a8, a2, 0
 ; CHECK-NEXT:    movi.n a9, 16
-; CHECK-NEXT:    mov.n a10, a9
+; CHECK-NEXT:    movi.n a10, 16
 ; CHECK-NEXT:    ee.vld.128.ip q1, a10, 0
-; CHECK-NEXT:    mov.n a10, a9
+; CHECK-NEXT:    movi.n a10, 16
 ; CHECK-NEXT:    ee.vld.128.ip q1, a10, 0
-; CHECK-NEXT:    mov.n a10, a9
+; CHECK-NEXT:    movi.n a10, 16
 ; CHECK-NEXT:    ee.vld.128.ip q1, a10, 0
 ; CHECK-NEXT:    mov.n a10, a8
 ; CHECK-NEXT:    ee.vld.128.ip q1, a10, 0
@@ -42,7 +42,7 @@ define dso_local void @test(i32 noundef %ptr.coerce, i32 noundef %ptr2.coerce) l
 ; CHECK-NEXT:    ee.stf.128.ip f11, f10, f9, f8, a10, 16
 ; CHECK-NEXT:    mov.n a10, a8
 ; CHECK-NEXT:    ee.stf.128.ip f8, f8, f8, f8, a10, 16
-; CHECK-NEXT:    mov.n a10, a9
+; CHECK-NEXT:    movi.n a10, 16
 ; CHECK-NEXT:    ee.stf.128.xp f8, f8, f8, f8, a10, a8
 ; CHECK-NEXT:    movi.n a10, 32
 ; CHECK-NEXT:  .LBB0_1: # %for.body
