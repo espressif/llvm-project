@@ -55,6 +55,22 @@ bool preferESPVScalarChunkMemOps(SelectionDAG &DAG, EVT MemVT,
 SDValue combineESPVUnalignedTileCopy(StoreSDNode *Store, SelectionDAG &DAG,
                                      const RISCVSubtarget &Subtarget);
 
+SDValue lowerESPVI32ChunkVectorLoad(LoadSDNode *Load, SelectionDAG &DAG,
+                                    const RISCVSubtarget &Subtarget);
+SDValue lowerESPVI32ChunkVectorStore(StoreSDNode *Store, SelectionDAG &DAG,
+                                     const RISCVSubtarget &Subtarget);
+SDValue spillLaneValuesToTileQRVector(SelectionDAG &DAG, const SDLoc &DL,
+                                      MVT VecMVT, ArrayRef<SDValue> LaneVals,
+                                      SDValue Chain);
+
+/// Returns true (and zeroes \p Fast) when an ESPV vector memory access must
+/// be refused because \p AddrSpace is not the internal address space.
+bool espvVectorMemBlockedByAddrSpace(unsigned AddrSpace, unsigned *Fast);
+/// Returns true (and zeroes \p Fast) when an ESPV >=64-bit fixed-length
+/// vector access requires natural alignment.
+bool espvVectorMemRequiresNaturalAlignment(bool HasESPVTargetLowering, EVT VT,
+                                           unsigned *Fast);
+
 } // namespace RISCV
 } // namespace llvm
 

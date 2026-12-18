@@ -408,11 +408,9 @@ entry:
   ret void
 }
 
-; The 256-bit MemVT takes the generic lowering on purpose:
-; preferESPVScalarChunkMemOps is false at 4-byte alignment because
-; allowsMemoryAccessForAlignment is true for wide types, so the combine
-; (which targets 128-bit tiles) bails and the checks pin the two
-; 128-bit QR-halves path intentionally.
+; The 256-bit MemVT is split into scalar i32 chunk loads/stores: the
+; misaligned-access guard rejects 256-bit vectors at align 4, so no
+; 128-bit QR-halves or stack-spill path is taken.
 define void @copy_v8i32_align4(ptr nocapture %dst, ptr nocapture readonly %src) {
 ; NOLOWER-LABEL: copy_v8i32_align4:
 ; NOLOWER:       # %bb.0: # %entry
@@ -436,50 +434,22 @@ define void @copy_v8i32_align4(ptr nocapture %dst, ptr nocapture readonly %src) 
 ;
 ; LOWER-LABEL: copy_v8i32_align4:
 ; LOWER:       # %bb.0: # %entry
-; LOWER-NEXT:    addi sp, sp, -64
-; LOWER-NEXT:    .cfi_def_cfa_offset 64
 ; LOWER-NEXT:    lw a2, 0(a1)
 ; LOWER-NEXT:    lw a3, 4(a1)
 ; LOWER-NEXT:    lw a4, 8(a1)
 ; LOWER-NEXT:    lw a5, 12(a1)
-; LOWER-NEXT:    addi t3, sp, 48
-; LOWER-NEXT:    sw a2, 32(sp)
-; LOWER-NEXT:    sw a3, 36(sp)
-; LOWER-NEXT:    sw a4, 40(sp)
-; LOWER-NEXT:    sw a5, 44(sp)
-; LOWER-NEXT:    lw a2, 16(a1)
-; LOWER-NEXT:    lw a3, 20(a1)
-; LOWER-NEXT:    lw a4, 24(a1)
+; LOWER-NEXT:    lw a6, 16(a1)
+; LOWER-NEXT:    lw a7, 20(a1)
+; LOWER-NEXT:    lw t0, 24(a1)
 ; LOWER-NEXT:    lw a1, 28(a1)
-; LOWER-NEXT:    sw a2, 48(sp)
-; LOWER-NEXT:    sw a3, 52(sp)
-; LOWER-NEXT:    sw a4, 56(sp)
-; LOWER-NEXT:    sw a1, 60(sp)
-; LOWER-NEXT:    esp.vld.128.ip q0, t3, 0
-; LOWER-NEXT:    addi a1, sp, 32
-; LOWER-NEXT:    esp.vld.128.ip q1, a1, 0
-; LOWER-NEXT:    addi a1, sp, 16
-; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
-; LOWER-NEXT:    mv a1, sp
-; LOWER-NEXT:    esp.vst.128.ip q1, a1, 0
-; LOWER-NEXT:    lw a1, 28(sp)
+; LOWER-NEXT:    sw a6, 16(a0)
+; LOWER-NEXT:    sw a7, 20(a0)
+; LOWER-NEXT:    sw t0, 24(a0)
 ; LOWER-NEXT:    sw a1, 28(a0)
-; LOWER-NEXT:    lw a1, 24(sp)
-; LOWER-NEXT:    sw a1, 24(a0)
-; LOWER-NEXT:    lw a1, 20(sp)
-; LOWER-NEXT:    sw a1, 20(a0)
-; LOWER-NEXT:    lw a1, 16(sp)
-; LOWER-NEXT:    sw a1, 16(a0)
-; LOWER-NEXT:    lw a1, 12(sp)
-; LOWER-NEXT:    sw a1, 12(a0)
-; LOWER-NEXT:    lw a1, 8(sp)
-; LOWER-NEXT:    sw a1, 8(a0)
-; LOWER-NEXT:    lw a1, 4(sp)
-; LOWER-NEXT:    sw a1, 4(a0)
-; LOWER-NEXT:    lw a1, 0(sp)
-; LOWER-NEXT:    sw a1, 0(a0)
-; LOWER-NEXT:    addi sp, sp, 64
-; LOWER-NEXT:    .cfi_def_cfa_offset 0
+; LOWER-NEXT:    sw a2, 0(a0)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    sw a4, 8(a0)
+; LOWER-NEXT:    sw a5, 12(a0)
 ; LOWER-NEXT:    ret
 entry:
   %v = load <8 x i32>, ptr %src, align 4
