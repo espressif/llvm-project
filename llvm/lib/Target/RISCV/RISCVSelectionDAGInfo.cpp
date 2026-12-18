@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "RISCVSelectionDAGInfo.h"
+#include "RISCVESPVISelLowering.h"
 #include "RISCVSubtarget.h"
 #include "llvm/CodeGen/SelectionDAG.h"
 
@@ -54,6 +55,29 @@ void RISCVSelectionDAGInfo::verifyTargetNode(const SelectionDAG &DAG,
   }
   }
 #endif
+}
+
+SDValue RISCVSelectionDAGInfo::EmitTargetCodeForMemcpy(
+    SelectionDAG &DAG, const SDLoc &dl, SDValue Chain, SDValue Dst, SDValue Src,
+    SDValue Size, Align DstAlign, Align SrcAlign, bool isVolatile,
+    bool AlwaysInline, MachinePointerInfo DstPtrInfo,
+    MachinePointerInfo SrcPtrInfo) const {
+  if (DAG.getSubtarget<RISCVSubtarget>().hasESPVTargetLowering())
+    return RISCV::emitESPVTargetCodeForMemcpy(
+        DAG, dl, Chain, Dst, Src, Size, DstAlign, SrcAlign, isVolatile,
+        AlwaysInline, DstPtrInfo, SrcPtrInfo);
+  return SDValue();
+}
+
+SDValue RISCVSelectionDAGInfo::EmitTargetCodeForMemmove(
+    SelectionDAG &DAG, const SDLoc &dl, SDValue Chain, SDValue Dst, SDValue Src,
+    SDValue Size, Align DstAlign, Align SrcAlign, bool isVolatile,
+    MachinePointerInfo DstPtrInfo, MachinePointerInfo SrcPtrInfo) const {
+  if (DAG.getSubtarget<RISCVSubtarget>().hasESPVTargetLowering())
+    return RISCV::emitESPVTargetCodeForMemmove(DAG, dl, Chain, Dst, Src, Size,
+                                               DstAlign, SrcAlign, isVolatile,
+                                               DstPtrInfo, SrcPtrInfo);
+  return SDValue();
 }
 
 SDValue RISCVSelectionDAGInfo::EmitTargetCodeForMemset(

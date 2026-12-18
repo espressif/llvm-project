@@ -5517,6 +5517,37 @@ static cl::opt<bool>
     EnableESPVISelMemOp("riscv-espv-isel-memop", cl::Hidden, cl::init(true),
                         cl::desc("Enable ESPV ISel memop lowering hooks"));
 
+static cl::opt<bool> EnableESPVChainedMemOp(
+    "riscv-espv-chained-memop", cl::Hidden, cl::init(false),
+    cl::desc("Enable ESPV chained post-increment PIE memcpy/memmove lowering"));
+
+bool shouldUseESPVTargetMemOp(const MemOp &, unsigned, const AttributeList &) {
+  // Intentional scaffold: the chained post-increment lowering that consumes
+  // these parameters is implemented in the stacked !912. Until it lands, the
+  // flag is wired up but this hook always declines the memop.
+  if (!EnableESPVChainedMemOp)
+    return false;
+  return false;
+}
+
+SDValue emitESPVTargetCodeForMemcpy(SelectionDAG &, const SDLoc &, SDValue,
+                                    SDValue, SDValue, SDValue, Align, Align,
+                                    bool, bool, MachinePointerInfo,
+                                    MachinePointerInfo) {
+  // Scaffold; the chained lowering is implemented in the stacked !912 and an
+  // empty SDValue falls back to generic expansion.
+  return SDValue();
+}
+
+SDValue emitESPVTargetCodeForMemmove(SelectionDAG &, const SDLoc &, SDValue,
+                                     SDValue, SDValue, SDValue, Align, Align,
+                                     bool, MachinePointerInfo,
+                                     MachinePointerInfo) {
+  // Scaffold; the chained lowering is implemented in the stacked !912 and an
+  // empty SDValue falls back to generic expansion.
+  return SDValue();
+}
+
 EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
                             const AttributeList &FuncAttributes) {
   (void)Context;
@@ -5563,6 +5594,9 @@ bool findESPVOptimalMemOpLowering(
     return TLI.TargetLowering::findOptimalMemOpLowering(
         Context, MemOps, Limit, Op, DstAS, SrcAS, GuardedAttrs, LargestVT);
   }
+  if (EnableESPVISelMemOp &&
+      shouldUseESPVTargetMemOp(Op, Limit, FuncAttributes))
+    return false;
   if (!TLI.TargetLowering::findOptimalMemOpLowering(
           Context, MemOps, Limit, Op, DstAS, SrcAS, FuncAttributes, LargestVT))
     return false;

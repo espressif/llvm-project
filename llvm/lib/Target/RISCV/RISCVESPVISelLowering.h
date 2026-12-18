@@ -40,6 +40,31 @@ bool findESPVOptimalMemOpLowering(
     unsigned Limit, const MemOp &Op, unsigned DstAS, unsigned SrcAS,
     const AttributeList &FuncAttributes, EVT *LargestVT);
 
+/// Return true if ESPV SelectionDAGInfo should lower \p Op via chained
+/// post-increment 128-bit PIE loads/stores instead of generic load/store
+/// expansion.
+bool shouldUseESPVTargetMemOp(const MemOp &Op, unsigned Limit,
+                              const AttributeList &FuncAttributes);
+
+/// Emit chained post-increment 128-bit PIE loads/stores for aligned
+/// constant-size memcpy, or return SDValue() to fall back.
+SDValue emitESPVTargetCodeForMemcpy(SelectionDAG &DAG, const SDLoc &DL,
+                                    SDValue Chain, SDValue Dst, SDValue Src,
+                                    SDValue Size, Align DstAlign,
+                                    Align SrcAlign, bool IsVolatile,
+                                    bool AlwaysInline,
+                                    MachinePointerInfo DstPtrInfo,
+                                    MachinePointerInfo SrcPtrInfo);
+
+/// Emit chained post-increment 128-bit PIE loads/stores (all loads before
+/// stores) for aligned constant-size memmove, or return SDValue() to fall back.
+SDValue emitESPVTargetCodeForMemmove(SelectionDAG &DAG, const SDLoc &DL,
+                                     SDValue Chain, SDValue Dst, SDValue Src,
+                                     SDValue Size, Align DstAlign,
+                                     Align SrcAlign, bool IsVolatile,
+                                     MachinePointerInfo DstPtrInfo,
+                                     MachinePointerInfo SrcPtrInfo);
+
 /// Return false if DAGCombiner must not merge stores into \p MemVT for ESPV.
 bool canESPVMergeStoresTo(unsigned AS, EVT MemVT, const MachineFunction &MF);
 
