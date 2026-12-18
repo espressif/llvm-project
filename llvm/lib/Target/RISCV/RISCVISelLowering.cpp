@@ -8623,43 +8623,6 @@ static SDValue lowerCttzElts(SDValue Op, SelectionDAG &DAG,
 /// ESPV: v16i8 -> v16i32 sign/zero/any extend on a full QR v16i8 value.
 /// Splits as S8 vext to v8i16 halves, then S16/U16 vext to v8i32, then concat.
 
-/// QR / sub-QR tile integer vectors (no RVV generic isel): memory is
-/// scalarized as 32-bit lanes on RV32.
-static bool isESPVI32ChunkTileVectorType(MVT VT) {
-  switch (VT.SimpleTy) {
-  case MVT::v16i8:
-  case MVT::v8i16:
-  case MVT::v4i32:
-  case MVT::v8i32:
-  case MVT::v16i32:
-  case MVT::v8i8:
-  case MVT::v4i16:
-  case MVT::v2i32:
-  case MVT::v32i8:
-    return true;
-  default:
-    return false;
-  }
-}
-
-static bool needESPVI32ChunkMemLowering(const RISCVSubtarget &Subtarget) {
-  return Subtarget.hasVendorXespv2p2() || Subtarget.hasESPVTargetLowering();
-}
-
-/// ESPV 128-bit vector mem intrinsics require 16-byte alignment. Unaligned
-/// v4i32/v8i16/v16i8 accesses must use scalar i32 lane loads/stores instead.
-static bool preferESPVScalarChunkMemOps(SelectionDAG &DAG, EVT MemVT,
-                                        unsigned AddrSpace, Align Alignment,
-                                        MachineMemOperand::Flags Flags) {
-  const RISCVSubtarget &Subtarget = DAG.getSubtarget<RISCVSubtarget>();
-  if (!Subtarget.hasESPVTargetLowering())
-    return false;
-  const RISCVTargetLowering *TLI = Subtarget.getTargetLowering();
-  return !TLI->allowsMemoryAccessForAlignment(*DAG.getContext(),
-                                              DAG.getDataLayout(), MemVT,
-                                              AddrSpace, Alignment, Flags);
-}
-
 /// Recursively pair ISD::CONCAT_VECTORS so wide ESPV tiles only use valid MVTs
 /// (never v12i32, etc.).
 static SDValue concatESPVQRVectorBlocks(SelectionDAG &DAG, const SDLoc &DL,
@@ -8715,10 +8678,10 @@ static SDValue spillLaneValuesToTileQRVector(SelectionDAG &DAG, const SDLoc &DL,
 /// legalization and can loop.
 static SDValue lowerESPVI32ChunkVectorLoad(LoadSDNode *Load, SelectionDAG &DAG,
                                            const RISCVSubtarget &Subtarget) {
-  if (!needESPVI32ChunkMemLowering(Subtarget))
+  if (!RISCV::needESPVI32ChunkMemLowering(Subtarget))
     return SDValue();
   MVT VT = Load->getSimpleValueType(0);
-  if (!isESPVI32ChunkTileVectorType(VT))
+  if (!RISCV::isESPVI32ChunkTileVectorType(VT))
     return SDValue();
   if (Load->getExtensionType() != ISD::NON_EXTLOAD)
     return SDValue();
@@ -8729,7 +8692,7 @@ static SDValue lowerESPVI32ChunkVectorLoad(LoadSDNode *Load, SelectionDAG &DAG,
   SDValue Ptr = Load->getBasePtr();
   EVT PtrVT = Ptr.getValueType();
   MachineMemOperand *MMO = Load->getMemOperand();
-  bool ScalarMem = preferESPVScalarChunkMemOps(
+  bool ScalarMem = RISCV::preferESPVScalarChunkMemOps(
       DAG, Load->getMemoryVT(), Load->getAddressSpace(), Load->getBaseAlign(),
       MMO->getFlags());
 
@@ -8821,14 +8784,14 @@ static SDValue lowerESPVI32ChunkVectorLoad(LoadSDNode *Load, SelectionDAG &DAG,
 static SDValue lowerESPVI32ChunkVectorStore(StoreSDNode *Store,
                                             SelectionDAG &DAG,
                                             const RISCVSubtarget &Subtarget) {
-  if (!needESPVI32ChunkMemLowering(Subtarget))
+  if (!RISCV::needESPVI32ChunkMemLowering(Subtarget))
     return SDValue();
   if (Store->isTruncatingStore())
     return SDValue();
 
   SDValue StoredVal = Store->getValue();
   MVT VT = StoredVal.getSimpleValueType();
-  if (!isESPVI32ChunkTileVectorType(VT))
+  if (!RISCV::isESPVI32ChunkTileVectorType(VT))
     return SDValue();
 
   SDLoc DL(Store);
@@ -8837,7 +8800,7 @@ static SDValue lowerESPVI32ChunkVectorStore(StoreSDNode *Store,
   SDValue Ptr = Store->getBasePtr();
   EVT PtrVT = Ptr.getValueType();
   MachineMemOperand *MMO = Store->getMemOperand();
-  bool ScalarMem = preferESPVScalarChunkMemOps(
+  bool ScalarMem = RISCV::preferESPVScalarChunkMemOps(
       DAG, Store->getMemoryVT(), Store->getAddressSpace(),
       Store->getBaseAlign(), MMO->getFlags());
 
@@ -9811,8 +9774,8 @@ SDValue RISCVTargetLowering::LowerOperation(SDValue Op,
           Chain = Ld.getValue(1);
           Elts.push_back(Ld.getValue(0));
         }
-        if (needESPVI32ChunkMemLowering(Subtarget) &&
-            isESPVI32ChunkTileVectorType(VecMVT))
+        if (RISCV::needESPVI32ChunkMemLowering(Subtarget) &&
+            RISCV::isESPVI32ChunkTileVectorType(VecMVT))
           return spillLaneValuesToTileQRVector(DAG, DL, VecMVT, Elts, Chain);
         SDValue Vec = DAG.getBuildVector(VecMVT, DL, Elts);
         return DAG.getMergeValues({Vec, Chain}, DL);
@@ -9956,8 +9919,8 @@ SDValue RISCVTargetLowering::LowerOperation(SDValue Op,
           Chain = Ld.getValue(1);
           Elts.push_back(Ld.getValue(0));
         }
-        if (needESPVI32ChunkMemLowering(Subtarget) &&
-            isESPVI32ChunkTileVectorType(VecVT))
+        if (RISCV::needESPVI32ChunkMemLowering(Subtarget) &&
+            RISCV::isESPVI32ChunkTileVectorType(VecVT))
           return spillLaneValuesToTileQRVector(DAG, DL, VecVT, Elts, Chain);
         SDValue Vec = DAG.getBuildVector(VecVT, DL, Elts);
         return DAG.getMergeValues({Vec, Chain}, DL);
@@ -24428,9 +24391,12 @@ SDValue RISCVTargetLowering::PerformDAGCombine(SDNode *N,
       break;
 
     auto *Store = cast<StoreSDNode>(N);
-    if (Subtarget.hasESPVTargetLowering() && Store->isTruncatingStore() &&
-        DCI.isBeforeLegalize()) {
-      if (SDValue V = lowerPackedBoolVectorTruncStore(Store, DAG))
+    if (Subtarget.hasESPVTargetLowering() && DCI.isBeforeLegalize()) {
+      if (Store->isTruncatingStore())
+        if (SDValue V = lowerPackedBoolVectorTruncStore(Store, DAG))
+          return V;
+      if (SDValue V =
+              RISCV::combineESPVUnalignedTileCopy(Store, DAG, Subtarget))
         return V;
     }
 

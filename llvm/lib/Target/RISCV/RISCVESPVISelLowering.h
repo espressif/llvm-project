@@ -47,6 +47,14 @@ SDValue lowerESPVConcatVectors(SDValue Op, SelectionDAG &DAG,
 SDValue lowerESPVExtractSubvector(SDValue Op, SelectionDAG &DAG,
                                   const RISCVSubtarget &Subtarget);
 
+bool isESPVI32ChunkTileVectorType(MVT VT);
+bool needESPVI32ChunkMemLowering(const RISCVSubtarget &Subtarget);
+bool preferESPVScalarChunkMemOps(SelectionDAG &DAG, EVT MemVT,
+                                 unsigned AddrSpace, Align Alignment,
+                                 MachineMemOperand::Flags Flags);
+SDValue combineESPVUnalignedTileCopy(StoreSDNode *Store, SelectionDAG &DAG,
+                                     const RISCVSubtarget &Subtarget);
+
 } // namespace RISCV
 } // namespace llvm
 

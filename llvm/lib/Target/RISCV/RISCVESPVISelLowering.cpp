@@ -5079,5 +5079,119 @@ static SDValue lowerVsmulasQaccCompute(SDValue Op, SelectionDAG &DAG,
   }
   return SDValue();
 }
+
+/// QR / sub-QR tile integer vectors (no RVV generic isel): memory is
+/// scalarized as 32-bit lanes on RV32.
+bool isESPVI32ChunkTileVectorType(MVT VT) {
+  switch (VT.SimpleTy) {
+  case MVT::v16i8:
+  case MVT::v8i16:
+  case MVT::v4i32:
+  case MVT::v8i32:
+  case MVT::v16i32:
+  case MVT::v8i8:
+  case MVT::v4i16:
+  case MVT::v2i32:
+  case MVT::v32i8:
+    return true;
+  default:
+    return false;
+  }
+}
+
+bool needESPVI32ChunkMemLowering(const RISCVSubtarget &Subtarget) {
+  return Subtarget.hasVendorXespv2p2() || Subtarget.hasESPVTargetLowering();
+}
+
+/// ESPV 128-bit vector mem intrinsics require 16-byte alignment. Unaligned
+/// v4i32/v8i16/v16i8 accesses must use scalar i32 lane loads/stores instead.
+bool preferESPVScalarChunkMemOps(SelectionDAG &DAG, EVT MemVT,
+                                 unsigned AddrSpace, Align Alignment,
+                                 MachineMemOperand::Flags Flags) {
+  const RISCVSubtarget &Subtarget = DAG.getSubtarget<RISCVSubtarget>();
+  if (!Subtarget.hasESPVTargetLowering())
+    return false;
+  const RISCVTargetLowering *TLI = Subtarget.getTargetLowering();
+  return !TLI->allowsMemoryAccessForAlignment(*DAG.getContext(),
+                                              DAG.getDataLayout(), MemVT,
+                                              AddrSpace, Alignment, Flags);
+}
+
+/// ESPV without RVV: a misaligned QR tile copy (a tile load feeding a tile
+/// store) must not materialize a QR value at all. Scalarized lanes are rebuilt
+/// into a QR register through an aligned stack slot, so the copy still emits
+/// esp.vld/esp.vst around the scalar lanes even though neither user pointer is
+/// 16-byte aligned. Rewrite the pair into i32 chunk load/store pairs before
+/// legalization, which is what the non-ESPV lowering already produces.
+/// Copies with alignment below 4 bytes are intentionally left to the generic
+/// lowering: the i32 chunks used here require 4-byte alignment.
+SDValue combineESPVUnalignedTileCopy(StoreSDNode *Store, SelectionDAG &DAG,
+                                     const RISCVSubtarget &Subtarget) {
+  if (!Subtarget.hasESPVTargetLowering() || Subtarget.hasVInstructions())
+    return SDValue();
+  if (!ISD::isNormalStore(Store) || !Store->isSimple())
+    return SDValue();
+
+  EVT MemVT = Store->getMemoryVT();
+  if (!MemVT.isSimple() || !isESPVI32ChunkTileVectorType(MemVT.getSimpleVT()))
+    return SDValue();
+  unsigned TotalBits = MemVT.getFixedSizeInBits();
+  if (TotalBits % 32 != 0)
+    return SDValue();
+
+  auto *Load = dyn_cast<LoadSDNode>(Store->getValue());
+  if (!Load || !ISD::isNormalLoad(Load) || !Load->isSimple() ||
+      Load->getMemoryVT() != MemVT)
+    return SDValue();
+  // Both results must be single-use so that no QR value survives the rewrite.
+  if (!Load->hasNUsesOfValue(1, 0) || !Load->hasNUsesOfValue(1, 1) ||
+      Store->getChain() != SDValue(Load, 1))
+    return SDValue();
+
+  Align LoadAlign = Load->getBaseAlign();
+  Align StoreAlign = Store->getBaseAlign();
+  auto LoadFlags = Load->getMemOperand()->getFlags();
+  auto StoreFlags = Store->getMemOperand()->getFlags();
+  // Aligned copies keep the native 128-bit ESPV memory ops.
+  if (!preferESPVScalarChunkMemOps(DAG, MemVT, Load->getAddressSpace(),
+                                   LoadAlign, LoadFlags) &&
+      !preferESPVScalarChunkMemOps(DAG, MemVT, Store->getAddressSpace(),
+                                   StoreAlign, StoreFlags))
+    return SDValue();
+  // i32 chunks need 4-byte alignment on both sides; smaller alignments are
+  // intentionally deferred to the generic lowering.
+  if (LoadAlign < Align(4) || StoreAlign < Align(4))
+    return SDValue();
+
+  SDLoc DL(Store);
+  SDValue SrcPtr = Load->getBasePtr();
+  SDValue DstPtr = Store->getBasePtr();
+  unsigned NumChunks = TotalBits / 32;
+
+  // Keep every load ahead of every store: source and destination may overlap.
+  SDValue Chain = Load->getChain();
+  SmallVector<SDValue, 8> Vals;
+  SmallVector<SDValue, 8> LoadChains;
+  Vals.reserve(NumChunks);
+  LoadChains.reserve(NumChunks);
+  for (unsigned I = 0; I < NumChunks; ++I) {
+    SDValue Ptr =
+        DAG.getMemBasePlusOffset(SrcPtr, TypeSize::getFixed(I * 4), DL);
+    SDValue Ld = DAG.getLoad(
+        MVT::i32, DL, Chain, Ptr, Load->getPointerInfo().getWithOffset(I * 4),
+        commonAlignment(LoadAlign, 4), LoadFlags, Load->getAAInfo());
+    Vals.push_back(Ld.getValue(0));
+    LoadChains.push_back(Ld.getValue(1));
+  }
+  Chain = DAG.getNode(ISD::TokenFactor, DL, MVT::Other, LoadChains);
+  for (unsigned I = 0; I < NumChunks; ++I) {
+    SDValue Ptr =
+        DAG.getMemBasePlusOffset(DstPtr, TypeSize::getFixed(I * 4), DL);
+    Chain = DAG.getStore(
+        Chain, DL, Vals[I], Ptr, Store->getPointerInfo().getWithOffset(I * 4),
+        commonAlignment(StoreAlign, 4), StoreFlags, Store->getAAInfo());
+  }
+  return Chain;
+}
 } // namespace RISCV
 } // namespace llvm

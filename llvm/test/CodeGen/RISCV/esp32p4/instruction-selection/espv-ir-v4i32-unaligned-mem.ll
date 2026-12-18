@@ -4,7 +4,9 @@
 ; align-4 const <4 x i32> stores Cannot select (pmu_sleep.c).
 ; RUN: llc -O2 -mtriple=riscv32-esp-unknown-elf -mcpu=esp32p4 %s -o - | FileCheck %s --check-prefix=NOLOWER
 ; PIE 2.1 only (esp32p4eco4 implies +xespv2p1). With +espv-lowering, align-4 v4i32
-; must not use native 16B ESPV mem; const store scalarizes, copy goes via QR spill.
+; must scalarize: ESPV 128-bit mem needs 16B alignment (no esp.vld/vst on user ptr).
+; The misaligned bodies below are pinned instruction by instruction, so a leaking
+; esp.vld/vst breaks the -NEXT chain. An aligned copy is the positive control.
 ; RUN: llc -O2 -mtriple=riscv32-esp-unknown-elf -mcpu=esp32p4eco4 -mattr=+espv-lowering %s -o - | FileCheck %s --check-prefix=LOWER
 
 define void @store_const_v4i32_align4(ptr nocapture %p) {
@@ -16,6 +18,7 @@ define void @store_const_v4i32_align4(ptr nocapture %p) {
 ; NOLOWER-NEXT:    sw a1, 64(a0)
 ; NOLOWER-NEXT:    sw zero, 68(a0)
 ; NOLOWER-NEXT:    ret
+;
 ; LOWER-LABEL: store_const_v4i32_align4:
 ; LOWER:       # %bb.0: # %entry
 ; LOWER-NEXT:    lui a1, 951296
@@ -42,7 +45,467 @@ define void @copy_v4i32_align4(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; NOLOWER-NEXT:    sw a4, 8(a0)
 ; NOLOWER-NEXT:    sw a1, 12(a0)
 ; NOLOWER-NEXT:    ret
+;
 ; LOWER-LABEL: copy_v4i32_align4:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a1, 12(a1)
+; LOWER-NEXT:    sw a2, 0(a0)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    sw a4, 8(a0)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %src, align 4
+  store <4 x i32> %v, ptr %dst, align 4
+  ret void
+}
+
+define void @copy_v4i32_align16(ptr nocapture %dst, ptr nocapture readonly %src) {
+; Aligned on both sides: the misaligned-copy combine must not fire.
+; NOLOWER-LABEL: copy_v4i32_align16:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a1, 12(a1)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a1, 12(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align16:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
+; LOWER-NEXT:    esp.vst.128.ip q0, a0, 0
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %src, align 16
+  store <4 x i32> %v, ptr %dst, align 16
+  ret void
+}
+
+define void @copy_v4i32_src16_dst4(ptr nocapture %dst, ptr nocapture readonly %src) {
+; One misaligned side is enough: the QR roundtrip must not appear for it either.
+; NOLOWER-LABEL: copy_v4i32_src16_dst4:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a1, 12(a1)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a1, 12(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_src16_dst4:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a1, 12(a1)
+; LOWER-NEXT:    sw a2, 0(a0)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    sw a4, 8(a0)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %src, align 16
+  store <4 x i32> %v, ptr %dst, align 4
+  ret void
+}
+
+define void @copy_v8i16_align4(ptr nocapture %dst, ptr nocapture readonly %src) {
+; Same 128-bit tile, 16-bit lanes: still i32 chunk copies, never a QR roundtrip.
+; NOLOWER-LABEL: copy_v8i16_align4:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lh a2, 0(a1)
+; NOLOWER-NEXT:    lh a3, 2(a1)
+; NOLOWER-NEXT:    lh a4, 4(a1)
+; NOLOWER-NEXT:    lh a5, 6(a1)
+; NOLOWER-NEXT:    lh a6, 8(a1)
+; NOLOWER-NEXT:    lh a7, 10(a1)
+; NOLOWER-NEXT:    lh t0, 12(a1)
+; NOLOWER-NEXT:    lh a1, 14(a1)
+; NOLOWER-NEXT:    sh a6, 8(a0)
+; NOLOWER-NEXT:    sh a7, 10(a0)
+; NOLOWER-NEXT:    sh t0, 12(a0)
+; NOLOWER-NEXT:    sh a1, 14(a0)
+; NOLOWER-NEXT:    sh a2, 0(a0)
+; NOLOWER-NEXT:    sh a3, 2(a0)
+; NOLOWER-NEXT:    sh a4, 4(a0)
+; NOLOWER-NEXT:    sh a5, 6(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v8i16_align4:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a1, 12(a1)
+; LOWER-NEXT:    sw a2, 0(a0)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    sw a4, 8(a0)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    ret
+entry:
+  %v = load <8 x i16>, ptr %src, align 4
+  store <8 x i16> %v, ptr %dst, align 4
+  ret void
+}
+
+define void @copy_v4i32_align1(ptr nocapture %dst, ptr nocapture readonly %src) {
+; Alignment below 4 bytes is intentionally deferred to the generic lowering:
+; i32 chunks require 4-byte alignment, so the combine must not fire here.
+; NOLOWER-LABEL: copy_v4i32_align1:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    addi sp, sp, -16
+; NOLOWER-NEXT:    .cfi_def_cfa_offset 16
+; NOLOWER-NEXT:    sw s0, 12(sp) # 4-byte Folded Spill
+; NOLOWER-NEXT:    sw s1, 8(sp) # 4-byte Folded Spill
+; NOLOWER-NEXT:    .cfi_offset s0, -4
+; NOLOWER-NEXT:    .cfi_offset s1, -8
+; NOLOWER-NEXT:    lbu a2, 0(a1)
+; NOLOWER-NEXT:    lbu a3, 1(a1)
+; NOLOWER-NEXT:    lbu a4, 2(a1)
+; NOLOWER-NEXT:    lbu a5, 3(a1)
+; NOLOWER-NEXT:    lbu a6, 4(a1)
+; NOLOWER-NEXT:    lbu a7, 5(a1)
+; NOLOWER-NEXT:    lbu t0, 6(a1)
+; NOLOWER-NEXT:    lbu t1, 7(a1)
+; NOLOWER-NEXT:    lbu t2, 8(a1)
+; NOLOWER-NEXT:    lbu t3, 9(a1)
+; NOLOWER-NEXT:    lbu t4, 10(a1)
+; NOLOWER-NEXT:    lbu t5, 11(a1)
+; NOLOWER-NEXT:    lbu t6, 12(a1)
+; NOLOWER-NEXT:    lbu s0, 13(a1)
+; NOLOWER-NEXT:    lbu s1, 14(a1)
+; NOLOWER-NEXT:    lbu a1, 15(a1)
+; NOLOWER-NEXT:    sb t6, 12(a0)
+; NOLOWER-NEXT:    sb s0, 13(a0)
+; NOLOWER-NEXT:    sb s1, 14(a0)
+; NOLOWER-NEXT:    sb a1, 15(a0)
+; NOLOWER-NEXT:    sb t2, 8(a0)
+; NOLOWER-NEXT:    sb t3, 9(a0)
+; NOLOWER-NEXT:    sb t4, 10(a0)
+; NOLOWER-NEXT:    sb t5, 11(a0)
+; NOLOWER-NEXT:    sb a6, 4(a0)
+; NOLOWER-NEXT:    sb a7, 5(a0)
+; NOLOWER-NEXT:    sb t0, 6(a0)
+; NOLOWER-NEXT:    sb t1, 7(a0)
+; NOLOWER-NEXT:    sb a2, 0(a0)
+; NOLOWER-NEXT:    sb a3, 1(a0)
+; NOLOWER-NEXT:    sb a4, 2(a0)
+; NOLOWER-NEXT:    sb a5, 3(a0)
+; NOLOWER-NEXT:    lw s0, 12(sp) # 4-byte Folded Reload
+; NOLOWER-NEXT:    lw s1, 8(sp) # 4-byte Folded Reload
+; NOLOWER-NEXT:    .cfi_restore s0
+; NOLOWER-NEXT:    .cfi_restore s1
+; NOLOWER-NEXT:    addi sp, sp, 16
+; NOLOWER-NEXT:    .cfi_def_cfa_offset 0
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align1:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    addi sp, sp, -32
+; LOWER-NEXT:    .cfi_def_cfa_offset 32
+; LOWER-NEXT:    lbu a2, 12(a1)
+; LOWER-NEXT:    lbu a3, 13(a1)
+; LOWER-NEXT:    lbu a4, 14(a1)
+; LOWER-NEXT:    lbu a5, 15(a1)
+; LOWER-NEXT:    lbu a6, 0(a1)
+; LOWER-NEXT:    lbu a7, 1(a1)
+; LOWER-NEXT:    lbu t0, 2(a1)
+; LOWER-NEXT:    lbu t1, 3(a1)
+; LOWER-NEXT:    lbu t2, 8(a1)
+; LOWER-NEXT:    lbu t3, 9(a1)
+; LOWER-NEXT:    lbu t4, 10(a1)
+; LOWER-NEXT:    lbu t5, 11(a1)
+; LOWER-NEXT:    slli a3, a3, 8
+; LOWER-NEXT:    slli a4, a4, 16
+; LOWER-NEXT:    slli a5, a5, 24
+; LOWER-NEXT:    slli t3, t3, 8
+; LOWER-NEXT:    or a2, a2, a3
+; LOWER-NEXT:    or a4, a4, a5
+; LOWER-NEXT:    or a3, t3, t2
+; LOWER-NEXT:    lbu a5, 4(a1)
+; LOWER-NEXT:    lbu t2, 5(a1)
+; LOWER-NEXT:    lbu t3, 6(a1)
+; LOWER-NEXT:    lbu a1, 7(a1)
+; LOWER-NEXT:    slli t4, t4, 16
+; LOWER-NEXT:    slli t5, t5, 24
+; LOWER-NEXT:    slli t2, t2, 8
+; LOWER-NEXT:    slli t3, t3, 16
+; LOWER-NEXT:    slli a1, a1, 24
+; LOWER-NEXT:    slli a7, a7, 8
+; LOWER-NEXT:    slli t0, t0, 16
+; LOWER-NEXT:    slli t1, t1, 24
+; LOWER-NEXT:    or t4, t5, t4
+; LOWER-NEXT:    or a5, t2, a5
+; LOWER-NEXT:    or a1, a1, t3
+; LOWER-NEXT:    or a6, a7, a6
+; LOWER-NEXT:    or a7, t1, t0
+; LOWER-NEXT:    or a2, a2, a4
+; LOWER-NEXT:    or a3, t4, a3
+; LOWER-NEXT:    or a1, a1, a5
+; LOWER-NEXT:    or a4, a7, a6
+; LOWER-NEXT:    sw a4, 16(sp)
+; LOWER-NEXT:    sw a1, 20(sp)
+; LOWER-NEXT:    sw a3, 24(sp)
+; LOWER-NEXT:    sw a2, 28(sp)
+; LOWER-NEXT:    addi a1, sp, 16
+; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
+; LOWER-NEXT:    mv a1, sp
+; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
+; LOWER-NEXT:    lw a1, 0(sp)
+; LOWER-NEXT:    sb a1, 0(a0)
+; LOWER-NEXT:    lw a2, 4(sp)
+; LOWER-NEXT:    srli a3, a1, 24
+; LOWER-NEXT:    srli a4, a1, 16
+; LOWER-NEXT:    srli a1, a1, 8
+; LOWER-NEXT:    sb a2, 4(a0)
+; LOWER-NEXT:    lw a5, 8(sp)
+; LOWER-NEXT:    srli a6, a2, 16
+; LOWER-NEXT:    srli a7, a2, 24
+; LOWER-NEXT:    srli a2, a2, 8
+; LOWER-NEXT:    sb a5, 8(a0)
+; LOWER-NEXT:    srli t0, a5, 16
+; LOWER-NEXT:    lw t1, 12(sp)
+; LOWER-NEXT:    sb a1, 1(a0)
+; LOWER-NEXT:    sb a4, 2(a0)
+; LOWER-NEXT:    sb a3, 3(a0)
+; LOWER-NEXT:    sb a2, 5(a0)
+; LOWER-NEXT:    srli a1, a5, 24
+; LOWER-NEXT:    srli a5, a5, 8
+; LOWER-NEXT:    sb a6, 6(a0)
+; LOWER-NEXT:    sb a7, 7(a0)
+; LOWER-NEXT:    sb a5, 9(a0)
+; LOWER-NEXT:    sb t0, 10(a0)
+; LOWER-NEXT:    srli a2, t1, 16
+; LOWER-NEXT:    srli a3, t1, 24
+; LOWER-NEXT:    srli a4, t1, 8
+; LOWER-NEXT:    sb a1, 11(a0)
+; LOWER-NEXT:    sb t1, 12(a0)
+; LOWER-NEXT:    sb a4, 13(a0)
+; LOWER-NEXT:    sb a2, 14(a0)
+; LOWER-NEXT:    sb a3, 15(a0)
+; LOWER-NEXT:    addi sp, sp, 32
+; LOWER-NEXT:    .cfi_def_cfa_offset 0
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %src, align 1
+  store <4 x i32> %v, ptr %dst, align 1
+  ret void
+}
+
+define void @copy_v4i32_align2(ptr nocapture %dst, ptr nocapture readonly %src) {
+; Alignment below 4 bytes is intentionally deferred to the generic lowering:
+; i32 chunks require 4-byte alignment, so the combine must not fire here.
+; NOLOWER-LABEL: copy_v4i32_align2:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lhu a2, 0(a1)
+; NOLOWER-NEXT:    lhu a3, 2(a1)
+; NOLOWER-NEXT:    lhu a4, 4(a1)
+; NOLOWER-NEXT:    lhu a5, 6(a1)
+; NOLOWER-NEXT:    lhu a6, 8(a1)
+; NOLOWER-NEXT:    lhu a7, 10(a1)
+; NOLOWER-NEXT:    lhu t0, 12(a1)
+; NOLOWER-NEXT:    lhu a1, 14(a1)
+; NOLOWER-NEXT:    sh a6, 8(a0)
+; NOLOWER-NEXT:    sh a7, 10(a0)
+; NOLOWER-NEXT:    sh t0, 12(a0)
+; NOLOWER-NEXT:    sh a1, 14(a0)
+; NOLOWER-NEXT:    sh a2, 0(a0)
+; NOLOWER-NEXT:    sh a3, 2(a0)
+; NOLOWER-NEXT:    sh a4, 4(a0)
+; NOLOWER-NEXT:    sh a5, 6(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align2:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    addi sp, sp, -32
+; LOWER-NEXT:    .cfi_def_cfa_offset 32
+; LOWER-NEXT:    lhu a2, 8(a1)
+; LOWER-NEXT:    lhu a3, 10(a1)
+; LOWER-NEXT:    lhu a4, 12(a1)
+; LOWER-NEXT:    lhu a5, 14(a1)
+; LOWER-NEXT:    lhu a6, 0(a1)
+; LOWER-NEXT:    lhu a7, 2(a1)
+; LOWER-NEXT:    lhu t0, 4(a1)
+; LOWER-NEXT:    lhu a1, 6(a1)
+; LOWER-NEXT:    slli a5, a5, 16
+; LOWER-NEXT:    or a4, a4, a5
+; LOWER-NEXT:    slli a3, a3, 16
+; LOWER-NEXT:    slli a1, a1, 16
+; LOWER-NEXT:    slli a7, a7, 16
+; LOWER-NEXT:    or a2, a2, a3
+; LOWER-NEXT:    or a1, a1, t0
+; LOWER-NEXT:    or a3, a7, a6
+; LOWER-NEXT:    sw a3, 16(sp)
+; LOWER-NEXT:    sw a1, 20(sp)
+; LOWER-NEXT:    sw a2, 24(sp)
+; LOWER-NEXT:    sw a4, 28(sp)
+; LOWER-NEXT:    addi a1, sp, 16
+; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
+; LOWER-NEXT:    mv a1, sp
+; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
+; LOWER-NEXT:    lw a1, 0(sp)
+; LOWER-NEXT:    sh a1, 0(a0)
+; LOWER-NEXT:    lw a2, 4(sp)
+; LOWER-NEXT:    sh a2, 4(a0)
+; LOWER-NEXT:    lw a3, 8(sp)
+; LOWER-NEXT:    srli a1, a1, 16
+; LOWER-NEXT:    srli a2, a2, 16
+; LOWER-NEXT:    sh a3, 8(a0)
+; LOWER-NEXT:    srli a3, a3, 16
+; LOWER-NEXT:    lw a4, 12(sp)
+; LOWER-NEXT:    sh a1, 2(a0)
+; LOWER-NEXT:    sh a2, 6(a0)
+; LOWER-NEXT:    sh a3, 10(a0)
+; LOWER-NEXT:    sh a4, 12(a0)
+; LOWER-NEXT:    srli a4, a4, 16
+; LOWER-NEXT:    sh a4, 14(a0)
+; LOWER-NEXT:    addi sp, sp, 32
+; LOWER-NEXT:    .cfi_def_cfa_offset 0
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %src, align 2
+  store <4 x i32> %v, ptr %dst, align 2
+  ret void
+}
+
+define void @copy_v16i8_align4(ptr nocapture %dst, ptr nocapture readonly %src) {
+; NOLOWER-LABEL: copy_v16i8_align4:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a1, 12(a1)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a1, 12(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v16i8_align4:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a1, 12(a1)
+; LOWER-NEXT:    sw a2, 0(a0)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    sw a4, 8(a0)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    ret
+entry:
+  %v = load <16 x i8>, ptr %src, align 4
+  store <16 x i8> %v, ptr %dst, align 4
+  ret void
+}
+
+; The 256-bit MemVT takes the generic lowering on purpose:
+; preferESPVScalarChunkMemOps is false at 4-byte alignment because
+; allowsMemoryAccessForAlignment is true for wide types, so the combine
+; (which targets 128-bit tiles) bails and the checks pin the two
+; 128-bit QR-halves path intentionally.
+define void @copy_v8i32_align4(ptr nocapture %dst, ptr nocapture readonly %src) {
+; NOLOWER-LABEL: copy_v8i32_align4:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a5, 12(a1)
+; NOLOWER-NEXT:    lw a6, 16(a1)
+; NOLOWER-NEXT:    lw a7, 20(a1)
+; NOLOWER-NEXT:    lw t0, 24(a1)
+; NOLOWER-NEXT:    lw a1, 28(a1)
+; NOLOWER-NEXT:    sw a6, 16(a0)
+; NOLOWER-NEXT:    sw a7, 20(a0)
+; NOLOWER-NEXT:    sw t0, 24(a0)
+; NOLOWER-NEXT:    sw a1, 28(a0)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a5, 12(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v8i32_align4:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    addi sp, sp, -64
+; LOWER-NEXT:    .cfi_def_cfa_offset 64
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a5, 12(a1)
+; LOWER-NEXT:    addi t3, sp, 48
+; LOWER-NEXT:    sw a2, 32(sp)
+; LOWER-NEXT:    sw a3, 36(sp)
+; LOWER-NEXT:    sw a4, 40(sp)
+; LOWER-NEXT:    sw a5, 44(sp)
+; LOWER-NEXT:    lw a2, 16(a1)
+; LOWER-NEXT:    lw a3, 20(a1)
+; LOWER-NEXT:    lw a4, 24(a1)
+; LOWER-NEXT:    lw a1, 28(a1)
+; LOWER-NEXT:    sw a2, 48(sp)
+; LOWER-NEXT:    sw a3, 52(sp)
+; LOWER-NEXT:    sw a4, 56(sp)
+; LOWER-NEXT:    sw a1, 60(sp)
+; LOWER-NEXT:    esp.vld.128.ip q0, t3, 0
+; LOWER-NEXT:    addi a1, sp, 32
+; LOWER-NEXT:    esp.vld.128.ip q1, a1, 0
+; LOWER-NEXT:    addi a1, sp, 16
+; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
+; LOWER-NEXT:    mv a1, sp
+; LOWER-NEXT:    esp.vst.128.ip q1, a1, 0
+; LOWER-NEXT:    lw a1, 28(sp)
+; LOWER-NEXT:    sw a1, 28(a0)
+; LOWER-NEXT:    lw a1, 24(sp)
+; LOWER-NEXT:    sw a1, 24(a0)
+; LOWER-NEXT:    lw a1, 20(sp)
+; LOWER-NEXT:    sw a1, 20(a0)
+; LOWER-NEXT:    lw a1, 16(sp)
+; LOWER-NEXT:    sw a1, 16(a0)
+; LOWER-NEXT:    lw a1, 12(sp)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    lw a1, 8(sp)
+; LOWER-NEXT:    sw a1, 8(a0)
+; LOWER-NEXT:    lw a1, 4(sp)
+; LOWER-NEXT:    sw a1, 4(a0)
+; LOWER-NEXT:    lw a1, 0(sp)
+; LOWER-NEXT:    sw a1, 0(a0)
+; LOWER-NEXT:    addi sp, sp, 64
+; LOWER-NEXT:    .cfi_def_cfa_offset 0
+; LOWER-NEXT:    ret
+entry:
+  %v = load <8 x i32>, ptr %src, align 4
+  store <8 x i32> %v, ptr %dst, align 4
+  ret void
+}
+
+define void @copy_v4i32_align4_second_use(ptr nocapture %dst, ptr nocapture readonly %src) {
+; The load feeds two stores, so it is not single-use and the combine bails.
+; NOLOWER-LABEL: copy_v4i32_align4_second_use:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a1, 12(a1)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a1, 12(a0)
+; NOLOWER-NEXT:    sw a2, 16(a0)
+; NOLOWER-NEXT:    sw a3, 20(a0)
+; NOLOWER-NEXT:    sw a4, 24(a0)
+; NOLOWER-NEXT:    sw a1, 28(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align4_second_use:
 ; LOWER:       # %bb.0: # %entry
 ; LOWER-NEXT:    addi sp, sp, -32
 ; LOWER-NEXT:    .cfi_def_cfa_offset 32
@@ -60,17 +523,104 @@ define void @copy_v4i32_align4(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
 ; LOWER-NEXT:    lw a1, 12(sp)
 ; LOWER-NEXT:    sw a1, 12(a0)
-; LOWER-NEXT:    lw a1, 8(sp)
-; LOWER-NEXT:    sw a1, 8(a0)
-; LOWER-NEXT:    lw a1, 4(sp)
-; LOWER-NEXT:    sw a1, 4(a0)
-; LOWER-NEXT:    lw a1, 0(sp)
-; LOWER-NEXT:    sw a1, 0(a0)
+; LOWER-NEXT:    lw a2, 8(sp)
+; LOWER-NEXT:    sw a2, 8(a0)
+; LOWER-NEXT:    lw a3, 4(sp)
+; LOWER-NEXT:    sw a3, 4(a0)
+; LOWER-NEXT:    lw a4, 0(sp)
+; LOWER-NEXT:    sw a1, 28(a0)
+; LOWER-NEXT:    sw a4, 0(a0)
+; LOWER-NEXT:    sw a4, 16(a0)
+; LOWER-NEXT:    sw a3, 20(a0)
+; LOWER-NEXT:    sw a2, 24(a0)
 ; LOWER-NEXT:    addi sp, sp, 32
 ; LOWER-NEXT:    .cfi_def_cfa_offset 0
 ; LOWER-NEXT:    ret
 entry:
   %v = load <4 x i32>, ptr %src, align 4
   store <4 x i32> %v, ptr %dst, align 4
+  %d2 = getelementptr inbounds i8, ptr %dst, i64 16
+  store <4 x i32> %v, ptr %d2, align 4
   ret void
 }
+
+define void @copy_v4i32_align4_volatile(ptr nocapture %dst, ptr nocapture readonly %src) {
+; Volatile accesses are not simple, so the combine bails.
+; NOLOWER-LABEL: copy_v4i32_align4_volatile:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a2, 0(a1)
+; NOLOWER-NEXT:    lw a3, 4(a1)
+; NOLOWER-NEXT:    lw a4, 8(a1)
+; NOLOWER-NEXT:    lw a1, 12(a1)
+; NOLOWER-NEXT:    sw a1, 12(a0)
+; NOLOWER-NEXT:    sw a4, 8(a0)
+; NOLOWER-NEXT:    sw a3, 4(a0)
+; NOLOWER-NEXT:    sw a2, 0(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align4_volatile:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    addi sp, sp, -32
+; LOWER-NEXT:    .cfi_def_cfa_offset 32
+; LOWER-NEXT:    lw a2, 0(a1)
+; LOWER-NEXT:    lw a3, 4(a1)
+; LOWER-NEXT:    lw a4, 8(a1)
+; LOWER-NEXT:    lw a1, 12(a1)
+; LOWER-NEXT:    sw a2, 16(sp)
+; LOWER-NEXT:    sw a3, 20(sp)
+; LOWER-NEXT:    sw a4, 24(sp)
+; LOWER-NEXT:    sw a1, 28(sp)
+; LOWER-NEXT:    addi a1, sp, 16
+; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
+; LOWER-NEXT:    mv a1, sp
+; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
+; LOWER-NEXT:    lw a1, 0(sp)
+; LOWER-NEXT:    sw a1, 0(a0)
+; LOWER-NEXT:    lw a1, 4(sp)
+; LOWER-NEXT:    sw a1, 4(a0)
+; LOWER-NEXT:    lw a1, 8(sp)
+; LOWER-NEXT:    sw a1, 8(a0)
+; LOWER-NEXT:    lw a1, 12(sp)
+; LOWER-NEXT:    sw a1, 12(a0)
+; LOWER-NEXT:    addi sp, sp, 32
+; LOWER-NEXT:    .cfi_def_cfa_offset 0
+; LOWER-NEXT:    ret
+entry:
+  %v = load volatile <4 x i32>, ptr %src, align 4
+  store volatile <4 x i32> %v, ptr %dst, align 4
+  ret void
+}
+
+define void @copy_v4i32_align4_overlap(ptr nocapture %p) {
+; Destination overlaps the source by 12 bytes: every load must stay ahead of
+; every store even though the ranges overlap.
+; NOLOWER-LABEL: copy_v4i32_align4_overlap:
+; NOLOWER:       # %bb.0: # %entry
+; NOLOWER-NEXT:    lw a1, 0(a0)
+; NOLOWER-NEXT:    lw a2, 4(a0)
+; NOLOWER-NEXT:    lw a3, 8(a0)
+; NOLOWER-NEXT:    lw a4, 12(a0)
+; NOLOWER-NEXT:    sw a1, 4(a0)
+; NOLOWER-NEXT:    sw a2, 8(a0)
+; NOLOWER-NEXT:    sw a3, 12(a0)
+; NOLOWER-NEXT:    sw a4, 16(a0)
+; NOLOWER-NEXT:    ret
+;
+; LOWER-LABEL: copy_v4i32_align4_overlap:
+; LOWER:       # %bb.0: # %entry
+; LOWER-NEXT:    lw a1, 0(a0)
+; LOWER-NEXT:    lw a2, 4(a0)
+; LOWER-NEXT:    lw a3, 8(a0)
+; LOWER-NEXT:    lw a4, 12(a0)
+; LOWER-NEXT:    sw a1, 4(a0)
+; LOWER-NEXT:    sw a2, 8(a0)
+; LOWER-NEXT:    sw a3, 12(a0)
+; LOWER-NEXT:    sw a4, 16(a0)
+; LOWER-NEXT:    ret
+entry:
+  %v = load <4 x i32>, ptr %p, align 4
+  %d = getelementptr inbounds i8, ptr %p, i64 4
+  store <4 x i32> %v, ptr %d, align 4
+  ret void
+}
+
