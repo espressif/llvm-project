@@ -778,8 +778,11 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
       FPM.addPass(RISCVLoopUnrollAndRemainderPass());
       PM.addPass(createModuleToFunctionPassAdaptor(std::move(FPM)));
     }
+    // Defer memopt expansion past ThinLTO pre-link so memcpy/memmove intrinsics
+    // remain visible to cross-module LTO and are lowered once in post-link.
     if ((EnableRISCVESP32P4Memmove || EnableRISCVEsp32P4MemIntrin ||
          EnableEsp32P4MemOpt) &&
+        Phase != ThinOrFullLTOPhase::ThinLTOPreLink &&
         (Level == OptimizationLevel::O3 || Level == OptimizationLevel::O2)) {
       FunctionPassManager FPM;
       // Bundle enables both; memmove runs first (same order as with the
