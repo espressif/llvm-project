@@ -34,6 +34,16 @@ public:
   MVT getRegisterTypeForCallingConv(LLVMContext &Context, CallingConv::ID CC,
                                     EVT VT) const override;
 
+  unsigned getNumRegistersForCallingConv(LLVMContext &Context,
+                                         CallingConv::ID CC,
+                                         EVT VT) const override;
+
+  unsigned getVectorTypeBreakdownForCallingConv(LLVMContext &Context,
+                                                CallingConv::ID CC, EVT VT,
+                                                EVT &IntermediateVT,
+                                                unsigned &NumIntermediates,
+                                                MVT &RegisterVT) const override;
+
   EVT getSetCCResultType(const DataLayout &, LLVMContext &,
                          EVT VT) const override {
     if (!VT.isVector())
@@ -122,6 +132,10 @@ public:
       MachineInstr &MI, MachineBasicBlock *MBB, const TargetInstrInfo &TII,
       MachineFunction *MF, MachineRegisterInfo &MRI, DebugLoc DL) const;
 
+  // Return false until we have shuffle patterns, otherwise it loops forever
+  // between BUILD_VECTOR and VECTOR_SHUFFLE.
+  bool isShuffleMaskLegal(ArrayRef<int>, EVT) const override { return false; }
+
 private:
   const XtensaSubtarget &Subtarget;
 
@@ -171,6 +185,8 @@ private:
 
   MachineBasicBlock *emitSelectCC(MachineInstr &MI,
                                   MachineBasicBlock *BB) const;
+
+  bool isVectorPassedAsScalars(EVT VT) const;
 };
 
 } // end namespace llvm

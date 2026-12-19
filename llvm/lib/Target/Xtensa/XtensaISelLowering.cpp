@@ -336,6 +336,23 @@ XtensaTargetLowering::XtensaTargetLowering(const TargetMachine &TM,
     }
   }
 
+  // This must come after the generic vector loop above, which sets SELECT_CC
+  // to Custom for every vector type.
+  if (Subtarget.hasESPLowering()) {
+    for (MVT VT : {MVT::v16i8, MVT::v8i16, MVT::v4i32}) {
+      addRegisterClass(VT, &Xtensa::QRRegClass);
+
+      // Expand everything by default, then selectively enable operations that
+      // have ISel patterns.
+      for (unsigned Op = 0; Op < ISD::BUILTIN_OP_END; ++Op)
+        setOperationAction(Op, VT, Expand);
+
+      setOperationAction({ISD::LOAD, ISD::STORE, ISD::AND, ISD::OR, ISD::XOR,
+                          ISD::BITCAST, ISD::UNDEF, ISD::POISON},
+                         VT, Legal);
+    }
+  }
+
   // Compute derived properties from the register classes
   computeRegisterProperties(STI.getRegisterInfo());
 }
@@ -675,14 +692,53 @@ static bool CC_Xtensa_Custom(unsigned ValNo, MVT ValVT, MVT LocVT,
   return false;
 }
 
-/// Return the register type for a given MVT
+// There is no vector ABI, so pass and return vectors element by element.
+// i1 vectors keep the default breakdown into boolean registers.
+bool XtensaTargetLowering::isVectorPassedAsScalars(EVT VT) const {
+  return VT.isFixedLengthVector() && VT.getVectorElementType() != MVT::i1;
+}
+
+// Return the register type for a given MVT
 MVT XtensaTargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
                                                         CallingConv::ID CC,
                                                         EVT VT) const {
   if (VT.isFloatingPoint())
     return MVT::i32;
 
+  if (isVectorPassedAsScalars(VT))
+    return getRegisterTypeForCallingConv(Context, CC,
+                                         VT.getVectorElementType());
+
   return TargetLowering::getRegisterTypeForCallingConv(Context, CC, VT);
+}
+
+// Return the number of registers for a given EVT, breaking vectors down into
+// scalar elements.
+unsigned XtensaTargetLowering::getNumRegistersForCallingConv(
+    LLVMContext &Context, CallingConv::ID CC, EVT VT) const {
+  if (isVectorPassedAsScalars(VT)) {
+    return VT.getVectorNumElements() *
+           getNumRegistersForCallingConv(Context, CC,
+                                         VT.getVectorElementType());
+  }
+
+  return TargetLowering::getNumRegistersForCallingConv(Context, CC, VT);
+}
+
+// Break vectors down into scalar elements for the calling convention.
+unsigned XtensaTargetLowering::getVectorTypeBreakdownForCallingConv(
+    LLVMContext &Context, CallingConv::ID CC, EVT VT, EVT &IntermediateVT,
+    unsigned &NumIntermediates, MVT &RegisterVT) const {
+  if (isVectorPassedAsScalars(VT)) {
+    IntermediateVT = VT.getVectorElementType();
+    NumIntermediates = VT.getVectorNumElements();
+    RegisterVT = getRegisterTypeForCallingConv(Context, CC, IntermediateVT);
+    return NumIntermediates *
+           getNumRegistersForCallingConv(Context, CC, IntermediateVT);
+  }
+
+  return TargetLowering::getVectorTypeBreakdownForCallingConv(
+      Context, CC, VT, IntermediateVT, NumIntermediates, RegisterVT);
 }
 
 CCAssignFn *XtensaTargetLowering::CCAssignFnForCall(CallingConv::ID CC,
@@ -2228,7 +2284,9 @@ MachineBasicBlock *XtensaTargetLowering::EmitInstrWithCustomInserter(
   case Xtensa::LSI:
   case Xtensa::LSIP:
   case Xtensa::LSX:
-  case Xtensa::LSXP: {
+  case Xtensa::LSXP:
+  case Xtensa::LD_QR:
+  case Xtensa::ST_QR: {
     // Insert memory wait instruction "memw" before volatile load/store as it is
     // implemented in gcc. If memoperands is empty then assume that it aslo
     // maybe volatile load/store and insert "memw".
