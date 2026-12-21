@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "RISCVESP32P4Memmove.h"
+#include "RISCVESP32P4MemOptUtils.h"
 #include "RISCVSubtarget.h"
 #include "RISCVTargetMachine.h"
 #include "llvm/IR/Constants.h"
@@ -484,7 +485,8 @@ bool RISCVESP32P4MemmovePass::iterateOnFunction(Function &F) {
       Instruction *I = &*BI++;
 
       if (auto *M = dyn_cast<MemMoveInst>(I)) {
-        if (M->isVolatile())
+        if (M->isVolatile() || M->getDestAddressSpace() != 0 ||
+            M->getSourceAddressSpace() != 0)
           continue;
 
         // Convert even if the call carries no_reprocess (the replacement is
@@ -512,7 +514,8 @@ bool RISCVESP32P4MemmovePass::iterateOnFunction(Function &F) {
       Instruction *I = &*BI++;
 
       if (auto *M = dyn_cast<MemMoveInst>(I)) {
-        if (M->isVolatile())
+        if (M->isVolatile() || M->getDestAddressSpace() != 0 ||
+            M->getSourceAddressSpace() != 0)
           continue;
         if (isEsp32P4MemmoveNoReprocess(M))
           continue;
@@ -555,11 +558,25 @@ bool RISCVESP32P4MemmovePass::runImpl(Function &F, TargetLibraryInfo *TLI_,
   return MadeChange;
 }
 
+static bool hasCandidateMemMove(const Function &F) {
+  for (const BasicBlock &BB : F)
+    for (const Instruction &I : BB)
+      if (const auto *M = dyn_cast<MemMoveInst>(&I))
+        if (!M->isVolatile() && M->getDestAddressSpace() == 0 &&
+            M->getSourceAddressSpace() == 0)
+          return true;
+  return false;
+}
+
 PreservedAnalyses RISCVESP32P4MemmovePass::run(Function &F,
                                                FunctionAnalysisManager &AM) {
   if (!EnableRISCVESP32P4Memmove && !EnableEsp32P4MemOpt)
     return PreservedAnalyses::all();
   if (!TM || !TM->getSubtargetImpl(F)->hasESPVTargetLowering())
+    return PreservedAnalyses::all();
+  if (!isEligibleForESPVMemOpt(F))
+    return PreservedAnalyses::all();
+  if (!hasCandidateMemMove(F))
     return PreservedAnalyses::all();
 
   auto &TLI = AM.getResult<TargetLibraryAnalysis>(F);

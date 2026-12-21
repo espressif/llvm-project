@@ -33,6 +33,7 @@
 //
 //===----------------------------------------------------------------------===//
 #include "RISCVEsp32P4MemIntrin.h"
+#include "RISCVESP32P4MemOptUtils.h"
 #include "RISCVSubtarget.h"
 #include "RISCVTargetMachine.h"
 #include "llvm/ADT/STLExtras.h"
@@ -2083,7 +2084,8 @@ bool RISCVEsp32P4MemIntrinPass::iterateOnFunction(Function &F) {
   for (BasicBlock &BB : F)
     for (Instruction &I : BB)
       if (auto *M = dyn_cast<MemCpyInst>(&I))
-        if (!M->isVolatile() && !M->getMetadata(MemIntrinSkipMD))
+        if (!M->isVolatile() && !M->getMetadata(MemIntrinSkipMD) &&
+            M->getDestAddressSpace() == 0 && M->getSourceAddressSpace() == 0)
           Worklist.push_back(M);
 
   for (MemCpyInst *M : Worklist) {
@@ -2135,11 +2137,25 @@ bool RISCVEsp32P4MemIntrinPass::runImpl(Function &F, TargetLibraryInfo *TLI_,
   return MadeChange;
 }
 
+static bool hasCandidateMemCpy(const Function &F) {
+  for (const BasicBlock &BB : F)
+    for (const Instruction &I : BB)
+      if (const auto *M = dyn_cast<MemCpyInst>(&I))
+        if (!M->isVolatile() && !M->getMetadata(MemIntrinSkipMD) &&
+            M->getDestAddressSpace() == 0 && M->getSourceAddressSpace() == 0)
+          return true;
+  return false;
+}
+
 PreservedAnalyses RISCVEsp32P4MemIntrinPass::run(Function &F,
                                                  FunctionAnalysisManager &AM) {
   if (!EnableRISCVEsp32P4MemIntrin && !EnableEsp32P4MemOpt)
     return PreservedAnalyses::all();
   if (!TM || !TM->getSubtargetImpl(F)->hasESPVTargetLowering())
+    return PreservedAnalyses::all();
+  if (!isEligibleForESPVMemOpt(F))
+    return PreservedAnalyses::all();
+  if (!hasCandidateMemCpy(F))
     return PreservedAnalyses::all();
 
   TheModule = F.getParent();

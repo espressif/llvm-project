@@ -129,7 +129,6 @@ struct RISCVESP32P4MemmovePass : PassInfoMixin<RISCVESP32P4MemmovePass> {
   explicit RISCVESP32P4MemmovePass(const RISCVTargetMachine *TM) : TM(TM) {}
 
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
-  static bool isRequired() { return true; }
 
   bool runImpl(Function &F, TargetLibraryInfo *TLI_, AAResults *AA_,
                AssumptionCache *AC_, DominatorTree *DT_,
