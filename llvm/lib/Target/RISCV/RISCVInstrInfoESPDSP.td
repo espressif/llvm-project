@@ -40,13 +40,7 @@ def ESP_MULS16IX2: Esp32DSPInst<(outs GPRPIE:$rd, GPRPIE:$rd2), (ins GPRPIE:$rs1
   let Inst{14-13} = shamt{1-0};
   let Inst{12} = 0;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 let usesCustomInserter = 1 in 
@@ -66,21 +60,12 @@ def ESP_MULS16X2: Esp32DSPInst<(outs GPR:$rd, GPR:$rd2), (ins GPR:$rs1, GPR:$rs2
   let hasSideEffects = 1;
   
   let Inst{31-27} = rd2{4-0};
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{26-25} = 0b00;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b001;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 let usesCustomInserter = 1 in 
@@ -103,17 +88,9 @@ def ESP_MULS32I: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, shamt:$sh
   let Inst{25} = 0;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b111;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_MULS32: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -126,26 +103,12 @@ def ESP_MULS32: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SHL: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -158,26 +121,12 @@ def ESP_SHL: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SHR: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -190,26 +139,12 @@ def ESP_SHR: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0001000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_ABS: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs2),
@@ -221,30 +156,11 @@ def ESP_ABS: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0001100;
   let Inst{24-20} = rs2{4-0};
-  let Inst{19} = 0;
-  let Inst{18} = 0;
-  let Inst{17} = 0;
-  let Inst{16} = 0;
-  let Inst{15} = 0;
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{19-12} = 0b00000101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_MOVR_XACC: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1),
@@ -256,30 +172,11 @@ def ESP_MOVR_XACC: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
-  let Inst{24} = 0;
-  let Inst{23} = 0;
-  let Inst{22} = 0;
-  let Inst{21} = 0;
-  let Inst{20} = 0;
+  let Inst{31-20} = 0b001000000000;
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_MIN: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -292,26 +189,12 @@ def ESP_MIN: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0010100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_MAX: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -324,26 +207,12 @@ def ESP_MAX: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0011000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_CLZS: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1),
@@ -355,30 +224,11 @@ def ESP_CLZS: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
-  let Inst{24} = 0;
-  let Inst{23} = 0;
-  let Inst{22} = 0;
-  let Inst{21} = 0;
-  let Inst{20} = 0;
+  let Inst{31-20} = 0b001110000000;
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_FLW_IP: Esp32DSPInst<(outs FPR32:$frd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -392,25 +242,13 @@ def ESP_FLW_IP: Esp32DSPInst<(outs FPR32:$frd), (ins GPR:$rs1, imm5:$imm5, uimm2
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b00100;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = frd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_FLW_XP: Esp32DSPInst<(outs FPR32:$frd), (ins GPR:$rs1, GPR:$rs2),
@@ -423,26 +261,12 @@ def ESP_FLW_XP: Esp32DSPInst<(outs FPR32:$frd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0010100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = frd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_FSW_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, FPR32:$frs, imm5:$imm5, uimm2:$uimm2),
@@ -456,25 +280,13 @@ def ESP_FSW_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, FPR32:$frs, imm5:$imm5, uimm
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b00110;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = frs{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = imm5{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_FSW_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, FPR32:$frs),
@@ -487,26 +299,12 @@ def ESP_FSW_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, FPR32:$frs),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0011100;
   let Inst{24-20} = frs{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LW_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -520,25 +318,13 @@ def ESP_LW_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$ui
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b01000;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LW_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -551,26 +337,12 @@ def ESP_LW_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0100100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SW_IP: Esp32DSPInst<(outs), (ins GPR:$rs3, GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -584,25 +356,13 @@ def ESP_SW_IP: Esp32DSPInst<(outs), (ins GPR:$rs3, GPR:$rs1, imm5:$imm5, uimm2:$
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b01010;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SW_XP: Esp32DSPInst<(outs), (ins GPR:$rs3, GPR:$rs1, GPR:$rs2),
@@ -615,26 +375,12 @@ def ESP_SW_XP: Esp32DSPInst<(outs), (ins GPR:$rs3, GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0101100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LH_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -648,25 +394,13 @@ def ESP_LH_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$ui
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b01100;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LH_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -679,26 +413,12 @@ def ESP_LH_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0110100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SH_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, imm5:$imm5, uimm2:$uimm2),
@@ -712,25 +432,13 @@ def ESP_SH_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, imm5:$imm5, uimm2:$
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b01110;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SH_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3),
@@ -743,26 +451,12 @@ def ESP_SH_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 1;
-  let Inst{29} = 1;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0111100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LB_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -776,25 +470,13 @@ def ESP_LB_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$ui
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b10000;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LB_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -807,26 +489,12 @@ def ESP_LB_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b1000100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SB_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, imm5:$imm5, uimm2:$uimm2),
@@ -840,25 +508,13 @@ def ESP_SB_IP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs3, imm5:$imm5, uimm2:$
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b10010;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_SB_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3),
@@ -871,26 +527,12 @@ def ESP_SB_XP: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 1;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b1001100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LHU_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -904,25 +546,13 @@ def ESP_LHU_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$u
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b10100;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LHU_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -935,26 +565,12 @@ def ESP_LHU_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 0;
-  let Inst{29} = 1;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b1010100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LBU_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$uimm2),
@@ -968,25 +584,13 @@ def ESP_LBU_IP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, imm5:$imm5, uimm2:$u
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
+  let Inst{31-27} = 0b11000;
   let Inst{26-25} = uimm2{1-0};
   let Inst{24-20} = imm5{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_LBU_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
@@ -999,26 +603,12 @@ def ESP_LBU_XP: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 1;
-  let Inst{30} = 1;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 1;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b1100100;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b011;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 1;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1111011;
 }
 
 def ESP_MOVW_XACC: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
@@ -1030,30 +620,10 @@ def ESP_MOVW_XACC: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 1;
+  let Inst{31-25} = 0b0000001;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12} = 0;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b000000001011011;
 }
 
 def ESP_MACS32I: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
@@ -1070,21 +640,7 @@ def ESP_MACS32I: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
   let Inst{25} = 0;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12} = 0;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b000000001011011;
 }
 
 def ESP_MACS32: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
@@ -1096,30 +652,10 @@ def ESP_MACS32: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 0;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b100000001011011;
 }
 
 def ESP_MACS32_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1134,21 +670,12 @@ def ESP_MACS32_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 0;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b01;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 0;
+  let Inst{14-12} = 0b100;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MACS32_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$rs4),
@@ -1163,21 +690,12 @@ def ESP_MACS32_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 0;
+  let Inst{26-25} = 0b10;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 0;
+  let Inst{14-12} = 0b100;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MACS16IX2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
@@ -1194,21 +712,7 @@ def ESP_MACS16IX2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
   let Inst{25} = 0;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b001000001011011;
 }
 
 def ESP_MACS16X2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
@@ -1220,30 +724,10 @@ def ESP_MACS16X2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b101000001011011;
 }
 
 def ESP_MACS16X2_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1258,21 +742,12 @@ def ESP_MACS16X2_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 0;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b01;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MACS16X1_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1287,21 +762,12 @@ def ESP_MACS16X1_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b11;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MACS16X2_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$rs4),
@@ -1316,21 +782,12 @@ def ESP_MACS16X2_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 0;
+  let Inst{26-25} = 0b10;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 0;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b101;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MSUS32I: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
@@ -1347,21 +804,7 @@ def ESP_MSUS32I: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
   let Inst{25} = 0;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 0;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b010000001011011;
 }
 
 def ESP_MSUS32: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
@@ -1373,30 +816,10 @@ def ESP_MSUS32: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 0;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b110000001011011;
 }
 
 def ESP_MSUS32_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1411,21 +834,12 @@ def ESP_MSUS32_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 0;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b01;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 0;
+  let Inst{14-12} = 0b110;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MSUS32_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$rs4),
@@ -1440,21 +854,12 @@ def ESP_MSUS32_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 0;
+  let Inst{26-25} = 0b10;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 0;
+  let Inst{14-12} = 0b110;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MSUS16IX2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
@@ -1471,21 +876,7 @@ def ESP_MSUS16IX2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
   let Inst{25} = 0;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 0;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b011000001011011;
 }
 
 def ESP_MSUS16X2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
@@ -1497,30 +888,10 @@ def ESP_MSUS16X2: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2),
   let mayLoad = 1;
   let hasSideEffects = 1;
   
-  let Inst{31} = 0;
-  let Inst{30} = 0;
-  let Inst{29} = 0;
-  let Inst{28} = 0;
-  let Inst{27} = 0;
-  let Inst{26} = 0;
-  let Inst{25} = 0;
+  let Inst{31-25} = 0b0000000;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
-  let Inst{11} = 0;
-  let Inst{10} = 0;
-  let Inst{9} = 0;
-  let Inst{8} = 0;
-  let Inst{7} = 0;
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{14-0} = 0b111000001011011;
 }
 
 def ESP_MSUS16X2_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1535,21 +906,12 @@ def ESP_MSUS16X2_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 0;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b01;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b111;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MSUS16X1_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$rs4),
@@ -1564,21 +926,12 @@ def ESP_MSUS16X1_LD: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, GPR:$
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 1;
+  let Inst{26-25} = 0b11;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b111;
   let Inst{11-7} = rd{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }
 
 def ESP_MSUS16X2_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR:$rs4),
@@ -1593,19 +946,10 @@ def ESP_MSUS16X2_ST: Esp32DSPInst<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rs3, GPR
   let hasSideEffects = 1;
   
   let Inst{31-27} = rs4{4-0};
-  let Inst{26} = 1;
-  let Inst{25} = 0;
+  let Inst{26-25} = 0b10;
   let Inst{24-20} = rs2{4-0};
   let Inst{19-15} = rs1{4-0};
-  let Inst{14} = 1;
-  let Inst{13} = 1;
-  let Inst{12} = 1;
+  let Inst{14-12} = 0b111;
   let Inst{11-7} = rs3{4-0};
-  let Inst{6} = 1;
-  let Inst{5} = 0;
-  let Inst{4} = 1;
-  let Inst{3} = 1;
-  let Inst{2} = 0;
-  let Inst{1} = 1;
-  let Inst{0} = 1;
+  let Inst{6-0} = 0b1011011;
 }

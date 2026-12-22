@@ -1,37 +1,37 @@
 
 // Loads/Stores
 // Support vector load patterns - handling multiple output instructions
-class EspVectorLdPat<PatFrag LoadOp, EspVInst Inst, ValueType vt>
+class EspVectorLdPat<PatFrag LoadOp, Instruction Inst, ValueType vt>
     : Pat<(vt (LoadOp GPRPIE:$rs1)),
           (Inst GPRPIE:$rs1, 0)>;
 
 // Support vector store patterns - handling multiple output instructions
-class EspVectorStPat<PatFrag StoreOp, EspVInst Inst, RegisterClass StTy, ValueType vt>
+class EspVectorStPat<PatFrag StoreOp, Instruction Inst, RegisterClass StTy, ValueType vt>
     : Pat<(StoreOp (vt StTy:$qu), GPRPIE:$rs1),
           (Inst StTy:$qu, GPRPIE:$rs1, 0)>;
 
 // Support vector load patterns with stride - handling stride instructions
-class EspVectorLdStridePat<PatFrag LoadOp, EspVInst Inst, ValueType vt>
+class EspVectorLdStridePat<PatFrag LoadOp, Instruction Inst, ValueType vt>
     : Pat<(vt (LoadOp (add GPRPIE:$rs1, offset_256_16:$stride))),
           (Inst GPRPIE:$rs1, offset_256_16:$stride)>;
 
 // Support vector store patterns with stride - handling stride instructions
-class EspVectorStStridePat<PatFrag StoreOp, EspVInst Inst, RegisterClass StTy, ValueType vt>
+class EspVectorStStridePat<PatFrag StoreOp, Instruction Inst, RegisterClass StTy, ValueType vt>
     : Pat<(StoreOp (vt StTy:$qu), (add GPRPIE:$rs1, offset_256_16:$stride)),
           (Inst StTy:$qu, GPRPIE:$rs1, offset_256_16:$stride)>;
 
 // Support vector abs patterns - handling llvm.abs intrinsic to ESP32P4 instructions
-class EspVectorAbsPat<ValueType vt, EspVInst Inst>
+class EspVectorAbsPat<ValueType vt, Instruction Inst>
     : Pat<(vt (abs (vt QR:$qy))),
           (Inst QR:$qy)>;
 
 // Support vector bitwise patterns - handling bitwise SDNode to ESP32P4 instructions
-class EspVectorBitwisePat<ValueType vt, SDPatternOperator op, EspVInst Inst>
+class EspVectorBitwisePat<ValueType vt, SDPatternOperator op, Instruction Inst>
     : Pat<(vt (op (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
 // Support vector not patterns - handling vnot to ESP32P4 instructions
-class EspVectorNotPat<ValueType vt, EspVInst Inst>
+class EspVectorNotPat<ValueType vt, Instruction Inst>
     : Pat<(vt (vnot (vt QR:$qx))),
           (Inst QR:$qx)>;
 
@@ -40,73 +40,73 @@ def ESP_ZERO_VST_128_IP : PseudoEsp<(outs GPRPIE:$rs1r), (ins GPRPIE:$rs1, offse
                                         "!esp_zero_vst_128_ip $rs1, $off25616", []>;
 
 
-class EspVectorSaddSatPat<ValueType vt, EspVInst Inst>
+class EspVectorSaddSatPat<ValueType vt, Instruction Inst>
     : Pat<(vt (saddsat (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
-class EspVectorSsubSatPat<ValueType vt, EspVInst Inst>
+class EspVectorSsubSatPat<ValueType vt, Instruction Inst>
     : Pat<(vt (ssubsat (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
-class EspVectorUaddSatPat<ValueType vt, EspVInst Inst>
+class EspVectorUaddSatPat<ValueType vt, Instruction Inst>
     : Pat<(vt (uaddsat (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
-class EspVectorUsubSatPat<ValueType vt, EspVInst Inst>
+class EspVectorUsubSatPat<ValueType vt, Instruction Inst>
     : Pat<(vt (usubsat (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
 // Support vector max patterns - handling smax/umax SDNode to ESP32P4 instructions
-class EspVectorSmaxPat<ValueType vt, EspVInst Inst>
+class EspVectorSmaxPat<ValueType vt, Instruction Inst>
     : Pat<(vt (smax (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
-class EspVectorUmaxPat<ValueType vt, EspVInst Inst>
+class EspVectorUmaxPat<ValueType vt, Instruction Inst>
     : Pat<(vt (umax (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
 // Support vector min patterns - handling smin/umin SDNode to ESP32P4 instructions
-class EspVectorSminPat<ValueType vt, EspVInst Inst>
+class EspVectorSminPat<ValueType vt, Instruction Inst>
     : Pat<(vt (smin (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
-class EspVectorUminPat<ValueType vt, EspVInst Inst>
+class EspVectorUminPat<ValueType vt, Instruction Inst>
     : Pat<(vt (umin (vt QR:$qx), (vt QR:$qy))),
           (Inst QR:$qx, QR:$qy)>;
 
 // Support vector reduce max patterns - handling vector_reduce_smax/umax to ESP32P4 instructions
-class EspVectorReduceSmaxPat<ValueType vt, ValueType result_vt, EspVInst Inst>
+class EspVectorReduceSmaxPat<ValueType vt, ValueType result_vt, Instruction Inst>
     : Pat<(result_vt (sext (i16 (int_vector_reduce_smax (vt QR:$qw))))),
           (Inst QR:$qw)>;
 
-class EspVectorReduceUmaxPat<ValueType vt, ValueType result_vt, EspVInst Inst>
+class EspVectorReduceUmaxPat<ValueType vt, ValueType result_vt, Instruction Inst>
     : Pat<(result_vt (zext (i16 (int_vector_reduce_umax (vt QR:$qw))))),
           (Inst QR:$qw)>;
 
 // Support vector reduce max patterns - handling vector_reduce_smax/umax to ESP32P4 instructions
-class EspVectorReduceSmax32Pat<ValueType vt, EspVInst Inst>
+class EspVectorReduceSmax32Pat<ValueType vt, Instruction Inst>
     : Pat<(i32 (int_vector_reduce_smax (vt QR:$qw))),
           (Inst QR:$qw)>;
 
-class EspVectorReduceUmax32Pat<ValueType vt, EspVInst Inst>
+class EspVectorReduceUmax32Pat<ValueType vt, Instruction Inst>
     : Pat<(i32 (int_vector_reduce_umax (vt QR:$qw))),
           (Inst QR:$qw)>;
 
 // Support vector reduce min patterns - handling vector_reduce_smin/umin to ESP32P4 instructions
-class EspVectorReduceSminPat<ValueType vt, ValueType result_vt, EspVInst Inst>
+class EspVectorReduceSminPat<ValueType vt, ValueType result_vt, Instruction Inst>
     : Pat<(result_vt (sext (i16 (int_vector_reduce_smin (vt QR:$qw))))),
           (Inst QR:$qw)>;
 
-class EspVectorReduceUminPat<ValueType vt, ValueType result_vt, EspVInst Inst>
+class EspVectorReduceUminPat<ValueType vt, ValueType result_vt, Instruction Inst>
     : Pat<(result_vt (zext (i16 (int_vector_reduce_umin (vt QR:$qw))))),
           (Inst QR:$qw)>;
 
 // Support vector reduce min patterns - handling vector_reduce_smin/umin to ESP32P4 instructions
-class EspVectorReduceSmin32Pat<ValueType vt, EspVInst Inst>
+class EspVectorReduceSmin32Pat<ValueType vt, Instruction Inst>
     : Pat<(i32 (int_vector_reduce_smin (vt QR:$qw))),
           (Inst QR:$qw)>;
 
-class EspVectorReduceUmin32Pat<ValueType vt, EspVInst Inst>
+class EspVectorReduceUmin32Pat<ValueType vt, Instruction Inst>
     : Pat<(i32 (int_vector_reduce_umin (vt QR:$qw))),
           (Inst QR:$qw)>;
 
@@ -225,12 +225,12 @@ defm ESP_VEXT_U16 : ESP32P4VectorZExtLongBHS<"esp_vext_u16">;
 defm ESP_VEXT_U8 : ESP32P4VectorZExtLongBHS<"esp_vext_u8">;
 
 // Support vector load patterns with register offset - handling XP instructions
-class EspVectorLdRegOffsetPat<PatFrag LoadOp, EspVInst Inst, ValueType vt>
+class EspVectorLdRegOffsetPat<PatFrag LoadOp, Instruction Inst, ValueType vt>
     : Pat<(vt (LoadOp (add GPRPIE:$rs1, GPRPIE:$rs2))),
           (Inst GPRPIE:$rs2, GPRPIE:$rs1)>;
 
 // Support vector store patterns with register offset - handling XP instructions
-class EspVectorStRegOffsetPat<PatFrag StoreOp, EspVInst Inst, RegisterClass StTy, ValueType vt>
+class EspVectorStRegOffsetPat<PatFrag StoreOp, Instruction Inst, RegisterClass StTy, ValueType vt>
     : Pat<(StoreOp (vt StTy:$qu), (add GPRPIE:$rs1, GPRPIE:$rs2)),
           (Inst GPRPIE:$rs2, StTy:$qu, GPRPIE:$rs1)>;
 
