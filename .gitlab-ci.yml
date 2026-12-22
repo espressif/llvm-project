@@ -615,6 +615,7 @@ build_and_test:
 # job does not call VsDevCmd.bat.
 build_windows-msvc:
   stage: build
+  needs: []
   image: $MSVC_IMAGE
   tags: [windows-vm, brew]
   dependencies: []
@@ -736,6 +737,7 @@ build_x86_64-linux-gnu:
 build_target_libs:
   extends: .build_linux-gnu_template
   stage: build
+  needs: []
   image: ${AMD64_IMAGE}
   variables:
     CONF_HOST: "x86_64-linux-gnu"
@@ -753,6 +755,7 @@ build_target_libs:
 build_x86_64-w64-mingw32:
   extends: .build_toolchain_template
   stage: build
+  needs: []
   image: ${CROSS_WIN_IMAGE}
   variables:
     USE_LINKER: ""
@@ -773,6 +776,7 @@ build_x86_64-w64-mingw32:
 build_arm-linux-gnueabihf:
   extends: .build_linux-gnu_template
   stage: build
+  needs: []
   image: ${CROSS_ARM_IMAGE}
   variables:
     CONF_HOST: "arm-linux-gnueabihf"
@@ -791,6 +795,7 @@ build_arm-linux-gnueabihf:
 build_aarch64-linux-gnu:
   extends: .build_linux-gnu_template
   stage: build
+  needs: []
   image: ${CROSS_ARM_IMAGE}
   variables:
     CONF_HOST: "aarch64-linux-gnu"
@@ -809,6 +814,7 @@ build_aarch64-linux-gnu:
 build_x86_64-apple-darwin:
   extends: .build_toolchain_template
   stage: build
+  needs: []
   image: ${CROSS_MACOS_IMAGE}
   variables:
     CONF_HOST: "x86_64-apple-darwin21.1"
@@ -827,6 +833,7 @@ build_x86_64-apple-darwin:
 build_aarch64-apple-darwin:
   extends: .build_toolchain_template
   stage: build
+  needs: []
   image: ${CROSS_MACOS_IMAGE}
   variables:
     CONF_HOST: "aarch64-apple-darwin21.1"
