@@ -32,28 +32,28 @@ declare void @llvm.memcpy.p0.p0.i32(ptr noalias nocapture writeonly, ptr noalias
 ; CHECK-LABEL: define void @test_src16_dst16_variable_size(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]], i32 [[SIZE:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst16Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst16Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
 ; CHECK-NEXT:    ret void
 ;
 ;
 ; CHECK-LABEL: define void @test_src16_dst8_variable_size(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]], i32 [[SIZE:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst8Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst8Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
 ; CHECK-NEXT:    ret void
 ;
 ;
 ; CHECK-LABEL: define void @test_src8_dst16_variable_size(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]], i32 [[SIZE:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst16Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst16Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
 ; CHECK-NEXT:    ret void
 ;
 ;
 ; CHECK-LABEL: define void @test_src8_dst8_variable_size(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]], i32 [[SIZE:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst8Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst8Var(ptr [[A]], ptr [[B]], i32 [[SIZE]])
 ; CHECK-NEXT:    ret void
 ;
 ;
@@ -63,7 +63,7 @@ declare void @llvm.memcpy.p0.p0.i32(ptr noalias nocapture writeonly, ptr noalias
 ; CHECK-NEXT:    [[IS_LT_8:%.*]] = icmp ult i32 [[SIZE]], 8
 ; CHECK-NEXT:    br i1 [[IS_LT_8]], label %[[HANDLE_SMALL_SIZE:.*]], label %[[CHECK_MID_RANGE:.*]]
 ; CHECK:       [[HANDLE_SMALL_SIZE]]:
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst16From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst16From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
 ; CHECK-NEXT:    br label %[[RETURN:.*]]
 ; CHECK:       [[CHECK_MID_RANGE]]:
 ; CHECK-NEXT:    [[IS_LT_16:%.*]] = icmp ult i32 [[SIZE]], 16
@@ -371,7 +371,7 @@ declare void @llvm.memcpy.p0.p0.i32(ptr noalias nocapture writeonly, ptr noalias
 ; CHECK-NEXT:    [[IS_LT_8:%.*]] = icmp ult i32 [[SIZE]], 8
 ; CHECK-NEXT:    br i1 [[IS_LT_8]], label %[[HANDLE_SMALL_SIZE:.*]], label %[[CHECK_MID_RANGE:.*]]
 ; CHECK:       [[HANDLE_SMALL_SIZE]]:
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst8From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst8From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
 ; CHECK-NEXT:    br label %[[RETURN:.*]]
 ; CHECK:       [[CHECK_MID_RANGE]]:
 ; CHECK-NEXT:    [[IS_LT_16:%.*]] = icmp ult i32 [[SIZE]], 16
@@ -795,7 +795,7 @@ declare void @llvm.memcpy.p0.p0.i32(ptr noalias nocapture writeonly, ptr noalias
 ; CHECK-NEXT:    [[IS_LT_8:%.*]] = icmp ult i32 [[SIZE]], 8
 ; CHECK-NEXT:    br i1 [[IS_LT_8]], label %[[HANDLE_SMALL_SIZE:.*]], label %[[CHECK_MID_RANGE:.*]]
 ; CHECK:       [[HANDLE_SMALL_SIZE]]:
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst16From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst16From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
 ; CHECK-NEXT:    br label %[[RETURN:.*]]
 ; CHECK:       [[CHECK_MID_RANGE]]:
 ; CHECK-NEXT:    [[IS_LT_16:%.*]] = icmp ult i32 [[SIZE]], 16
@@ -1247,7 +1247,7 @@ declare void @llvm.memcpy.p0.p0.i32(ptr noalias nocapture writeonly, ptr noalias
 ; CHECK-NEXT:    [[IS_LT_8:%.*]] = icmp ult i32 [[SIZE]], 8
 ; CHECK-NEXT:    br i1 [[IS_LT_8]], label %[[HANDLE_SMALL_SIZE:.*]], label %[[CHECK_MID_RANGE:.*]]
 ; CHECK:       [[HANDLE_SMALL_SIZE]]:
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst8From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst8From1To7Opt(ptr [[DST]], ptr [[SRC]], i32 [[SIZE]])
 ; CHECK-NEXT:    br label %[[RETURN:.*]]
 ; CHECK:       [[CHECK_MID_RANGE]]:
 ; CHECK-NEXT:    [[IS_LT_16:%.*]] = icmp ult i32 [[SIZE]], 16

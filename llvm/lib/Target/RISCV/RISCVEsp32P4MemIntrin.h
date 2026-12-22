@@ -115,19 +115,14 @@
 #include "llvm/IR/Value.h"
 #include "llvm/IR/Verifier.h"
 #include "llvm/Pass.h"
-#include "llvm/Passes/PassBuilder.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/ErrorHandling.h"
-#include "llvm/Transforms/IPO/AlwaysInliner.h"
-#include "llvm/Transforms/InstCombine/InstCombine.h"
 #include "llvm/Transforms/Scalar.h"
 #include "llvm/Transforms/Scalar/ADCE.h"
-#include "llvm/Transforms/Scalar/DCE.h"
 #include "llvm/Transforms/Scalar/DeadStoreElimination.h"
 #include "llvm/Transforms/Scalar/EarlyCSE.h"
 #include "llvm/Transforms/Scalar/GVN.h"
 #include "llvm/Transforms/Scalar/Reassociate.h"
-#include "llvm/Transforms/Scalar/SimplifyCFG.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/Cloning.h"
 #include "llvm/Transforms/Utils/Local.h"
@@ -258,31 +253,10 @@ protected:
                                  const std::string &FuncName, Value *DstAddr,
                                  Value *SrcAddr, Value *Size);
 
-  Function *createMemCpyHelperFunction(IRBuilder<> &Builder,
-                                       const std::string &FuncName,
-                                       Value *DstAddr, Value *SrcAddr,
-                                       Value *Size, bool isInline = true);
-
-  Function *createMemCpyHelperFunction(IRBuilder<> &Builder,
-                                       const std::string &FuncName,
-                                       Value *DstAddr, Value *SrcAddr,
-                                       bool isInline = true);
-
   Function *createMemCpyHelperFunctionPtr(IRBuilder<> &Builder,
                                           const std::string &FuncName,
                                           Value *DstAddr, Value *SrcAddr,
-                                          Value *Size, bool isInline = true);
-  /// (ptr, ptr) -> void, no Size. For const-size helpers.
-  Function *createMemCpyHelperFunctionPtrNoSize(IRBuilder<> &Builder,
-                                                const std::string &FuncName,
-                                                Value *Dst, Value *Src,
-                                                bool isInline = true);
-
-  Function *createMemCpyHelperFunctionGeneric(IRBuilder<> &Builder,
-                                              const std::string &FuncName,
-                                              Value *DstAddr, Value *SrcAddr,
-                                              Value *Size, bool isInline = true,
-                                              bool usePointers = false);
+                                          Value *Size);
   void createLoopBlocks(Function *F, BasicBlock *&EntryBB,
                         BasicBlock *&ForBodyBB, BasicBlock *&ForCleanupBB);
   void setLoopMetadata(Instruction *TermInst);
@@ -306,8 +280,6 @@ protected:
   inline bool isNotDivisibleBy16Or8(uint64_t value) {
     return !isDivisibleBy8(value);
   }
-
-  void inlineEsp32P4MemCpy();
 };
 
 class RISCVEsp32P4MemIntrin : public RISCVEsp32P4MemIntrinBase {
@@ -432,23 +404,13 @@ public:
 
   bool processMemCpyWithAlignmentVar(MemCpyInst *M, std::string srcdstcase,
                                      unsigned SrcAlign, unsigned DstAlign);
-  void processMemCpyVarFrom1To15(IRBuilder<> &Builder,
-                                 const std::string &FuncName, Value *Dst,
-                                 Value *Src, Value *Size, bool isInline,
-                                 MemCpyType Type);
-
-  void processSrc16Dst16From1To15Var(IRBuilder<> &Builder, Value *Dst,
-                                     Value *Src, Value *Size, bool isInline,
-                                     MemCpyType Type);
-  void processSrc16Dst16From1To7Var(IRBuilder<> &Builder, Value *Dst,
-                                    Value *Src, Value *Size, bool isInline);
 
   void processSrcUnalignOrDstUnalignFrom0To15Const(MemCpyInst *M,
                                                    BasicBlock::iterator &BBI);
 
   void processMemCpyVarFrom1To7(IRBuilder<> &Builder,
                                 const std::string &FuncName, Value *Dst,
-                                Value *Src, Value *Size, bool isInline);
+                                Value *Src, Value *Size);
 
   void handleRemainingBytes(IRBuilder<> &Builder, Type *I16TimesTy, Type *I8Ty,
                             Value *&CurrentSrc, Value *&CurrentDst,

@@ -41,6 +41,8 @@ define void @test_src16_dst16_size_2(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    store i16 [[TMP0]], ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 2
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -75,6 +77,8 @@ define void @test_src16_dst16_size_4(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[B]], align 4
 ; CHECK-NEXT:    store i32 [[TMP0]], ptr [[A]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -113,6 +117,8 @@ define void @test_src16_dst16_size_6(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -132,8 +138,8 @@ define void @test_src16_dst16_size_7(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[B]], i32 6
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[A]], i32 6
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i8, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    store i8 [[TMP6]], ptr [[TMP5]], align 1
 ; CHECK-NEXT:    ret void
@@ -151,6 +157,7 @@ define void @test_src16_dst16_size_8(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -190,6 +197,8 @@ define void @test_src16_dst16_size_10(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP2]], ptr [[VSTL64IP_M]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -232,6 +241,8 @@ define void @test_src16_dst16_size_12(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
 ; CHECK-NEXT:    store i32 [[TMP2]], ptr [[VSTL64IP_M]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 4
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -278,6 +289,8 @@ define void @test_src16_dst16_size_14(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -301,8 +314,8 @@ define void @test_src16_dst16_size_15(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP1]], i32 6
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i8, ptr [[TMP6]], align 1
 ; CHECK-NEXT:    store i8 [[TMP8]], ptr [[TMP7]], align 1
 ; CHECK-NEXT:    ret void
@@ -320,6 +333,7 @@ define void @test_src16_dst16_size_16(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
+; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    ret void
 ;
@@ -336,9 +350,10 @@ define void @test_src16_dst16_size_17(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
+; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[TMP1]], align 1
 ; CHECK-NEXT:    store i8 [[TMP3]], ptr [[TMP2]], align 1
 ; CHECK-NEXT:    ret void
@@ -356,9 +371,10 @@ define void @test_src16_dst16_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
+; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -369,8 +385,8 @@ define void @test_src16_dst16_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i16, ptr [[TMP6]], align 2
 ; CHECK-NEXT:    store i16 [[TMP8]], ptr [[TMP7]], align 2
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP4]], i32 6
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP6]], i32 2
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[TMP7]], i32 2
 ; CHECK-NEXT:    [[TMP11:%.*]] = load i8, ptr [[TMP9]], align 1
 ; CHECK-NEXT:    store i8 [[TMP11]], ptr [[TMP10]], align 1
 ; CHECK-NEXT:    ret void
@@ -391,6 +407,7 @@ define void @test_src16_dst16_size_32(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
+; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    ret void
@@ -411,10 +428,11 @@ define void @test_src16_dst16_size_33(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
+; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i8, ptr [[TMP3]], align 1
 ; CHECK-NEXT:    store i8 [[TMP5]], ptr [[TMP4]], align 1
 ; CHECK-NEXT:    ret void
@@ -435,10 +453,11 @@ define void @test_src16_dst16_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
+; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -449,8 +468,8 @@ define void @test_src16_dst16_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i16, ptr [[TMP8]], align 2
 ; CHECK-NEXT:    store i16 [[TMP10]], ptr [[TMP9]], align 2
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP6]], i32 6
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP8]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP9]], i32 2
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -474,6 +493,7 @@ define void @test_src16_dst16_size_48(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
+; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M3]], i32 16)
@@ -498,11 +518,12 @@ define void @test_src16_dst16_size_49(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
+; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M3]], i32 16)
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i8, ptr [[TMP5]], align 1
 ; CHECK-NEXT:    store i8 [[TMP7]], ptr [[TMP6]], align 1
 ; CHECK-NEXT:    ret void
@@ -526,11 +547,12 @@ define void @test_src16_dst16_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
+; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M3]], i32 16)
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -541,8 +563,8 @@ define void @test_src16_dst16_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP12:%.*]] = load i16, ptr [[TMP10]], align 2
 ; CHECK-NEXT:    store i16 [[TMP12]], ptr [[TMP11]], align 2
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP8]], i32 6
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP10]], i32 2
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP11]], i32 2
 ; CHECK-NEXT:    [[TMP15:%.*]] = load i8, ptr [[TMP13]], align 1
 ; CHECK-NEXT:    store i8 [[TMP15]], ptr [[TMP14]], align 1
 ; CHECK-NEXT:    ret void
@@ -569,6 +591,7 @@ define void @test_src16_dst16_size_64(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VLD128IP_M3:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP5]], i32 16)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 0
+; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M4]], i32 16)
@@ -597,12 +620,13 @@ define void @test_src16_dst16_size_65(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VLD128IP_M3:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP5]], i32 16)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 0
+; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M4]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP6]], ptr [[VST128IP_M5]], i32 16)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 64
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 64
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 64
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 64
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i8, ptr [[TMP7]], align 1
 ; CHECK-NEXT:    store i8 [[TMP9]], ptr [[TMP8]], align 1
 ; CHECK-NEXT:    ret void
@@ -632,6 +656,7 @@ define void @test_src16_dst16_size_80(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VLD128IP_M4:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP7]], i32 16)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 0
+; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M5]], i32 16)
@@ -664,13 +689,14 @@ define void @test_src16_dst16_size_81(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VLD128IP_M4:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP7]], i32 16)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 0
+; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M5]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP6]], ptr [[VST128IP_M6]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP8]], ptr [[VST128IP_M7]], i32 16)
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[B]], i32 80
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[A]], i32 80
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[B]], i64 80
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[A]], i64 80
 ; CHECK-NEXT:    [[TMP11:%.*]] = load i8, ptr [[TMP9]], align 1
 ; CHECK-NEXT:    store i8 [[TMP11]], ptr [[TMP10]], align 1
 ; CHECK-NEXT:    ret void
@@ -708,6 +734,7 @@ define void @test_src16_dst16_size_88(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP8]], ptr [[VST128IP_M7]], i32 16)
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[VST128IP_M8]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -739,6 +766,7 @@ define void @test_src16_dst16_size_96(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
 ; CHECK-NEXT:    [[VLD128IP_M5:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP9]], i32 16)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 0
+; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M6]], i32 16)
@@ -778,6 +806,7 @@ define void @test_src16_dst16_size_112(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
+; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M7]], i32 16)
@@ -818,6 +847,7 @@ define void @test_src16_dst16_size_124(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M7]], i32 16)
@@ -825,14 +855,16 @@ define void @test_src16_dst16_size_124(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VST128IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP8]], ptr [[VST128IP_M9]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP10]], ptr [[VST128IP_M10]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP12]], ptr [[VST128IP_M11]], i32 16)
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[TMP14]], i32 8)
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i32, ptr [[TMP16]], align 4
 ; CHECK-NEXT:    store i32 [[TMP17]], ptr [[VSTL64IP_M]], align 4
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP16]], i32 4
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -866,6 +898,7 @@ define void @test_src16_dst16_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
+; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M7]], i32 16)
@@ -873,8 +906,8 @@ define void @test_src16_dst16_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VST128IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP8]], ptr [[VST128IP_M9]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP10]], ptr [[VST128IP_M10]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP12]], ptr [[VST128IP_M11]], i32 16)
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -885,8 +918,8 @@ define void @test_src16_dst16_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP20:%.*]] = load i16, ptr [[TMP18]], align 2
 ; CHECK-NEXT:    store i16 [[TMP20]], ptr [[TMP19]], align 2
-; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP16]], i32 6
-; CHECK-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP18]], i32 2
+; CHECK-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP19]], i32 2
 ; CHECK-NEXT:    [[TMP23:%.*]] = load i8, ptr [[TMP21]], align 1
 ; CHECK-NEXT:    store i8 [[TMP23]], ptr [[TMP22]], align 1
 ; CHECK-NEXT:    ret void
@@ -925,6 +958,7 @@ define void @test_src16_dst16_size_128(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M8]], i32 16)
@@ -969,6 +1003,7 @@ define void @test_src16_dst16_size_129(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
 ; CHECK-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP0]], ptr [[A]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP2]], ptr [[VST128IP_M]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP4]], ptr [[VST128IP_M8]], i32 16)
@@ -977,8 +1012,8 @@ define void @test_src16_dst16_size_129(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VST128IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP10]], ptr [[VST128IP_M11]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP12]], ptr [[VST128IP_M12]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP14]], ptr [[VST128IP_M13]], i32 16)
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i32 128
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i32 128
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i64 128
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i64 128
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -1046,6 +1081,7 @@ define void @test_src16_dst16_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M20]], 1
 ; CHECK-NEXT:    [[VLD128IP_M21:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP27]], i32 16)
 ; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M21]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M21]], 1
 ; CHECK-NEXT:    [[VST128IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP16]], ptr [[VST128IP_M14]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP18]], ptr [[VST128IP_M22]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP20]], ptr [[VST128IP_M23]], i32 16)
@@ -1053,8 +1089,8 @@ define void @test_src16_dst16_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VST128IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP24]], ptr [[VST128IP_M25]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP26]], ptr [[VST128IP_M26]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP28]], ptr [[VST128IP_M27]], i32 16)
-; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr i8, ptr [[B]], i32 240
-; CHECK-NEXT:    [[TMP30:%.*]] = getelementptr i8, ptr [[A]], i32 240
+; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr i8, ptr [[B]], i64 240
+; CHECK-NEXT:    [[TMP30:%.*]] = getelementptr i8, ptr [[A]], i64 240
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP29]], i32 8)
 ; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -1065,8 +1101,8 @@ define void @test_src16_dst16_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP36:%.*]] = load i16, ptr [[TMP34]], align 2
 ; CHECK-NEXT:    store i16 [[TMP36]], ptr [[TMP35]], align 2
-; CHECK-NEXT:    [[TMP37:%.*]] = getelementptr i8, ptr [[TMP32]], i32 6
-; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP37:%.*]] = getelementptr i8, ptr [[TMP34]], i32 2
+; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr i8, ptr [[TMP35]], i32 2
 ; CHECK-NEXT:    [[TMP39:%.*]] = load i8, ptr [[TMP37]], align 1
 ; CHECK-NEXT:    store i8 [[TMP39]], ptr [[TMP38]], align 1
 ; CHECK-NEXT:    ret void
@@ -1137,6 +1173,7 @@ define void @test_src16_dst16_size_256(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M21]], 1
 ; CHECK-NEXT:    [[VLD128IP_M22:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP29]], i32 16)
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M22]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M22]], 1
 ; CHECK-NEXT:    [[VST128IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP16]], ptr [[VST128IP_M14]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP18]], ptr [[VST128IP_M23]], i32 16)
 ; CHECK-NEXT:    [[VST128IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP20]], ptr [[VST128IP_M24]], i32 16)
@@ -1158,9 +1195,9 @@ define void @test_src16_dst16_size_1023(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst16_size_1023(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst16Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i32 1008
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i32 1008
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst16Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i64 1008
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i64 1008
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP0]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -1171,8 +1208,8 @@ define void @test_src16_dst16_size_1023(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i16, ptr [[TMP5]], align 2
 ; CHECK-NEXT:    store i16 [[TMP7]], ptr [[TMP6]], align 2
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP3]], i32 6
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP5]], i32 2
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP6]], i32 2
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[TMP8]], align 1
 ; CHECK-NEXT:    store i8 [[TMP10]], ptr [[TMP9]], align 1
 ; CHECK-NEXT:    ret void
@@ -1188,7 +1225,7 @@ define void @test_src16_dst16_size_1024(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst16_size_1024(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst16Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst16Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1202,7 +1239,7 @@ define void @test_src16_dst16_size_20000(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst16_size_20000(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst16Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst16Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1233,6 +1270,8 @@ define void @test_src16_dst8_size_2(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    store i16 [[TMP0]], ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 2
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1267,6 +1306,8 @@ define void @test_src16_dst8_size_4(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[B]], align 4
 ; CHECK-NEXT:    store i32 [[TMP0]], ptr [[A]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1305,6 +1346,8 @@ define void @test_src16_dst8_size_6(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1324,8 +1367,8 @@ define void @test_src16_dst8_size_7(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[B]], i32 6
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[A]], i32 6
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i8, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    store i8 [[TMP6]], ptr [[TMP5]], align 1
 ; CHECK-NEXT:    ret void
@@ -1343,6 +1386,7 @@ define void @test_src16_dst8_size_8(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -1382,6 +1426,8 @@ define void @test_src16_dst8_size_10(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP2]], ptr [[VSTL64IP_M]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1424,6 +1470,8 @@ define void @test_src16_dst8_size_12(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
 ; CHECK-NEXT:    store i32 [[TMP2]], ptr [[VSTL64IP_M]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 4
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1470,6 +1518,8 @@ define void @test_src16_dst8_size_14(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -1493,8 +1543,8 @@ define void @test_src16_dst8_size_15(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP1]], i32 6
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i8, ptr [[TMP6]], align 1
 ; CHECK-NEXT:    store i8 [[TMP8]], ptr [[TMP7]], align 1
 ; CHECK-NEXT:    ret void
@@ -1512,8 +1562,9 @@ define void @test_src16_dst8_size_16(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
-; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
+; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP1]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -1531,12 +1582,13 @@ define void @test_src16_dst8_size_17(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
-; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
+; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP1]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i8, ptr [[TMP3]], align 1
 ; CHECK-NEXT:    store i8 [[TMP5]], ptr [[TMP4]], align 1
 ; CHECK-NEXT:    ret void
@@ -1554,12 +1606,13 @@ define void @test_src16_dst8_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLD128IP_M:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[B]], i32 16)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 0
-; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
+; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP1]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -1570,8 +1623,8 @@ define void @test_src16_dst8_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M1]], i32 4
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i16, ptr [[TMP8]], align 2
 ; CHECK-NEXT:    store i16 [[TMP10]], ptr [[TMP9]], align 2
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP6]], i32 6
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[VSTL64IP_M1]], i32 6
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP8]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP9]], i32 2
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -1592,12 +1645,13 @@ define void @test_src16_dst8_size_32(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
-; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP3]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP4]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M2]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -1618,16 +1672,17 @@ define void @test_src16_dst8_size_33(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
-; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP3]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP4]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M2]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i8, ptr [[TMP7]], align 1
 ; CHECK-NEXT:    store i8 [[TMP9]], ptr [[TMP8]], align 1
 ; CHECK-NEXT:    ret void
@@ -1648,16 +1703,17 @@ define void @test_src16_dst8_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M]], 1
 ; CHECK-NEXT:    [[VLD128IP_M1:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP1]], i32 16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 0
-; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP3]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP4]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M2:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M2]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -1668,8 +1724,8 @@ define void @test_src16_dst8_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[VSTL64IP_M4]], i32 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = load i16, ptr [[TMP12]], align 2
 ; CHECK-NEXT:    store i16 [[TMP14]], ptr [[TMP13]], align 2
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP10]], i32 6
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[VSTL64IP_M4]], i32 6
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i32 2
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[TMP13]], i32 2
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -1693,16 +1749,17 @@ define void @test_src16_dst8_size_48(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP7]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP8]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[VSTH64IP_M4]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M5]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -1726,20 +1783,21 @@ define void @test_src16_dst8_size_49(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP7]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP8]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[VSTH64IP_M4]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -1763,20 +1821,21 @@ define void @test_src16_dst8_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M1]], 1
 ; CHECK-NEXT:    [[VLD128IP_M2:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP3]], i32 16)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 0
-; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP7]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP8]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[VSTH64IP_M4]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -1787,8 +1846,8 @@ define void @test_src16_dst8_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr i8, ptr [[VSTL64IP_M7]], i32 4
 ; CHECK-NEXT:    [[TMP18:%.*]] = load i16, ptr [[TMP16]], align 2
 ; CHECK-NEXT:    store i16 [[TMP18]], ptr [[TMP17]], align 2
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP14]], i32 6
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[VSTL64IP_M7]], i32 6
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP16]], i32 2
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP17]], i32 2
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -1815,20 +1874,21 @@ define void @test_src16_dst8_size_64(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VLD128IP_M3:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP5]], i32 16)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 0
-; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP7]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP8]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M4]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP11]], ptr [[VSTH64IP_M5]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP12]], ptr [[VSTL64IP_M6]], i32 8)
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[VSTH64IP_M7]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M8]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -1855,24 +1915,25 @@ define void @test_src16_dst8_size_65(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; CHECK-NEXT:    [[VLD128IP_M3:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP5]], i32 16)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 0
-; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP7]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP8]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M4]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP11]], ptr [[VSTH64IP_M5]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP12]], ptr [[VSTL64IP_M6]], i32 8)
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[VSTH64IP_M7]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i32 64
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i32 64
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i64 64
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i64 64
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -1902,24 +1963,25 @@ define void @test_src16_dst8_size_80(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VLD128IP_M4:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP7]], i32 16)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 0
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP11]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP12]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[VSTH64IP_M6]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M11]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -1949,28 +2011,29 @@ define void @test_src16_dst8_size_81(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; CHECK-NEXT:    [[VLD128IP_M4:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP7]], i32 16)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 0
-; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP11]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP12]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[VSTH64IP_M6]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i32 80
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i32 80
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i64 80
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i64 80
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -2001,28 +2064,29 @@ define void @test_src16_dst8_size_88(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLD128IP_M4:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP7]], i32 16)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
-; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP11]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP13]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP14]], ptr [[VSTH64IP_M6]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP15]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP17]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP18]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP19]], ptr [[VSTL64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -2054,28 +2118,29 @@ define void @test_src16_dst8_size_96(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M4]], 1
 ; CHECK-NEXT:    [[VLD128IP_M5:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP9]], i32 16)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 0
-; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP11]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP12]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M6]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M7]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M9]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M10]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M12]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M13]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M14]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -2111,32 +2176,33 @@ define void @test_src16_dst8_size_112(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M13]], i32 8)
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP25]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M17]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -2172,42 +2238,45 @@ define void @test_src16_dst8_size_124(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M13]], i32 8)
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP25]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M17]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP29]], ptr [[TMP28]], i32 8)
 ; CHECK-NEXT:    [[TMP31:%.*]] = load i32, ptr [[TMP30]], align 4
 ; CHECK-NEXT:    store i32 [[TMP31]], ptr [[VSTL64IP_M19]], align 4
+; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[TMP30]], i32 4
+; CHECK-NEXT:    [[TMP34:%.*]] = getelementptr i8, ptr [[VSTL64IP_M19]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2241,36 +2310,37 @@ define void @test_src16_dst8_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M5]], 1
 ; CHECK-NEXT:    [[VLD128IP_M6:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP11]], i32 16)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 0
-; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP13]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M9]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M13]], i32 8)
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP25]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M17]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -2281,8 +2351,8 @@ define void @test_src16_dst8_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[VSTL64IP_M19]], i32 4
 ; CHECK-NEXT:    [[TMP34:%.*]] = load i16, ptr [[TMP32]], align 2
 ; CHECK-NEXT:    store i16 [[TMP34]], ptr [[TMP33]], align 2
-; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP30]], i32 6
-; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[VSTL64IP_M19]], i32 6
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP32]], i32 2
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[TMP33]], i32 2
 ; CHECK-NEXT:    [[TMP37:%.*]] = load i8, ptr [[TMP35]], align 1
 ; CHECK-NEXT:    store i8 [[TMP37]], ptr [[TMP36]], align 1
 ; CHECK-NEXT:    ret void
@@ -2321,36 +2391,37 @@ define void @test_src16_dst8_size_128(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M9]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M10]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M12]], i32 8)
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M13]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M14]], i32 8)
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP25]], ptr [[VSTH64IP_M15]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M16]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP27]], ptr [[VSTH64IP_M17]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP28]], ptr [[VSTL64IP_M18]], i32 8)
-; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP29]], ptr [[VSTH64IP_M19]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M20]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -2389,40 +2460,41 @@ define void @test_src16_dst8_size_129(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M6]], 1
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
-; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M9]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M10]], i32 8)
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[VSTH64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M12]], i32 8)
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M13]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M14]], i32 8)
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP25]], ptr [[VSTH64IP_M15]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M16]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP27]], ptr [[VSTH64IP_M17]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP28]], ptr [[VSTL64IP_M18]], i32 8)
-; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP29]], ptr [[VSTH64IP_M19]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M20]], i32 8)
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i32 128
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i32 128
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i64 128
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i64 128
 ; CHECK-NEXT:    [[TMP33:%.*]] = load i8, ptr [[TMP31]], align 1
 ; CHECK-NEXT:    store i8 [[TMP33]], ptr [[TMP32]], align 1
 ; CHECK-NEXT:    ret void
@@ -2462,36 +2534,36 @@ define void @test_src16_dst8_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP17]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP18]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP19]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M9]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP21]], ptr [[VSTL64IP_M10]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP22]], ptr [[VSTH64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP23]], ptr [[VSTL64IP_M12]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M13]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP25]], ptr [[VSTL64IP_M14]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP26]], ptr [[VSTH64IP_M15]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP27]], ptr [[VSTL64IP_M16]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M17]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP29]], ptr [[VSTL64IP_M18]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP30]], ptr [[VSTH64IP_M19]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP31]], ptr [[VSTL64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VLD128IP_M22:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP15]], i32 16)
@@ -2514,36 +2586,37 @@ define void @test_src16_dst8_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M27]], 1
 ; CHECK-NEXT:    [[VLD128IP_M28:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP43]], i32 16)
 ; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M28]], 0
-; CHECK-NEXT:    [[TMP45:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP70:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M28]], 1
+; CHECK-NEXT:    [[TMP45:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M29:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP45]], ptr [[VSTH64IP_M21]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M30:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP46]], ptr [[VSTL64IP_M29]], i32 8)
-; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M31:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP47]], ptr [[VSTH64IP_M30]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M32:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP48]], ptr [[VSTL64IP_M31]], i32 8)
-; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M33:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP49]], ptr [[VSTH64IP_M32]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M34:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M33]], i32 8)
-; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M35:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP51]], ptr [[VSTH64IP_M34]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M36:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP52]], ptr [[VSTL64IP_M35]], i32 8)
-; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M37:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP53]], ptr [[VSTH64IP_M36]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M38:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M37]], i32 8)
-; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M39:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP55]], ptr [[VSTH64IP_M38]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M40:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP56]], ptr [[VSTL64IP_M39]], i32 8)
-; CHECK-NEXT:    [[TMP57:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP58:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP57:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP58:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M41:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP57]], ptr [[VSTH64IP_M40]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M42:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M41]], i32 8)
-; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i32 240
-; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i32 240
+; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i64 240
+; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i64 240
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP59]], i32 8)
 ; CHECK-NEXT:    [[TMP61:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP62:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -2554,8 +2627,8 @@ define void @test_src16_dst8_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP65:%.*]] = getelementptr i8, ptr [[VSTL64IP_M43]], i32 4
 ; CHECK-NEXT:    [[TMP66:%.*]] = load i16, ptr [[TMP64]], align 2
 ; CHECK-NEXT:    store i16 [[TMP66]], ptr [[TMP65]], align 2
-; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP62]], i32 6
-; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[VSTL64IP_M43]], i32 6
+; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP64]], i32 2
+; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[TMP65]], i32 2
 ; CHECK-NEXT:    [[TMP69:%.*]] = load i8, ptr [[TMP67]], align 1
 ; CHECK-NEXT:    store i8 [[TMP69]], ptr [[TMP68]], align 1
 ; CHECK-NEXT:    ret void
@@ -2595,36 +2668,36 @@ define void @test_src16_dst8_size_256(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLD128IP_M7:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP13]], i32 16)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M7]], 1
-; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP0]], <16 x i8> [[TMP0]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP17]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP2]], <16 x i8> [[TMP2]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP18]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP19]], ptr [[VSTL64IP_M8]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M9]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP21]], ptr [[VSTL64IP_M10]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP6]], <16 x i8> [[TMP6]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP22]], ptr [[VSTH64IP_M11]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP23]], ptr [[VSTL64IP_M12]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M13]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP25]], ptr [[VSTL64IP_M14]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP10]], <16 x i8> [[TMP10]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP26]], ptr [[VSTH64IP_M15]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP27]], ptr [[VSTL64IP_M16]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M17]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP29]], ptr [[VSTL64IP_M18]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP30]], ptr [[VSTH64IP_M19]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP31]], ptr [[VSTL64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VLD128IP_M22:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP15]], i32 16)
@@ -2650,36 +2723,37 @@ define void @test_src16_dst8_size_256(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M28]], 1
 ; CHECK-NEXT:    [[VLD128IP_M29:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP45]], i32 16)
 ; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M29]], 0
-; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP63:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M29]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M30:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP47]], ptr [[VSTH64IP_M21]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M31:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP48]], ptr [[VSTL64IP_M30]], i32 8)
-; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M32:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP49]], ptr [[VSTH64IP_M31]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M33:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M32]], i32 8)
-; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M34:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP51]], ptr [[VSTH64IP_M33]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M35:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP52]], ptr [[VSTL64IP_M34]], i32 8)
-; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M36:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP53]], ptr [[VSTH64IP_M35]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M37:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M36]], i32 8)
-; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M38:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP55]], ptr [[VSTH64IP_M37]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M39:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP56]], ptr [[VSTL64IP_M38]], i32 8)
-; CHECK-NEXT:    [[TMP57:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP58:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP57:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP58:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M40:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP57]], ptr [[VSTH64IP_M39]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M41:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M40]], i32 8)
-; CHECK-NEXT:    [[TMP59:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP60:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP59:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP60:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M42:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP59]], ptr [[VSTH64IP_M41]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M43:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP60]], ptr [[VSTL64IP_M42]], i32 8)
-; CHECK-NEXT:    [[TMP61:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[TMP62:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP61:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP62:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M44:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP61]], ptr [[VSTH64IP_M43]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP62]], ptr [[VSTL64IP_M44]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -2695,9 +2769,9 @@ define void @test_src16_dst8_size_1023(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst8_size_1023(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst8Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i32 1008
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i32 1008
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst8Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i64 1008
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i64 1008
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP0]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -2708,8 +2782,8 @@ define void @test_src16_dst8_size_1023(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i16, ptr [[TMP5]], align 2
 ; CHECK-NEXT:    store i16 [[TMP7]], ptr [[TMP6]], align 2
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP3]], i32 6
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP5]], i32 2
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP6]], i32 2
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[TMP8]], align 1
 ; CHECK-NEXT:    store i8 [[TMP10]], ptr [[TMP9]], align 1
 ; CHECK-NEXT:    ret void
@@ -2725,7 +2799,7 @@ define void @test_src16_dst8_size_1024(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst8_size_1024(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst8Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst8Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2739,7 +2813,7 @@ define void @test_src16_dst8_size_20000(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src16_dst8_size_20000(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc16Dst8Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc16Dst8Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2770,6 +2844,8 @@ define void @test_src8_dst16_size_2(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    store i16 [[TMP0]], ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 2
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2804,6 +2880,8 @@ define void @test_src8_dst16_size_4(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[B]], align 4
 ; CHECK-NEXT:    store i32 [[TMP0]], ptr [[A]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2842,6 +2920,8 @@ define void @test_src8_dst16_size_6(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2861,8 +2941,8 @@ define void @test_src8_dst16_size_7(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[B]], i32 6
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[A]], i32 6
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i8, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    store i8 [[TMP6]], ptr [[TMP5]], align 1
 ; CHECK-NEXT:    ret void
@@ -2880,6 +2960,7 @@ define void @test_src8_dst16_size_8(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -2919,6 +3000,8 @@ define void @test_src8_dst16_size_10(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP2]], ptr [[VSTL64IP_M]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -2961,6 +3044,8 @@ define void @test_src8_dst16_size_12(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
 ; CHECK-NEXT:    store i32 [[TMP2]], ptr [[VSTL64IP_M]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 4
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3007,6 +3092,8 @@ define void @test_src8_dst16_size_14(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3030,8 +3117,8 @@ define void @test_src8_dst16_size_15(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP1]], i32 6
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i8, ptr [[TMP6]], align 1
 ; CHECK-NEXT:    store i8 [[TMP8]], ptr [[TMP7]], align 1
 ; CHECK-NEXT:    ret void
@@ -3052,8 +3139,12 @@ define void @test_src8_dst16_size_16(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3072,10 +3163,14 @@ define void @test_src8_dst16_size_17(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i8, ptr [[TMP3]], align 1
 ; CHECK-NEXT:    store i8 [[TMP5]], ptr [[TMP4]], align 1
 ; CHECK-NEXT:    ret void
@@ -3096,10 +3191,14 @@ define void @test_src8_dst16_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP15]], <16 x i8> [[TMP15]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP15]], <16 x i8> [[TMP15]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP17]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
@@ -3110,8 +3209,8 @@ define void @test_src8_dst16_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M2]], i32 4
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i16, ptr [[TMP8]], align 2
 ; CHECK-NEXT:    store i16 [[TMP10]], ptr [[TMP9]], align 2
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP6]], i32 6
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[VSTL64IP_M2]], i32 6
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP8]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP9]], i32 2
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -3133,15 +3232,22 @@ define void @test_src8_dst16_size_32(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP7]], <16 x i8> [[TMP7]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP7]], <16 x i8> [[TMP7]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP11]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP9]], <16 x i8> [[TMP9]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP9]], <16 x i8> [[TMP9]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP13]], ptr [[VSTL64IP_M3]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3161,17 +3267,24 @@ define void @test_src8_dst16_size_33(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP11]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP16]], <16 x i8> [[TMP16]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP16]], <16 x i8> [[TMP16]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP13]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i8, ptr [[TMP7]], align 1
 ; CHECK-NEXT:    store i8 [[TMP9]], ptr [[TMP8]], align 1
 ; CHECK-NEXT:    ret void
@@ -3193,17 +3306,24 @@ define void @test_src8_dst16_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP18]], <16 x i8> [[TMP18]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP18]], <16 x i8> [[TMP18]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP20]], <16 x i8> [[TMP20]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP20]], <16 x i8> [[TMP20]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
@@ -3214,8 +3334,8 @@ define void @test_src8_dst16_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[VSTL64IP_M6]], i32 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = load i16, ptr [[TMP12]], align 2
 ; CHECK-NEXT:    store i16 [[TMP14]], ptr [[TMP13]], align 2
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP10]], i32 6
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[VSTL64IP_M6]], i32 6
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i32 2
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[TMP13]], i32 2
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -3237,23 +3357,33 @@ define void @test_src8_dst16_size_48(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP11]], <16 x i8> [[TMP11]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP11]], <16 x i8> [[TMP11]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M7]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3273,25 +3403,35 @@ define void @test_src8_dst16_size_49(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -3313,25 +3453,35 @@ define void @test_src8_dst16_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP26]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP27]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP23]], <16 x i8> [[TMP23]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP23]], <16 x i8> [[TMP23]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP29]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP30]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP31]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
@@ -3342,8 +3492,8 @@ define void @test_src8_dst16_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr i8, ptr [[VSTL64IP_M10]], i32 4
 ; CHECK-NEXT:    [[TMP18:%.*]] = load i16, ptr [[TMP16]], align 2
 ; CHECK-NEXT:    store i16 [[TMP18]], ptr [[TMP17]], align 2
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP14]], i32 6
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[VSTL64IP_M10]], i32 6
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP16]], i32 2
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP17]], i32 2
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -3360,34 +3510,47 @@ define void @test_src8_dst16_size_64(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <8 x i8> [[TMP16]], <8 x i8> [[TMP20]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP22]], <8 x i8> [[TMP23]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP15]], <8 x i8> [[TMP17]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M11]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -3404,38 +3567,51 @@ define void @test_src8_dst16_size_65(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP21]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <8 x i8> [[TMP23]], <8 x i8> [[TMP24]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <8 x i8> [[TMP26]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP29]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i32 64
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i32 64
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i64 64
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i64 64
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -3452,42 +3628,58 @@ define void @test_src8_dst16_size_80(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <8 x i8> [[TMP21]], <8 x i8> [[TMP25]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP27]], <8 x i8> [[TMP28]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP32:%.*]] = shufflevector <8 x i8> [[TMP30]], <8 x i8> [[TMP31]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP33]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP26]], <16 x i8> [[TMP26]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP26]], <16 x i8> [[TMP26]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M15]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -3504,46 +3696,62 @@ define void @test_src8_dst16_size_81(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP29]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP33:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP34]], <8 x i8> [[TMP35]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP37]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i32 80
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i32 80
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i64 80
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i64 80
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -3560,47 +3768,63 @@ define void @test_src8_dst16_size_88(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <8 x i8> [[TMP21]], <8 x i8> [[TMP23]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <8 x i8> [[TMP26]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <8 x i8> [[TMP29]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP32]], <8 x i8> [[TMP33]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP31]], <16 x i8> [[TMP31]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP31]], <16 x i8> [[TMP31]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M15]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M17:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M17]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M17]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -3616,50 +3840,69 @@ define void @test_src8_dst16_size_96(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <8 x i8> [[TMP23]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP33:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP34]], <8 x i8> [[TMP35]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP37]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP41]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M19]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -3676,58 +3919,80 @@ define void @test_src8_dst16_size_112(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP35:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP31]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP38:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP41:%.*]] = shufflevector <8 x i8> [[TMP39]], <8 x i8> [[TMP40]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <8 x i8> [[TMP42]], <8 x i8> [[TMP43]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <8 x i8> [[TMP45]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP30]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP35]], <16 x i8> [[TMP35]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP35]], <16 x i8> [[TMP35]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -3744,68 +4009,92 @@ define void @test_src8_dst16_size_124(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP37:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP36]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <8 x i8> [[TMP38]], <8 x i8> [[TMP39]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP43:%.*]] = shufflevector <8 x i8> [[TMP41]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP45]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <8 x i8> [[TMP47]], <8 x i8> [[TMP48]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <8 x i8> [[TMP50]], <8 x i8> [[TMP51]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP53]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP37]], <16 x i8> [[TMP37]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP37]], <16 x i8> [[TMP37]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M25:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP29]], ptr [[TMP28]], i32 8)
 ; CHECK-NEXT:    [[TMP31:%.*]] = load i32, ptr [[TMP30]], align 4
 ; CHECK-NEXT:    store i32 [[TMP31]], ptr [[VSTL64IP_M26]], align 4
+; CHECK-NEXT:    [[TMP54:%.*]] = getelementptr i8, ptr [[TMP30]], i32 4
+; CHECK-NEXT:    [[TMP55:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -3820,62 +4109,84 @@ define void @test_src8_dst16_size_127(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <8 x i8> [[TMP38]], <8 x i8> [[TMP39]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP43:%.*]] = shufflevector <8 x i8> [[TMP41]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP45]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <8 x i8> [[TMP47]], <8 x i8> [[TMP48]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <8 x i8> [[TMP50]], <8 x i8> [[TMP51]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <8 x i8> [[TMP53]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP59:%.*]] = shufflevector <8 x i8> [[TMP56]], <8 x i8> [[TMP57]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP55]], <16 x i8> [[TMP55]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP55]], <16 x i8> [[TMP55]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP59]], <16 x i8> [[TMP59]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP59]], <16 x i8> [[TMP59]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M25:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 1
@@ -3886,8 +4197,8 @@ define void @test_src8_dst16_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 4
 ; CHECK-NEXT:    [[TMP34:%.*]] = load i16, ptr [[TMP32]], align 2
 ; CHECK-NEXT:    store i16 [[TMP34]], ptr [[TMP33]], align 2
-; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP30]], i32 6
-; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 6
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP32]], i32 2
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[TMP33]], i32 2
 ; CHECK-NEXT:    [[TMP37:%.*]] = load i8, ptr [[TMP35]], align 1
 ; CHECK-NEXT:    store i8 [[TMP37]], ptr [[TMP36]], align 1
 ; CHECK-NEXT:    ret void
@@ -3904,66 +4215,91 @@ define void @test_src8_dst16_size_128(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP33]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP42:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP41]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP45:%.*]] = shufflevector <8 x i8> [[TMP43]], <8 x i8> [[TMP44]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <8 x i8> [[TMP46]], <8 x i8> [[TMP47]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <8 x i8> [[TMP49]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <8 x i8> [[TMP52]], <8 x i8> [[TMP53]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP55]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP45]], <16 x i8> [[TMP45]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP45]], <16 x i8> [[TMP45]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP48]], <16 x i8> [[TMP48]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP48]], <16 x i8> [[TMP48]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP51]], <16 x i8> [[TMP51]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP51]], <16 x i8> [[TMP51]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP54]], <16 x i8> [[TMP54]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP54]], <16 x i8> [[TMP54]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -3980,70 +4316,95 @@ define void @test_src8_dst16_size_129(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP41:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP40]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <8 x i8> [[TMP42]], <8 x i8> [[TMP43]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <8 x i8> [[TMP45]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP49]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <8 x i8> [[TMP51]], <8 x i8> [[TMP52]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <8 x i8> [[TMP54]], <8 x i8> [[TMP55]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP57]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP50]], <16 x i8> [[TMP50]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP50]], <16 x i8> [[TMP50]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP53]], <16 x i8> [[TMP53]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP53]], <16 x i8> [[TMP53]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP56]], <16 x i8> [[TMP56]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP56]], <16 x i8> [[TMP56]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i32 128
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i32 128
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i64 128
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i64 128
 ; CHECK-NEXT:    [[TMP33:%.*]] = load i8, ptr [[TMP31]], align 1
 ; CHECK-NEXT:    store i8 [[TMP33]], ptr [[TMP32]], align 1
 ; CHECK-NEXT:    ret void
@@ -4060,126 +4421,172 @@ define void @test_src8_dst16_size_255(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP71:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP72:%.*]] = shufflevector <8 x i8> [[TMP71]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP73:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP74:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP76:%.*]] = shufflevector <8 x i8> [[TMP12]], <8 x i8> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
 ; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP77:%.*]] = shufflevector <8 x i8> [[TMP16]], <8 x i8> [[TMP18]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
 ; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP78:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
 ; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP79:%.*]] = shufflevector <8 x i8> [[TMP24]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
 ; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP81:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP82:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP82]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP83:%.*]] = shufflevector <16 x i8> [[TMP73]], <16 x i8> [[TMP73]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP84:%.*]] = shufflevector <16 x i8> [[TMP73]], <16 x i8> [[TMP73]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP83]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP84]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP86:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP87:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP86]], ptr [[VSTH64IP_M16]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP87]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP88:%.*]] = shufflevector <16 x i8> [[TMP76]], <16 x i8> [[TMP76]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP105:%.*]] = shufflevector <16 x i8> [[TMP76]], <16 x i8> [[TMP76]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP88]], ptr [[VSTH64IP_M18]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP105]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP106:%.*]] = shufflevector <16 x i8> [[TMP77]], <16 x i8> [[TMP77]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP107:%.*]] = shufflevector <16 x i8> [[TMP77]], <16 x i8> [[TMP77]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP106]], ptr [[VSTH64IP_M20]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP107]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP108:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP109:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP108]], ptr [[VSTH64IP_M22]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP109]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP110:%.*]] = shufflevector <16 x i8> [[TMP79]], <16 x i8> [[TMP79]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP111:%.*]] = shufflevector <16 x i8> [[TMP79]], <16 x i8> [[TMP79]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP110]], ptr [[VSTH64IP_M24]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP111]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP112:%.*]] = shufflevector <16 x i8> [[TMP81]], <16 x i8> [[TMP81]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP113:%.*]] = shufflevector <16 x i8> [[TMP81]], <16 x i8> [[TMP81]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP112]], ptr [[VSTH64IP_M26]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP113]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M29:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP31]], i32 8)
 ; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
 ; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M30:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP33]], i32 8)
 ; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 0
 ; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 1
+; CHECK-NEXT:    [[TMP114:%.*]] = shufflevector <8 x i8> [[TMP32]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M31:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP35]], i32 8)
 ; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
 ; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M32:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP37]], i32 8)
 ; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 0
 ; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 1
+; CHECK-NEXT:    [[TMP115:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M33:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP39]], i32 8)
 ; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
 ; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M34:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP41]], i32 8)
 ; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 0
 ; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 1
+; CHECK-NEXT:    [[TMP70:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M35:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP43]], i32 8)
 ; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
 ; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M36:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP45]], i32 8)
 ; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 0
 ; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 1
+; CHECK-NEXT:    [[TMP75:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M37:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP47]], i32 8)
 ; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
 ; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M38:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP49]], i32 8)
 ; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 0
 ; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 1
+; CHECK-NEXT:    [[TMP80:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M39:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP51]], i32 8)
 ; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
 ; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M40:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP53]], i32 8)
 ; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 0
 ; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 1
+; CHECK-NEXT:    [[TMP85:%.*]] = shufflevector <8 x i8> [[TMP52]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M41:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP55]], i32 8)
 ; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
 ; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M42:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP57]], i32 8)
 ; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 0
-; CHECK-NEXT:    [[VSTL64IP_M43:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP32]], ptr [[VSTH64IP_M28]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M44:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP34]], ptr [[VSTL64IP_M43]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP36]], ptr [[VSTH64IP_M44]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP38]], ptr [[VSTL64IP_M45]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP40]], ptr [[VSTH64IP_M46]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP42]], ptr [[VSTL64IP_M47]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP44]], ptr [[VSTH64IP_M48]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP46]], ptr [[VSTL64IP_M49]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP48]], ptr [[VSTH64IP_M50]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M51]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP52]], ptr [[VSTH64IP_M52]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M53]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP56]], ptr [[VSTH64IP_M54]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M55]], i32 8)
-; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i32 240
-; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i32 240
+; CHECK-NEXT:    [[TMP89:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 1
+; CHECK-NEXT:    [[TMP90:%.*]] = shufflevector <8 x i8> [[TMP56]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP91:%.*]] = shufflevector <16 x i8> [[TMP114]], <16 x i8> [[TMP114]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP92:%.*]] = shufflevector <16 x i8> [[TMP114]], <16 x i8> [[TMP114]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M43:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP91]], ptr [[VSTH64IP_M28]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M44:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP92]], ptr [[VSTL64IP_M43]], i32 8)
+; CHECK-NEXT:    [[TMP93:%.*]] = shufflevector <16 x i8> [[TMP115]], <16 x i8> [[TMP115]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP94:%.*]] = shufflevector <16 x i8> [[TMP115]], <16 x i8> [[TMP115]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP93]], ptr [[VSTH64IP_M44]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP94]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[TMP95:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP96:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP95]], ptr [[VSTH64IP_M46]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP96]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[TMP97:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP98:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP97]], ptr [[VSTH64IP_M48]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP98]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[TMP99:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP100:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP99]], ptr [[VSTH64IP_M50]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP100]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[TMP101:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP102:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP101]], ptr [[VSTH64IP_M52]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP102]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[TMP103:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP104:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP103]], ptr [[VSTH64IP_M54]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP104]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i64 240
+; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i64 240
 ; CHECK-NEXT:    [[VLDL64IP_M57:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP59]], i32 8)
 ; CHECK-NEXT:    [[TMP61:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M57]], 0
 ; CHECK-NEXT:    [[TMP62:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M57]], 1
@@ -4190,8 +4597,8 @@ define void @test_src8_dst16_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP65:%.*]] = getelementptr i8, ptr [[VSTL64IP_M58]], i32 4
 ; CHECK-NEXT:    [[TMP66:%.*]] = load i16, ptr [[TMP64]], align 2
 ; CHECK-NEXT:    store i16 [[TMP66]], ptr [[TMP65]], align 2
-; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP62]], i32 6
-; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[VSTL64IP_M58]], i32 6
+; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP64]], i32 2
+; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[TMP65]], i32 2
 ; CHECK-NEXT:    [[TMP69:%.*]] = load i8, ptr [[TMP67]], align 1
 ; CHECK-NEXT:    store i8 [[TMP69]], ptr [[TMP68]], align 1
 ; CHECK-NEXT:    ret void
@@ -4208,132 +4615,181 @@ define void @test_src8_dst16_size_256(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP63:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP64:%.*]] = shufflevector <8 x i8> [[TMP63]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP67:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP68:%.*]] = shufflevector <8 x i8> [[TMP67]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP69:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP72:%.*]] = shufflevector <8 x i8> [[TMP69]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP73:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP74:%.*]] = shufflevector <8 x i8> [[TMP73]], <8 x i8> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP77:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
 ; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP78:%.*]] = shufflevector <8 x i8> [[TMP77]], <8 x i8> [[TMP18]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP79:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
 ; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP82:%.*]] = shufflevector <8 x i8> [[TMP79]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP83:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP84:%.*]] = shufflevector <8 x i8> [[TMP83]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP87:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
 ; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP88:%.*]] = shufflevector <8 x i8> [[TMP87]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP64]], <16 x i8> [[TMP64]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP89:%.*]] = shufflevector <16 x i8> [[TMP64]], <16 x i8> [[TMP64]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP89]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP68]], <16 x i8> [[TMP68]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP92:%.*]] = shufflevector <16 x i8> [[TMP68]], <16 x i8> [[TMP68]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP92]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP93:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP93]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP96:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP96]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP98:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP98]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP82]], <16 x i8> [[TMP82]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP100:%.*]] = shufflevector <16 x i8> [[TMP82]], <16 x i8> [[TMP82]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP100]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP84]], <16 x i8> [[TMP84]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP102:%.*]] = shufflevector <16 x i8> [[TMP84]], <16 x i8> [[TMP84]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP102]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP88]], <16 x i8> [[TMP88]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP104:%.*]] = shufflevector <16 x i8> [[TMP88]], <16 x i8> [[TMP88]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP104]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M29:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP31]], i32 8)
-; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
+; CHECK-NEXT:    [[TMP106:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
 ; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M30:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP33]], i32 8)
 ; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 0
 ; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 1
+; CHECK-NEXT:    [[TMP108:%.*]] = shufflevector <8 x i8> [[TMP106]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M31:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP35]], i32 8)
-; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
+; CHECK-NEXT:    [[TMP110:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
 ; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M32:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP37]], i32 8)
 ; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 0
 ; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 1
+; CHECK-NEXT:    [[TMP65:%.*]] = shufflevector <8 x i8> [[TMP110]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M33:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP39]], i32 8)
-; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
+; CHECK-NEXT:    [[TMP66:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
 ; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M34:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP41]], i32 8)
 ; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 0
 ; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 1
+; CHECK-NEXT:    [[TMP70:%.*]] = shufflevector <8 x i8> [[TMP66]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M35:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP43]], i32 8)
-; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
+; CHECK-NEXT:    [[TMP71:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
 ; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M36:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP45]], i32 8)
 ; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 0
 ; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 1
+; CHECK-NEXT:    [[TMP75:%.*]] = shufflevector <8 x i8> [[TMP71]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M37:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP47]], i32 8)
-; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
+; CHECK-NEXT:    [[TMP76:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
 ; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M38:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP49]], i32 8)
 ; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 0
 ; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 1
+; CHECK-NEXT:    [[TMP80:%.*]] = shufflevector <8 x i8> [[TMP76]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M39:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP51]], i32 8)
-; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
+; CHECK-NEXT:    [[TMP81:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
 ; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M40:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP53]], i32 8)
 ; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 0
 ; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 1
+; CHECK-NEXT:    [[TMP85:%.*]] = shufflevector <8 x i8> [[TMP81]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M41:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP55]], i32 8)
-; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
+; CHECK-NEXT:    [[TMP86:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
 ; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M42:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP57]], i32 8)
 ; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 0
 ; CHECK-NEXT:    [[TMP59:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 1
+; CHECK-NEXT:    [[TMP90:%.*]] = shufflevector <8 x i8> [[TMP86]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M43:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP59]], i32 8)
-; CHECK-NEXT:    [[TMP60:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 0
+; CHECK-NEXT:    [[TMP91:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 0
 ; CHECK-NEXT:    [[TMP61:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M44:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP61]], i32 8)
 ; CHECK-NEXT:    [[TMP62:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M44]], 0
+; CHECK-NEXT:    [[TMP94:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M44]], 1
+; CHECK-NEXT:    [[TMP95:%.*]] = shufflevector <8 x i8> [[TMP91]], <8 x i8> [[TMP62]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP32:%.*]] = shufflevector <16 x i8> [[TMP108]], <16 x i8> [[TMP108]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP97:%.*]] = shufflevector <16 x i8> [[TMP108]], <16 x i8> [[TMP108]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP32]], ptr [[VSTH64IP_M28]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP34]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP97]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <16 x i8> [[TMP65]], <16 x i8> [[TMP65]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP99:%.*]] = shufflevector <16 x i8> [[TMP65]], <16 x i8> [[TMP65]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP36]], ptr [[VSTH64IP_M46]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP38]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP99]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP101:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP40]], ptr [[VSTH64IP_M48]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP42]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP101]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP103:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP44]], ptr [[VSTH64IP_M50]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP46]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP103]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP105:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP48]], ptr [[VSTH64IP_M52]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP105]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP107:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP52]], ptr [[VSTH64IP_M54]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP107]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP109:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M57:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP56]], ptr [[VSTH64IP_M56]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M58:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M57]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M58:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP109]], ptr [[VSTL64IP_M57]], i32 8)
+; CHECK-NEXT:    [[TMP60:%.*]] = shufflevector <16 x i8> [[TMP95]], <16 x i8> [[TMP95]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP111:%.*]] = shufflevector <16 x i8> [[TMP95]], <16 x i8> [[TMP95]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M59:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP60]], ptr [[VSTH64IP_M58]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M60:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP62]], ptr [[VSTL64IP_M59]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M60:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP111]], ptr [[VSTL64IP_M59]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4347,9 +4803,9 @@ define void @test_src8_dst16_size_1023(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst16_size_1023(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst16Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i32 1008
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i32 1008
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst16Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i64 1008
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i64 1008
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP0]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -4360,8 +4816,8 @@ define void @test_src8_dst16_size_1023(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i16, ptr [[TMP5]], align 2
 ; CHECK-NEXT:    store i16 [[TMP7]], ptr [[TMP6]], align 2
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP3]], i32 6
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP5]], i32 2
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP6]], i32 2
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[TMP8]], align 1
 ; CHECK-NEXT:    store i8 [[TMP10]], ptr [[TMP9]], align 1
 ; CHECK-NEXT:    ret void
@@ -4377,7 +4833,7 @@ define void @test_src8_dst16_size_1024(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst16_size_1024(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst16Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst16Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4391,7 +4847,7 @@ define void @test_src8_dst16_size_20000(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst16_size_20000(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst16Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst16Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4422,6 +4878,8 @@ define void @test_src8_dst8_size_2(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[B]], align 2
 ; CHECK-NEXT:    store i16 [[TMP0]], ptr [[A]], align 2
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 2
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4456,6 +4914,8 @@ define void @test_src8_dst8_size_4(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[B]], align 4
 ; CHECK-NEXT:    store i32 [[TMP0]], ptr [[A]], align 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[B]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4494,6 +4954,8 @@ define void @test_src8_dst8_size_6(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4513,8 +4975,8 @@ define void @test_src8_dst8_size_7(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[A]], i32 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[B]], i32 6
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[A]], i32 6
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i32 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i8, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    store i8 [[TMP6]], ptr [[TMP5]], align 1
 ; CHECK-NEXT:    ret void
@@ -4532,6 +4994,7 @@ define void @test_src8_dst8_size_8(ptr %a, ptr %b) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[B]], i32 8)
 ; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
@@ -4571,6 +5034,8 @@ define void @test_src8_dst8_size_10(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr [[TMP1]], align 2
 ; CHECK-NEXT:    store i16 [[TMP2]], ptr [[VSTL64IP_M]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 2
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4613,6 +5078,8 @@ define void @test_src8_dst8_size_12(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
 ; CHECK-NEXT:    store i32 [[TMP2]], ptr [[VSTL64IP_M]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP1]], i32 4
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4659,6 +5126,8 @@ define void @test_src8_dst8_size_14(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4682,8 +5151,8 @@ define void @test_src8_dst8_size_15(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP3]], align 2
 ; CHECK-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP1]], i32 6
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP3]], i32 2
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP4]], i32 2
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i8, ptr [[TMP6]], align 1
 ; CHECK-NEXT:    store i8 [[TMP8]], ptr [[TMP7]], align 1
 ; CHECK-NEXT:    ret void
@@ -4704,8 +5173,12 @@ define void @test_src8_dst8_size_16(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP4]], <16 x i8> [[TMP4]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP5]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4724,10 +5197,14 @@ define void @test_src8_dst8_size_17(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP8]], <16 x i8> [[TMP8]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP9]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i8, ptr [[TMP3]], align 1
 ; CHECK-NEXT:    store i8 [[TMP5]], ptr [[TMP4]], align 1
 ; CHECK-NEXT:    ret void
@@ -4748,10 +5225,14 @@ define void @test_src8_dst8_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i32 16
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i32 16
+; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP15]], <16 x i8> [[TMP15]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP15]], <16 x i8> [[TMP15]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP17]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[B]], i64 16
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
@@ -4762,8 +5243,8 @@ define void @test_src8_dst8_size_31(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M2]], i32 4
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i16, ptr [[TMP8]], align 2
 ; CHECK-NEXT:    store i16 [[TMP10]], ptr [[TMP9]], align 2
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP6]], i32 6
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[VSTL64IP_M2]], i32 6
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP8]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP9]], i32 2
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -4785,15 +5266,22 @@ define void @test_src8_dst8_size_32(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP9:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP7]], <16 x i8> [[TMP7]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP7]], <16 x i8> [[TMP7]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP11]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP9]], <16 x i8> [[TMP9]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP9]], <16 x i8> [[TMP9]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP13]], ptr [[VSTL64IP_M3]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4813,17 +5301,24 @@ define void @test_src8_dst8_size_33(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP10]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP11]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP16]], <16 x i8> [[TMP16]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP13:%.*]] = shufflevector <16 x i8> [[TMP16]], <16 x i8> [[TMP16]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP13]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i8, ptr [[TMP7]], align 1
 ; CHECK-NEXT:    store i8 [[TMP9]], ptr [[TMP8]], align 1
 ; CHECK-NEXT:    ret void
@@ -4845,17 +5340,24 @@ define void @test_src8_dst8_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M3]], i32 8)
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i32 32
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <16 x i8> [[TMP18]], <16 x i8> [[TMP18]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP18]], <16 x i8> [[TMP18]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP21]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <16 x i8> [[TMP20]], <16 x i8> [[TMP20]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP20]], <16 x i8> [[TMP20]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M3:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP23]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP24]], ptr [[VSTL64IP_M3]], i32 8)
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
@@ -4866,8 +5368,8 @@ define void @test_src8_dst8_size_47(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[VSTL64IP_M6]], i32 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = load i16, ptr [[TMP12]], align 2
 ; CHECK-NEXT:    store i16 [[TMP14]], ptr [[TMP13]], align 2
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP10]], i32 6
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[VSTL64IP_M6]], i32 6
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i32 2
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[TMP13]], i32 2
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -4889,23 +5391,33 @@ define void @test_src8_dst8_size_48(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP11:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP11]], <16 x i8> [[TMP11]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP11]], <16 x i8> [[TMP11]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP12]], <16 x i8> [[TMP12]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M7]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -4925,25 +5437,35 @@ define void @test_src8_dst8_size_49(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP15:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP15]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP17]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP14]], <16 x i8> [[TMP14]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP19]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[TMP13:%.*]] = load i8, ptr [[TMP11]], align 1
 ; CHECK-NEXT:    store i8 [[TMP13]], ptr [[TMP12]], align 1
 ; CHECK-NEXT:    ret void
@@ -4965,25 +5487,35 @@ define void @test_src8_dst8_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP0]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP23:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
-; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M5]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M6]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M7]], i32 8)
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i32 48
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i32 48
+; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP26]], ptr [[A]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP27]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP23]], <16 x i8> [[TMP23]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <16 x i8> [[TMP23]], <16 x i8> [[TMP23]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M6:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP29]], ptr [[VSTL64IP_M5]], i32 8)
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP31:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP30]], ptr [[VSTH64IP_M6]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP31]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[B]], i64 48
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[A]], i64 48
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
@@ -4994,8 +5526,8 @@ define void @test_src8_dst8_size_63(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr i8, ptr [[VSTL64IP_M10]], i32 4
 ; CHECK-NEXT:    [[TMP18:%.*]] = load i16, ptr [[TMP16]], align 2
 ; CHECK-NEXT:    store i16 [[TMP18]], ptr [[TMP17]], align 2
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP14]], i32 6
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[VSTL64IP_M10]], i32 6
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP16]], i32 2
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP17]], i32 2
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -5012,34 +5544,47 @@ define void @test_src8_dst8_size_64(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP21:%.*]] = shufflevector <8 x i8> [[TMP16]], <8 x i8> [[TMP20]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP22]], <8 x i8> [[TMP23]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP15]], <8 x i8> [[TMP17]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP21]], <16 x i8> [[TMP21]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M11]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -5056,38 +5601,51 @@ define void @test_src8_dst8_size_65(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP21]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP25:%.*]] = shufflevector <8 x i8> [[TMP23]], <8 x i8> [[TMP24]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <8 x i8> [[TMP26]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP29]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP22]], <16 x i8> [[TMP22]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP25]], <16 x i8> [[TMP25]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M7:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M8:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M7]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP28]], <16 x i8> [[TMP28]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M8]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M11]], i32 8)
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i32 64
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i32 64
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[B]], i64 64
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[A]], i64 64
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i8, ptr [[TMP15]], align 1
 ; CHECK-NEXT:    store i8 [[TMP17]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
@@ -5104,42 +5662,58 @@ define void @test_src8_dst8_size_80(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <8 x i8> [[TMP21]], <8 x i8> [[TMP25]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP27]], <8 x i8> [[TMP28]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP32:%.*]] = shufflevector <8 x i8> [[TMP30]], <8 x i8> [[TMP31]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP19:%.*]] = shufflevector <8 x i8> [[TMP33]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP26]], <16 x i8> [[TMP26]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP26]], <16 x i8> [[TMP26]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP32]], <16 x i8> [[TMP32]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP19]], <16 x i8> [[TMP19]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M15]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -5156,46 +5730,62 @@ define void @test_src8_dst8_size_81(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP27:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP29]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP33:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP34]], <8 x i8> [[TMP35]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP37]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP27]], <16 x i8> [[TMP27]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M9:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M10:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M9]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M10]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i32 80
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i32 80
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[B]], i64 80
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[A]], i64 80
 ; CHECK-NEXT:    [[TMP21:%.*]] = load i8, ptr [[TMP19]], align 1
 ; CHECK-NEXT:    store i8 [[TMP21]], ptr [[TMP20]], align 1
 ; CHECK-NEXT:    ret void
@@ -5251,6 +5841,7 @@ define void @test_src8_dst8_size_88(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M16]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M17:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP19]], i32 8)
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M17]], 0
+; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M17]], 1
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M19]], i32 8)
@@ -5268,50 +5859,69 @@ define void @test_src8_dst8_size_96(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <8 x i8> [[TMP23]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP33:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP34]], <8 x i8> [[TMP35]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP37]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP41]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP25]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP30]], <16 x i8> [[TMP30]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP33]], <16 x i8> [[TMP33]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M11:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M12:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M11]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M12]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP24]], <16 x i8> [[TMP24]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M19]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -5328,58 +5938,80 @@ define void @test_src8_dst8_size_112(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP35:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP31]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP38:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP41:%.*]] = shufflevector <8 x i8> [[TMP39]], <8 x i8> [[TMP40]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <8 x i8> [[TMP42]], <8 x i8> [[TMP43]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <8 x i8> [[TMP45]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP27]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP30]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP35]], <16 x i8> [[TMP35]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP35]], <16 x i8> [[TMP35]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP38]], <16 x i8> [[TMP38]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP29]], <16 x i8> [[TMP29]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -5396,68 +6028,92 @@ define void @test_src8_dst8_size_124(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP37:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP36]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <8 x i8> [[TMP38]], <8 x i8> [[TMP39]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP43:%.*]] = shufflevector <8 x i8> [[TMP41]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP45]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <8 x i8> [[TMP47]], <8 x i8> [[TMP48]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <8 x i8> [[TMP50]], <8 x i8> [[TMP51]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP53]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP37]], <16 x i8> [[TMP37]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP37]], <16 x i8> [[TMP37]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M25:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 1
 ; CHECK-NEXT:    [[VSTL64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP29]], ptr [[TMP28]], i32 8)
 ; CHECK-NEXT:    [[TMP31:%.*]] = load i32, ptr [[TMP30]], align 4
 ; CHECK-NEXT:    store i32 [[TMP31]], ptr [[VSTL64IP_M26]], align 4
+; CHECK-NEXT:    [[TMP54:%.*]] = getelementptr i8, ptr [[TMP30]], i32 4
+; CHECK-NEXT:    [[TMP55:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 4
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -5472,62 +6128,84 @@ define void @test_src8_dst8_size_127(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <8 x i8> [[TMP38]], <8 x i8> [[TMP39]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP43:%.*]] = shufflevector <8 x i8> [[TMP41]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP46:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP45]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP49:%.*]] = shufflevector <8 x i8> [[TMP47]], <8 x i8> [[TMP48]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <8 x i8> [[TMP50]], <8 x i8> [[TMP51]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP55:%.*]] = shufflevector <8 x i8> [[TMP53]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP59:%.*]] = shufflevector <8 x i8> [[TMP56]], <8 x i8> [[TMP57]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP40]], <16 x i8> [[TMP40]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP43]], <16 x i8> [[TMP43]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M13:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M14:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M13]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP46]], <16 x i8> [[TMP46]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M14]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP49]], <16 x i8> [[TMP49]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP52]], <16 x i8> [[TMP52]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP55]], <16 x i8> [[TMP55]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP55]], <16 x i8> [[TMP55]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP59]], <16 x i8> [[TMP59]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP59]], <16 x i8> [[TMP59]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i32 112
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i32 112
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[B]], i64 112
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr i8, ptr [[A]], i64 112
 ; CHECK-NEXT:    [[VLDL64IP_M25:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 0
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M25]], 1
@@ -5538,8 +6216,8 @@ define void @test_src8_dst8_size_127(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 4
 ; CHECK-NEXT:    [[TMP34:%.*]] = load i16, ptr [[TMP32]], align 2
 ; CHECK-NEXT:    store i16 [[TMP34]], ptr [[TMP33]], align 2
-; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP30]], i32 6
-; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[VSTL64IP_M26]], i32 6
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[TMP32]], i32 2
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr i8, ptr [[TMP33]], i32 2
 ; CHECK-NEXT:    [[TMP37:%.*]] = load i8, ptr [[TMP35]], align 1
 ; CHECK-NEXT:    store i8 [[TMP37]], ptr [[TMP36]], align 1
 ; CHECK-NEXT:    ret void
@@ -5556,66 +6234,91 @@ define void @test_src8_dst8_size_128(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <8 x i8> [[TMP31]], <8 x i8> [[TMP33]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP42:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP41]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP45:%.*]] = shufflevector <8 x i8> [[TMP43]], <8 x i8> [[TMP44]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <8 x i8> [[TMP46]], <8 x i8> [[TMP47]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP51:%.*]] = shufflevector <8 x i8> [[TMP49]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP54:%.*]] = shufflevector <8 x i8> [[TMP52]], <8 x i8> [[TMP53]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP55]], <8 x i8> [[TMP32]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP36]], <16 x i8> [[TMP36]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP42]], <16 x i8> [[TMP42]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP45]], <16 x i8> [[TMP45]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP45]], <16 x i8> [[TMP45]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP48]], <16 x i8> [[TMP48]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP48]], <16 x i8> [[TMP48]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP51]], <16 x i8> [[TMP51]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP51]], <16 x i8> [[TMP51]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP54]], <16 x i8> [[TMP54]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP54]], <16 x i8> [[TMP54]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    ret void
@@ -5632,70 +6335,95 @@ define void @test_src8_dst8_size_129(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
-; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
+; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP41:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP40]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
-; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
+; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <8 x i8> [[TMP42]], <8 x i8> [[TMP43]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
-; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
+; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = shufflevector <8 x i8> [[TMP45]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
-; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
+; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP50:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP49]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
-; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
+; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP53:%.*]] = shufflevector <8 x i8> [[TMP51]], <8 x i8> [[TMP52]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
-; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
+; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <8 x i8> [[TMP54]], <8 x i8> [[TMP55]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
-; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
+; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP34:%.*]] = shufflevector <8 x i8> [[TMP57]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
-; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
+; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP39:%.*]] = shufflevector <8 x i8> [[TMP35]], <8 x i8> [[TMP37]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <16 x i8> [[TMP41]], <16 x i8> [[TMP41]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <16 x i8> [[TMP44]], <16 x i8> [[TMP44]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP10:%.*]] = shufflevector <16 x i8> [[TMP47]], <16 x i8> [[TMP47]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP50]], <16 x i8> [[TMP50]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP14:%.*]] = shufflevector <16 x i8> [[TMP50]], <16 x i8> [[TMP50]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP53]], <16 x i8> [[TMP53]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x i8> [[TMP53]], <16 x i8> [[TMP53]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP56]], <16 x i8> [[TMP56]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP22:%.*]] = shufflevector <16 x i8> [[TMP56]], <16 x i8> [[TMP56]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP26:%.*]] = shufflevector <16 x i8> [[TMP34]], <16 x i8> [[TMP34]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP30:%.*]] = shufflevector <16 x i8> [[TMP39]], <16 x i8> [[TMP39]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
 ; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i32 128
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i32 128
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr [[B]], i64 128
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[A]], i64 128
 ; CHECK-NEXT:    [[TMP33:%.*]] = load i8, ptr [[TMP31]], align 1
 ; CHECK-NEXT:    store i8 [[TMP33]], ptr [[TMP32]], align 1
 ; CHECK-NEXT:    ret void
@@ -5712,126 +6440,172 @@ define void @test_src8_dst8_size_255(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP71:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP72:%.*]] = shufflevector <8 x i8> [[TMP71]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
 ; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP73:%.*]] = shufflevector <8 x i8> [[TMP4]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP74:%.*]] = shufflevector <8 x i8> [[TMP8]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP76:%.*]] = shufflevector <8 x i8> [[TMP12]], <8 x i8> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
 ; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP77:%.*]] = shufflevector <8 x i8> [[TMP16]], <8 x i8> [[TMP18]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
 ; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP78:%.*]] = shufflevector <8 x i8> [[TMP20]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
 ; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP79:%.*]] = shufflevector <8 x i8> [[TMP24]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
 ; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
 ; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP81:%.*]] = shufflevector <8 x i8> [[TMP28]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP82:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP82]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP83:%.*]] = shufflevector <16 x i8> [[TMP73]], <16 x i8> [[TMP73]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP84:%.*]] = shufflevector <16 x i8> [[TMP73]], <16 x i8> [[TMP73]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP83]], ptr [[VSTH64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP84]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP86:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP87:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP86]], ptr [[VSTH64IP_M16]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP87]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP88:%.*]] = shufflevector <16 x i8> [[TMP76]], <16 x i8> [[TMP76]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP105:%.*]] = shufflevector <16 x i8> [[TMP76]], <16 x i8> [[TMP76]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP88]], ptr [[VSTH64IP_M18]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP105]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP106:%.*]] = shufflevector <16 x i8> [[TMP77]], <16 x i8> [[TMP77]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP107:%.*]] = shufflevector <16 x i8> [[TMP77]], <16 x i8> [[TMP77]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP106]], ptr [[VSTH64IP_M20]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP107]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP108:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP109:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP108]], ptr [[VSTH64IP_M22]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP109]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP110:%.*]] = shufflevector <16 x i8> [[TMP79]], <16 x i8> [[TMP79]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP111:%.*]] = shufflevector <16 x i8> [[TMP79]], <16 x i8> [[TMP79]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP110]], ptr [[VSTH64IP_M24]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP111]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP112:%.*]] = shufflevector <16 x i8> [[TMP81]], <16 x i8> [[TMP81]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP113:%.*]] = shufflevector <16 x i8> [[TMP81]], <16 x i8> [[TMP81]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP112]], ptr [[VSTH64IP_M26]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP113]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M29:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP31]], i32 8)
 ; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
 ; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M30:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP33]], i32 8)
 ; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 0
 ; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 1
+; CHECK-NEXT:    [[TMP114:%.*]] = shufflevector <8 x i8> [[TMP32]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M31:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP35]], i32 8)
 ; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
 ; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M32:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP37]], i32 8)
 ; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 0
 ; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 1
+; CHECK-NEXT:    [[TMP115:%.*]] = shufflevector <8 x i8> [[TMP36]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M33:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP39]], i32 8)
 ; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
 ; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M34:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP41]], i32 8)
 ; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 0
 ; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 1
+; CHECK-NEXT:    [[TMP70:%.*]] = shufflevector <8 x i8> [[TMP40]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M35:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP43]], i32 8)
 ; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
 ; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M36:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP45]], i32 8)
 ; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 0
 ; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 1
+; CHECK-NEXT:    [[TMP75:%.*]] = shufflevector <8 x i8> [[TMP44]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M37:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP47]], i32 8)
 ; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
 ; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M38:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP49]], i32 8)
 ; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 0
 ; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 1
+; CHECK-NEXT:    [[TMP80:%.*]] = shufflevector <8 x i8> [[TMP48]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M39:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP51]], i32 8)
 ; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
 ; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M40:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP53]], i32 8)
 ; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 0
 ; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 1
+; CHECK-NEXT:    [[TMP85:%.*]] = shufflevector <8 x i8> [[TMP52]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M41:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP55]], i32 8)
 ; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
 ; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M42:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP57]], i32 8)
 ; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 0
-; CHECK-NEXT:    [[VSTL64IP_M43:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP32]], ptr [[VSTH64IP_M28]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M44:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP34]], ptr [[VSTL64IP_M43]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP36]], ptr [[VSTH64IP_M44]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP38]], ptr [[VSTL64IP_M45]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP40]], ptr [[VSTH64IP_M46]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP42]], ptr [[VSTL64IP_M47]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP44]], ptr [[VSTH64IP_M48]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP46]], ptr [[VSTL64IP_M49]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP48]], ptr [[VSTH64IP_M50]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M51]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP52]], ptr [[VSTH64IP_M52]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M53]], i32 8)
-; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP56]], ptr [[VSTH64IP_M54]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M55]], i32 8)
-; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i32 240
-; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i32 240
+; CHECK-NEXT:    [[TMP89:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 1
+; CHECK-NEXT:    [[TMP90:%.*]] = shufflevector <8 x i8> [[TMP56]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP91:%.*]] = shufflevector <16 x i8> [[TMP114]], <16 x i8> [[TMP114]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP92:%.*]] = shufflevector <16 x i8> [[TMP114]], <16 x i8> [[TMP114]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M43:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP91]], ptr [[VSTH64IP_M28]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M44:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP92]], ptr [[VSTL64IP_M43]], i32 8)
+; CHECK-NEXT:    [[TMP93:%.*]] = shufflevector <16 x i8> [[TMP115]], <16 x i8> [[TMP115]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP94:%.*]] = shufflevector <16 x i8> [[TMP115]], <16 x i8> [[TMP115]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP93]], ptr [[VSTH64IP_M44]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP94]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[TMP95:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP96:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP95]], ptr [[VSTH64IP_M46]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP96]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[TMP97:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP98:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP97]], ptr [[VSTH64IP_M48]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP98]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[TMP99:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP100:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP99]], ptr [[VSTH64IP_M50]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP100]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[TMP101:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP102:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP101]], ptr [[VSTH64IP_M52]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP102]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[TMP103:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP104:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP103]], ptr [[VSTH64IP_M54]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP104]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr i8, ptr [[B]], i64 240
+; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[A]], i64 240
 ; CHECK-NEXT:    [[VLDL64IP_M57:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP59]], i32 8)
 ; CHECK-NEXT:    [[TMP61:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M57]], 0
 ; CHECK-NEXT:    [[TMP62:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M57]], 1
@@ -5842,8 +6616,8 @@ define void @test_src8_dst8_size_255(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP65:%.*]] = getelementptr i8, ptr [[VSTL64IP_M58]], i32 4
 ; CHECK-NEXT:    [[TMP66:%.*]] = load i16, ptr [[TMP64]], align 2
 ; CHECK-NEXT:    store i16 [[TMP66]], ptr [[TMP65]], align 2
-; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP62]], i32 6
-; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[VSTL64IP_M58]], i32 6
+; CHECK-NEXT:    [[TMP67:%.*]] = getelementptr i8, ptr [[TMP64]], i32 2
+; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr i8, ptr [[TMP65]], i32 2
 ; CHECK-NEXT:    [[TMP69:%.*]] = load i8, ptr [[TMP67]], align 1
 ; CHECK-NEXT:    store i8 [[TMP69]], ptr [[TMP68]], align 1
 ; CHECK-NEXT:    ret void
@@ -5860,132 +6634,181 @@ define void @test_src8_dst8_size_256(ptr %a, ptr %b) {
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[B]], i32 8)
-; CHECK-NEXT:    [[TMP0:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
+; CHECK-NEXT:    [[TMP63:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP1]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M]], 1
+; CHECK-NEXT:    [[TMP64:%.*]] = shufflevector <8 x i8> [[TMP63]], <8 x i8> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M1:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP3]], i32 8)
-; CHECK-NEXT:    [[TMP4:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
+; CHECK-NEXT:    [[TMP67:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 0
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M1]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M2:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP5]], i32 8)
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 0
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M2]], 1
+; CHECK-NEXT:    [[TMP68:%.*]] = shufflevector <8 x i8> [[TMP67]], <8 x i8> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M3:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP7]], i32 8)
-; CHECK-NEXT:    [[TMP8:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
+; CHECK-NEXT:    [[TMP69:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 0
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M3]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M4:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP9]], i32 8)
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M4]], 1
+; CHECK-NEXT:    [[TMP72:%.*]] = shufflevector <8 x i8> [[TMP69]], <8 x i8> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M5:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP11]], i32 8)
-; CHECK-NEXT:    [[TMP12:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
+; CHECK-NEXT:    [[TMP73:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M5]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M6:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP13]], i32 8)
 ; CHECK-NEXT:    [[TMP14:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M6]], 1
+; CHECK-NEXT:    [[TMP74:%.*]] = shufflevector <8 x i8> [[TMP73]], <8 x i8> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M7:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP15]], i32 8)
-; CHECK-NEXT:    [[TMP16:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
+; CHECK-NEXT:    [[TMP77:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M7]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M8:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP17]], i32 8)
 ; CHECK-NEXT:    [[TMP18:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 0
 ; CHECK-NEXT:    [[TMP19:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M8]], 1
+; CHECK-NEXT:    [[TMP78:%.*]] = shufflevector <8 x i8> [[TMP77]], <8 x i8> [[TMP18]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M9:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP19]], i32 8)
-; CHECK-NEXT:    [[TMP20:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
+; CHECK-NEXT:    [[TMP79:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 0
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M9]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M10:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP21]], i32 8)
 ; CHECK-NEXT:    [[TMP22:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 0
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M10]], 1
+; CHECK-NEXT:    [[TMP82:%.*]] = shufflevector <8 x i8> [[TMP79]], <8 x i8> [[TMP22]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M11:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP23]], i32 8)
-; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
+; CHECK-NEXT:    [[TMP83:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 0
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M11]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M12:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP25]], i32 8)
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 0
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M12]], 1
+; CHECK-NEXT:    [[TMP84:%.*]] = shufflevector <8 x i8> [[TMP83]], <8 x i8> [[TMP26]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M13:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP27]], i32 8)
-; CHECK-NEXT:    [[TMP28:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
+; CHECK-NEXT:    [[TMP87:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 0
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M13]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M14:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP29]], i32 8)
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 0
 ; CHECK-NEXT:    [[TMP31:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M14]], 1
+; CHECK-NEXT:    [[TMP88:%.*]] = shufflevector <8 x i8> [[TMP87]], <8 x i8> [[TMP30]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <16 x i8> [[TMP64]], <16 x i8> [[TMP64]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP89:%.*]] = shufflevector <16 x i8> [[TMP64]], <16 x i8> [[TMP64]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP0]], ptr [[A]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP2]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP89]], ptr [[VSTL64IP_M]], i32 8)
+; CHECK-NEXT:    [[TMP4:%.*]] = shufflevector <16 x i8> [[TMP68]], <16 x i8> [[TMP68]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP92:%.*]] = shufflevector <16 x i8> [[TMP68]], <16 x i8> [[TMP68]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M15:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP4]], ptr [[VSTH64IP_M]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP6]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M16:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP92]], ptr [[VSTL64IP_M15]], i32 8)
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP93:%.*]] = shufflevector <16 x i8> [[TMP72]], <16 x i8> [[TMP72]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M17:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP8]], ptr [[VSTH64IP_M16]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP10]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M18:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP93]], ptr [[VSTL64IP_M17]], i32 8)
+; CHECK-NEXT:    [[TMP12:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP96:%.*]] = shufflevector <16 x i8> [[TMP74]], <16 x i8> [[TMP74]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M19:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP12]], ptr [[VSTH64IP_M18]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP14]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M20:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP96]], ptr [[VSTL64IP_M19]], i32 8)
+; CHECK-NEXT:    [[TMP16:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP98:%.*]] = shufflevector <16 x i8> [[TMP78]], <16 x i8> [[TMP78]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M21:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP16]], ptr [[VSTH64IP_M20]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP18]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M22:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP98]], ptr [[VSTL64IP_M21]], i32 8)
+; CHECK-NEXT:    [[TMP20:%.*]] = shufflevector <16 x i8> [[TMP82]], <16 x i8> [[TMP82]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP100:%.*]] = shufflevector <16 x i8> [[TMP82]], <16 x i8> [[TMP82]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP20]], ptr [[VSTH64IP_M22]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP22]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP100]], ptr [[VSTL64IP_M23]], i32 8)
+; CHECK-NEXT:    [[TMP24:%.*]] = shufflevector <16 x i8> [[TMP84]], <16 x i8> [[TMP84]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP102:%.*]] = shufflevector <16 x i8> [[TMP84]], <16 x i8> [[TMP84]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP24]], ptr [[VSTH64IP_M24]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP26]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M26:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP102]], ptr [[VSTL64IP_M25]], i32 8)
+; CHECK-NEXT:    [[TMP28:%.*]] = shufflevector <16 x i8> [[TMP88]], <16 x i8> [[TMP88]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP104:%.*]] = shufflevector <16 x i8> [[TMP88]], <16 x i8> [[TMP88]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M27:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP28]], ptr [[VSTH64IP_M26]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP30]], ptr [[VSTL64IP_M27]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M28:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP104]], ptr [[VSTL64IP_M27]], i32 8)
 ; CHECK-NEXT:    [[VLDL64IP_M29:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP31]], i32 8)
-; CHECK-NEXT:    [[TMP32:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
+; CHECK-NEXT:    [[TMP106:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 0
 ; CHECK-NEXT:    [[TMP33:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M29]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M30:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP33]], i32 8)
 ; CHECK-NEXT:    [[TMP34:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 0
 ; CHECK-NEXT:    [[TMP35:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M30]], 1
+; CHECK-NEXT:    [[TMP108:%.*]] = shufflevector <8 x i8> [[TMP106]], <8 x i8> [[TMP34]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M31:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP35]], i32 8)
-; CHECK-NEXT:    [[TMP36:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
+; CHECK-NEXT:    [[TMP110:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 0
 ; CHECK-NEXT:    [[TMP37:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M31]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M32:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP37]], i32 8)
 ; CHECK-NEXT:    [[TMP38:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 0
 ; CHECK-NEXT:    [[TMP39:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M32]], 1
+; CHECK-NEXT:    [[TMP65:%.*]] = shufflevector <8 x i8> [[TMP110]], <8 x i8> [[TMP38]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M33:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP39]], i32 8)
-; CHECK-NEXT:    [[TMP40:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
+; CHECK-NEXT:    [[TMP66:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 0
 ; CHECK-NEXT:    [[TMP41:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M33]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M34:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP41]], i32 8)
 ; CHECK-NEXT:    [[TMP42:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 0
 ; CHECK-NEXT:    [[TMP43:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M34]], 1
+; CHECK-NEXT:    [[TMP70:%.*]] = shufflevector <8 x i8> [[TMP66]], <8 x i8> [[TMP42]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M35:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP43]], i32 8)
-; CHECK-NEXT:    [[TMP44:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
+; CHECK-NEXT:    [[TMP71:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 0
 ; CHECK-NEXT:    [[TMP45:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M35]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M36:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP45]], i32 8)
 ; CHECK-NEXT:    [[TMP46:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 0
 ; CHECK-NEXT:    [[TMP47:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M36]], 1
+; CHECK-NEXT:    [[TMP75:%.*]] = shufflevector <8 x i8> [[TMP71]], <8 x i8> [[TMP46]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M37:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP47]], i32 8)
-; CHECK-NEXT:    [[TMP48:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
+; CHECK-NEXT:    [[TMP76:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 0
 ; CHECK-NEXT:    [[TMP49:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M37]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M38:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP49]], i32 8)
 ; CHECK-NEXT:    [[TMP50:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 0
 ; CHECK-NEXT:    [[TMP51:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M38]], 1
+; CHECK-NEXT:    [[TMP80:%.*]] = shufflevector <8 x i8> [[TMP76]], <8 x i8> [[TMP50]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M39:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP51]], i32 8)
-; CHECK-NEXT:    [[TMP52:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
+; CHECK-NEXT:    [[TMP81:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 0
 ; CHECK-NEXT:    [[TMP53:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M39]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M40:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP53]], i32 8)
 ; CHECK-NEXT:    [[TMP54:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 0
 ; CHECK-NEXT:    [[TMP55:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M40]], 1
+; CHECK-NEXT:    [[TMP85:%.*]] = shufflevector <8 x i8> [[TMP81]], <8 x i8> [[TMP54]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M41:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP55]], i32 8)
-; CHECK-NEXT:    [[TMP56:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
+; CHECK-NEXT:    [[TMP86:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 0
 ; CHECK-NEXT:    [[TMP57:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M41]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M42:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP57]], i32 8)
 ; CHECK-NEXT:    [[TMP58:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 0
 ; CHECK-NEXT:    [[TMP59:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M42]], 1
+; CHECK-NEXT:    [[TMP90:%.*]] = shufflevector <8 x i8> [[TMP86]], <8 x i8> [[TMP58]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VLDL64IP_M43:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP59]], i32 8)
-; CHECK-NEXT:    [[TMP60:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 0
+; CHECK-NEXT:    [[TMP91:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 0
 ; CHECK-NEXT:    [[TMP61:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M43]], 1
 ; CHECK-NEXT:    [[VLDH64IP_M44:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.h.64.ip(ptr [[TMP61]], i32 8)
 ; CHECK-NEXT:    [[TMP62:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M44]], 0
+; CHECK-NEXT:    [[TMP94:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDH64IP_M44]], 1
+; CHECK-NEXT:    [[TMP95:%.*]] = shufflevector <8 x i8> [[TMP91]], <8 x i8> [[TMP62]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    [[TMP32:%.*]] = shufflevector <16 x i8> [[TMP108]], <16 x i8> [[TMP108]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP97:%.*]] = shufflevector <16 x i8> [[TMP108]], <16 x i8> [[TMP108]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M45:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP32]], ptr [[VSTH64IP_M28]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP34]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M46:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP97]], ptr [[VSTL64IP_M45]], i32 8)
+; CHECK-NEXT:    [[TMP36:%.*]] = shufflevector <16 x i8> [[TMP65]], <16 x i8> [[TMP65]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP99:%.*]] = shufflevector <16 x i8> [[TMP65]], <16 x i8> [[TMP65]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M47:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP36]], ptr [[VSTH64IP_M46]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP38]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M48:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP99]], ptr [[VSTL64IP_M47]], i32 8)
+; CHECK-NEXT:    [[TMP40:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP101:%.*]] = shufflevector <16 x i8> [[TMP70]], <16 x i8> [[TMP70]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M49:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP40]], ptr [[VSTH64IP_M48]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP42]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M50:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP101]], ptr [[VSTL64IP_M49]], i32 8)
+; CHECK-NEXT:    [[TMP44:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP103:%.*]] = shufflevector <16 x i8> [[TMP75]], <16 x i8> [[TMP75]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M51:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP44]], ptr [[VSTH64IP_M50]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP46]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M52:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP103]], ptr [[VSTL64IP_M51]], i32 8)
+; CHECK-NEXT:    [[TMP48:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP105:%.*]] = shufflevector <16 x i8> [[TMP80]], <16 x i8> [[TMP80]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M53:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP48]], ptr [[VSTH64IP_M52]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP50]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M54:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP105]], ptr [[VSTL64IP_M53]], i32 8)
+; CHECK-NEXT:    [[TMP52:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP107:%.*]] = shufflevector <16 x i8> [[TMP85]], <16 x i8> [[TMP85]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M55:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP52]], ptr [[VSTH64IP_M54]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP54]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M56:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP107]], ptr [[VSTL64IP_M55]], i32 8)
+; CHECK-NEXT:    [[TMP56:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP109:%.*]] = shufflevector <16 x i8> [[TMP90]], <16 x i8> [[TMP90]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M57:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP56]], ptr [[VSTH64IP_M56]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M58:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP58]], ptr [[VSTL64IP_M57]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M58:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP109]], ptr [[VSTL64IP_M57]], i32 8)
+; CHECK-NEXT:    [[TMP60:%.*]] = shufflevector <16 x i8> [[TMP95]], <16 x i8> [[TMP95]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP111:%.*]] = shufflevector <16 x i8> [[TMP95]], <16 x i8> [[TMP95]], <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[VSTL64IP_M59:%.*]] = call ptr @llvm.riscv.esp.vst.l.64.ip(<8 x i8> [[TMP60]], ptr [[VSTH64IP_M58]], i32 8)
-; CHECK-NEXT:    [[VSTH64IP_M60:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP62]], ptr [[VSTL64IP_M59]], i32 8)
+; CHECK-NEXT:    [[VSTH64IP_M60:%.*]] = call ptr @llvm.riscv.esp.vst.h.64.ip(<8 x i8> [[TMP111]], ptr [[VSTL64IP_M59]], i32 8)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -5999,9 +6822,9 @@ define void @test_src8_dst8_size_1023(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst8_size_1023(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst8Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i32 1008
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i32 1008
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst8Const16Rem112(ptr [[A]], ptr [[B]], i32 1008)
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[B]], i64 1008
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[A]], i64 1008
 ; CHECK-NEXT:    [[VLDL64IP_M:%.*]] = call { <8 x i8>, ptr } @llvm.riscv.esp.vld.l.64.ip(ptr [[TMP0]], i32 8)
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractvalue { <8 x i8>, ptr } [[VLDL64IP_M]], 1
@@ -6012,8 +6835,8 @@ define void @test_src8_dst8_size_1023(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i16, ptr [[TMP5]], align 2
 ; CHECK-NEXT:    store i16 [[TMP7]], ptr [[TMP6]], align 2
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP3]], i32 6
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[VSTL64IP_M]], i32 6
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP5]], i32 2
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP6]], i32 2
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i8, ptr [[TMP8]], align 1
 ; CHECK-NEXT:    store i8 [[TMP10]], ptr [[TMP9]], align 1
 ; CHECK-NEXT:    ret void
@@ -6029,7 +6852,7 @@ define void @test_src8_dst8_size_1024(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst8_size_1024(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst8Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst8Const16Rem0(ptr [[A]], ptr [[B]], i32 1024)
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -6043,7 +6866,7 @@ define void @test_src8_dst8_size_20000(ptr %a, ptr %b) {
 ; CHECK-LABEL: define void @test_src8_dst8_size_20000(
 ; CHECK-SAME: ptr [[A:%.*]], ptr [[B:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    tail call void @esp32p4MemCpySrc8Dst8Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
+; CHECK-NEXT:    call void @esp32p4MemCpySrc8Dst8Const16Rem32(ptr [[A]], ptr [[B]], i32 20000)
 ; CHECK-NEXT:    ret void
 ;
 entry:

@@ -14,22 +14,35 @@ target triple = "riscv32-esp-unknown-elf"
 ; separate helpers; caller_v2p2_b (#1) reuses caller_v2p2_a's helper.
 define void @caller_v2p1(ptr align 16 %dst, ptr align 16 %src, i32 %n) #0 {
 ; HELPERS-LABEL: define void @caller_v2p1(
-; HELPERS:         tail call void @esp32p4MemCpySrc16Dst16Var(ptr %dst, ptr %src, i32 %n)
+; HELPERS-NOT:     tail call
+; HELPERS:         call void @esp32p4MemCpySrc16Dst16Var(ptr %dst, ptr %src, i32 %n)
   tail call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 %n, i1 false)
   ret void
 }
 
 define void @caller_v2p2_a(ptr align 16 %dst, ptr align 16 %src, i32 %n) #1 {
 ; HELPERS-LABEL: define void @caller_v2p2_a(
-; HELPERS:         tail call void @esp32p4MemCpySrc16Dst16Var.1(ptr %dst, ptr %src, i32 %n)
+; HELPERS-NOT:     tail call
+; HELPERS:         call void @esp32p4MemCpySrc16Dst16Var.1(ptr %dst, ptr %src, i32 %n)
   tail call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 %n, i1 false)
   ret void
 }
 
 define void @caller_v2p2_b(ptr align 16 %dst, ptr align 16 %src, i32 %n) #1 {
 ; HELPERS-LABEL: define void @caller_v2p2_b(
+; HELPERS-NOT:     tail call
 ; HELPERS:         call void @esp32p4MemCpySrc16Dst16Var.1(ptr %dst, ptr %src, i32 %n)
   tail call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 %n, i1 false)
+  ret void
+}
+
+; Caller alloca passed to helper must never get an unsound `tail` marker.
+define void @caller_alloca(ptr align 16 %dst, i32 %n) #0 {
+; HELPERS-LABEL: define void @caller_alloca(
+; HELPERS-NOT:     tail call
+; HELPERS:         call void @esp32p4MemCpySrc16Dst16Var(ptr %dst, ptr %buf, i32 %n)
+  %buf = alloca [64 x i8], align 16
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %buf, i32 %n, i1 false)
   ret void
 }
 

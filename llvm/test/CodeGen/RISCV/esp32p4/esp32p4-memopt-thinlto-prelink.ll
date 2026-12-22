@@ -51,6 +51,7 @@ define void @copy64(ptr align 16 %d, ptr align 16 %s) {
 ; DEFAULT-NEXT:    [[TMP6:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M2]], 1
 ; DEFAULT-NEXT:    [[VLD128IP_M3:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP6]], i32 16)
 ; DEFAULT-NEXT:    [[TMP7:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 0
+; DEFAULT-NEXT:    [[TMP8:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M3]], 1
 ; DEFAULT-NEXT:    [[VST128IP_M:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP1]], ptr [[D]], i32 16)
 ; DEFAULT-NEXT:    [[VST128IP_M4:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP3]], ptr [[VST128IP_M]], i32 16)
 ; DEFAULT-NEXT:    [[VST128IP_M5:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP5]], ptr [[VST128IP_M4]], i32 16)

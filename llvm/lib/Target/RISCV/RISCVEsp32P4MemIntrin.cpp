@@ -69,8 +69,8 @@ static bool helperCallTypesMatch(Function *F, Value *DstAddr, Value *SrcAddr,
 static constexpr StringRef TargetAttrKinds[] = {"target-cpu", "target-features",
                                                 "tune-cpu"};
 
-// Helpers must share the caller's subtarget: AlwaysInliner rejects mismatched
-// target attributes, and out-of-line helpers must still select PIE intrinsics.
+// Helpers must share the caller's subtarget so out-of-line helpers select PIE
+// intrinsics.
 static void copyTargetAttrs(Function *Helper, const Function *Caller) {
   for (StringRef Kind : TargetAttrKinds)
     if (Caller->hasFnAttribute(Kind))
@@ -116,7 +116,6 @@ bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
           TheModule, FuncName, Builder.GetInsertBlock()->getParent())) {
     if (!helperCallTypesMatch(ExistingFunc, DstAddr, SrcAddr, Size))
       return false;
-    // If function exists, create call directly
     Builder.CreateCall(ExistingFunc, {DstAddr, SrcAddr, Size});
     M->eraseFromParent();
     return true;
@@ -134,7 +133,6 @@ bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
           TheModule, FuncName, Builder.GetInsertBlock()->getParent())) {
     if (!helperCallTypesMatch(ExistingFunc, DstAddr, SrcAddr, Size))
       return false;
-    // If function exists, create call directly
     Builder.CreateCall(ExistingFunc, {DstAddr, SrcAddr, Size});
     return true;
   }
@@ -142,57 +140,10 @@ bool RISCVEsp32P4MemIntrinBase::useExistingHelperFunction(
   return false;
 }
 
-// Create new helper function with inline control parameter
-Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunction(
+Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionPtr(
     IRBuilder<> &Builder, const std::string &FuncName, Value *DstAddr,
-    Value *SrcAddr, bool isInline) {
-
-  // Create new function type
-  FunctionType *FuncTy = FunctionType::get(
-      Builder.getVoidTy(), {Builder.getInt32Ty(), Builder.getInt32Ty()}, false);
-
-  // Create new function
-  Function *MCFunc = Function::Create(FuncTy, GlobalValue::InternalLinkage,
-                                      FuncName, TheModule);
-  auto ArgIt = MCFunc->arg_begin();
-  ArgIt->setName("dst");
-  (++ArgIt)->setName("src");
-
-  // Create function call
-  CallInst *Call = Builder.CreateCall(MCFunc, {DstAddr, SrcAddr});
-
-  // For non-inline functions, set tail call
-  if (!isInline) {
-    Call->setTailCallKind(CallInst::TCK_Tail);
-  }
-
-  // Set function attributes
-  MCFunc->addFnAttr(Attribute::NoUnwind);
-  copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
-
-  if (isInline) {
-    MCFunc->addFnAttr(Attribute::AlwaysInline);
-    MCFunc->addFnAttr(Attribute::InlineHint);
-  } else {
-    MCFunc->addFnAttr(Attribute::NoInline);
-  }
-
-  return MCFunc;
-}
-
-Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionGeneric(
-    IRBuilder<> &Builder, const std::string &FuncName, Value *DstAddr,
-    Value *SrcAddr, Value *Size, bool isInline, bool usePointers) {
-
-  // Choose pointer type or int32 type based on usePointers parameter
-  Type *ParamType;
-  if (usePointers) {
-    ParamType = Builder.getPtrTy();
-  } else {
-    ParamType = Builder.getInt32Ty();
-  }
-
-  // Create new function type
+    Value *SrcAddr, Value *Size) {
+  Type *ParamType = Builder.getPtrTy();
   FunctionType *FuncTy = FunctionType::get(
       Builder.getVoidTy(), {ParamType, ParamType, Builder.getInt32Ty()}, false);
 
@@ -202,68 +153,19 @@ Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionGeneric(
       Existing->eraseFromParent();
   }
 
-  // Create new function
   Function *MCFunc = Function::Create(FuncTy, GlobalValue::InternalLinkage,
                                       FuncName, TheModule);
-  // Name args at create — callers that also setName are redundant but OK.
   auto ArgIt = MCFunc->arg_begin();
   ArgIt->setName("dst");
   (++ArgIt)->setName("src");
   (++ArgIt)->setName("size");
 
-  // Create function call
-  CallInst *Call = Builder.CreateCall(MCFunc, {DstAddr, SrcAddr, Size});
+  Builder.CreateCall(MCFunc, {DstAddr, SrcAddr, Size});
 
-  // For non-inline functions, set tail call
-  if (!isInline) {
-    Call->setTailCallKind(CallInst::TCK_Tail);
-  }
-
-  // Set function attributes
   MCFunc->addFnAttr(Attribute::NoUnwind);
   copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
+  MCFunc->addFnAttr(Attribute::NoInline);
 
-  if (isInline) {
-    MCFunc->addFnAttr(Attribute::AlwaysInline);
-    MCFunc->addFnAttr(Attribute::InlineHint);
-  } else {
-    MCFunc->addFnAttr(Attribute::NoInline);
-  }
-
-  return MCFunc;
-}
-
-Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunction(
-    IRBuilder<> &Builder, const std::string &FuncName, Value *DstAddr,
-    Value *SrcAddr, Value *Size, bool isInline) {
-  return createMemCpyHelperFunctionGeneric(Builder, FuncName, DstAddr, SrcAddr,
-                                           Size, isInline, false);
-}
-
-Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionPtr(
-    IRBuilder<> &Builder, const std::string &FuncName, Value *DstAddr,
-    Value *SrcAddr, Value *Size, bool isInline) {
-  return createMemCpyHelperFunctionGeneric(Builder, FuncName, DstAddr, SrcAddr,
-                                           Size, isInline, true);
-}
-
-Function *RISCVEsp32P4MemIntrinBase::createMemCpyHelperFunctionPtrNoSize(
-    IRBuilder<> &Builder, const std::string &FuncName, Value *Dst, Value *Src,
-    bool isInline) {
-  Type *PtrTy = Builder.getPtrTy();
-  FunctionType *FuncTy =
-      FunctionType::get(Builder.getVoidTy(), {PtrTy, PtrTy}, false);
-  Function *MCFunc = Function::Create(FuncTy, GlobalValue::InternalLinkage,
-                                      FuncName, TheModule);
-  auto ArgIt = MCFunc->arg_begin();
-  ArgIt->setName("dst");
-  (++ArgIt)->setName("src");
-  CallInst *Call = Builder.CreateCall(MCFunc, {Dst, Src});
-  if (!isInline)
-    Call->setTailCallKind(CallInst::TCK_Tail);
-  MCFunc->addFnAttr(Attribute::NoUnwind);
-  copyTargetAttrs(MCFunc, Builder.GetInsertBlock()->getParent());
-  MCFunc->addFnAttr(isInline ? Attribute::InlineHint : Attribute::NoInline);
   return MCFunc;
 }
 
@@ -763,7 +665,7 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignment(
 
       // Create loop processing function with ptr args, must not inline
       Function *MCFunc = createMemCpyHelperFunctionPtr(
-          Builder, HelperName, DstAddr, SrcAddr, Builder.getInt32(Len), false);
+          Builder, HelperName, DstAddr, SrcAddr, Builder.getInt32(Len));
 
       BasicBlock *EntryBB = nullptr, *ForBodyBB = nullptr,
                  *ForCleanupBB = nullptr;
@@ -1048,134 +950,9 @@ bool RISCVEsp32P4MemIntrinPass::processSrc8Dst16OtherConst(
   return processOtherConstAlign(M, BBI, 16, 8);
 }
 
-// src 16| 8 align, dst 16|8 align , var 1-15
-void RISCVEsp32P4MemIntrinPass::processSrc16Dst16From1To15Var(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, Value *Size, bool isInline,
-    MemCpyType Type) {
-  processMemCpyVarFrom1To15(Builder, "esp32p4MemCpySrc16Dst16From0To15Opt", Dst,
-                            Src, Size, isInline, Type);
-}
-
-void RISCVEsp32P4MemIntrinPass::processMemCpyVarFrom1To15(
-    IRBuilder<> &Builder, const std::string &FuncName, Value *Dst, Value *Src,
-    Value *Size, bool isInline, MemCpyType Type) {
-
-  LLVMContext &Ctx = Builder.getContext();
-  // Check if the function already exists in the current TheModule
-  if (useExistingHelperFunction(Builder, FuncName, Dst, Src, Size)) {
-    return;
-  }
-
-  // Create the helper function signature (ptr, ptr, i32) -> void
-  Function *MemCpyFunc = createMemCpyHelperFunctionPtr(Builder, FuncName, Dst,
-                                                       Src, Size, isInline);
-
-  // Create basic blocks for the helper function
-  BasicBlock *EntryBB = BasicBlock::Create(Ctx, "entry", MemCpyFunc);
-  BasicBlock *ReturnBB = BasicBlock::Create(Ctx, "return",
-                                            MemCpyFunc); // Common exit block
-
-  // Create basic blocks for each case in the switch
-  std::vector<BasicBlock *> SwitchBBs;
-  for (int I = 1; I <= 15; I++) {
-    SwitchBBs.push_back(
-        BasicBlock::Create(Ctx, "sw.bb" + std::to_string(I), MemCpyFunc));
-  }
-
-  // --- Populate Entry Basic Block ---
-  IRBuilder<> FuncBuilder(EntryBB);
-
-  // Get function parameters
-  Value *DstArg = MemCpyFunc->arg_begin();
-  DstArg->setName("dst");
-  Value *SrcArg = MemCpyFunc->arg_begin() + 1;
-  SrcArg->setName("src");
-  Value *SizeArg = MemCpyFunc->arg_begin() + 2;
-  SizeArg->setName("size");
-
-  // Create switch statement in the entry block
-  SwitchInst *SI =
-      FuncBuilder.CreateSwitch(SizeArg, ReturnBB, 15); // Default to return
-  for (int I = 1; I <= 15; I++) {
-    // Add case: if SizeArg == i, jump to SwitchBBs[i-1]
-    SI->addCase(FuncBuilder.getInt32(I), SwitchBBs[I - 1]);
-  }
-
-  // --- Populate Switch Case Basic Blocks with LLVM IR ---
-  llvm::Type *I8Ty = FuncBuilder.getInt8Ty();
-  llvm::Type *I16Ty = FuncBuilder.getInt16Ty();
-  llvm::Type *I32Ty = FuncBuilder.getInt32Ty();
-
-  for (int I = 1; I <= 15; I++) {
-    FuncBuilder.SetInsertPoint(
-        SwitchBBs[I - 1]); // Set builder to the correct case block
-    uint64_t BytesToCopy = I;
-    uint64_t BytesCopied = 0;
-    if (Type == MemCpyType::Src16_Dst16_Var ||
-        Type == MemCpyType::Src16_Dst8_Var ||
-        Type == MemCpyType::Src8_Dst16_Var ||
-        Type == MemCpyType::Src8_Dst8_Var) {
-      if (BytesToCopy - BytesCopied >= 8) {
-        // Load and store 64-bit data (ptr passed directly)
-        auto [VectorData, UpdatedSrc] = createEspVldL64Ip(FuncBuilder, SrcArg);
-        DstArg = createEspVstL64Ip(FuncBuilder, VectorData, DstArg);
-        SrcArg = UpdatedSrc;
-        BytesCopied += 8;
-      }
-    }
-    // Generate load/store sequence for copying 'i' bytes
-    // Prioritize 4-byte copies
-    while (BytesToCopy - BytesCopied >= 4) {
-      Value *SrcOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *DstOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *SrcPtr =
-          FuncBuilder.CreateGEP(I8Ty, SrcArg, SrcOffset, "src.gep.i32");
-      Value *DstPtr =
-          FuncBuilder.CreateGEP(I8Ty, DstArg, DstOffset, "dst.gep.i32");
-      // Use natural alignment for the types
-      Value *LoadVal = FuncBuilder.CreateAlignedLoad(I32Ty, SrcPtr, Align(4));
-      FuncBuilder.CreateAlignedStore(LoadVal, DstPtr, Align(4));
-      BytesCopied += 4;
-    }
-    // Handle remaining 2 bytes
-    if (BytesToCopy - BytesCopied >= 2) {
-      Value *SrcOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *DstOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *SrcPtr =
-          FuncBuilder.CreateGEP(I8Ty, SrcArg, SrcOffset, "src.gep.i16");
-      Value *DstPtr =
-          FuncBuilder.CreateGEP(I8Ty, DstArg, DstOffset, "dst.gep.i16");
-      Value *LoadVal = FuncBuilder.CreateAlignedLoad(I16Ty, SrcPtr, Align(2));
-      FuncBuilder.CreateAlignedStore(LoadVal, DstPtr, Align(2));
-      BytesCopied += 2;
-    }
-    // Handle remaining 1 byte
-    if (BytesToCopy - BytesCopied >= 1) {
-      Value *SrcOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *DstOffset = FuncBuilder.getInt32(BytesCopied);
-      Value *SrcPtr =
-          FuncBuilder.CreateGEP(I8Ty, SrcArg, SrcOffset, "src.gep.i8");
-      Value *DstPtr =
-          FuncBuilder.CreateGEP(I8Ty, DstArg, DstOffset, "dst.gep.i8");
-      Value *LoadVal = FuncBuilder.CreateAlignedLoad(I8Ty, SrcPtr, Align(1));
-      FuncBuilder.CreateAlignedStore(LoadVal, DstPtr, Align(1));
-      BytesCopied += 1;
-    }
-
-    // After copying, branch to the common return block
-    FuncBuilder.CreateBr(ReturnBB);
-  }
-
-  // --- Populate Return Basic Block ---
-  FuncBuilder.SetInsertPoint(ReturnBB);
-  FuncBuilder.CreateRetVoid(); // Add return void instruction
-
-  return;
-}
-
 void RISCVEsp32P4MemIntrinPass::processMemCpyVarFrom1To7(
     IRBuilder<> &Builder, const std::string &FuncName, Value *Dst, Value *Src,
-    Value *Size, bool isInline) {
+    Value *Size) {
 
   LLVMContext &Ctx = Builder.getContext();
   // Check if the function already exists in the current TheModule
@@ -1184,8 +961,8 @@ void RISCVEsp32P4MemIntrinPass::processMemCpyVarFrom1To7(
   }
 
   // Create the helper function signature (ptr, ptr, i32) -> void
-  Function *MemCpyFunc = createMemCpyHelperFunctionPtr(Builder, FuncName, Dst,
-                                                       Src, Size, isInline);
+  Function *MemCpyFunc =
+      createMemCpyHelperFunctionPtr(Builder, FuncName, Dst, Src, Size);
 
   // Create basic blocks for the helper function
   BasicBlock *EntryBB = BasicBlock::Create(Ctx, "entry", MemCpyFunc);
@@ -1296,7 +1073,7 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignmentVar(
   }
 
   Function *MemCpyFunc =
-      createMemCpyHelperFunctionPtr(Builder, FuncName, Dst, Src, Size, false);
+      createMemCpyHelperFunctionPtr(Builder, FuncName, Dst, Src, Size);
 
   Value *DstArg = MemCpyFunc->arg_begin();
   Value *SrcArg = MemCpyFunc->arg_begin() + 1;
@@ -1324,8 +1101,7 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignmentVar(
 
   FuncBuilder.SetInsertPoint(HandleSmallSize);
   std::string FuncName1_7 = "esp32p4MemCpy" + srcdstcase + "From1To7Opt";
-  processMemCpyVarFrom1To7(FuncBuilder, FuncName1_7, DstArg, SrcArg, SizeArg,
-                           false);
+  processMemCpyVarFrom1To7(FuncBuilder, FuncName1_7, DstArg, SrcArg, SizeArg);
   FuncBuilder.CreateBr(ReturnBB);
 
   FuncBuilder.SetInsertPoint(CheckMidSizeRange);
@@ -1339,8 +1115,8 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignmentVar(
   DstArg = createEspVstL64Ip(FuncBuilder, VectorData, DstArg);
   Value *SizeMinus8 = FuncBuilder.CreateAdd(SizeArg, FuncBuilder.getInt32(-8),
                                             "size.minus.8", false, true);
-  processMemCpyVarFrom1To7(FuncBuilder, FuncName1_7, DstArg, SrcArg, SizeMinus8,
-                           true);
+  processMemCpyVarFrom1To7(FuncBuilder, FuncName1_7, DstArg, SrcArg,
+                           SizeMinus8);
   FuncBuilder.CreateBr(ReturnBB);
 
   FuncBuilder.SetInsertPoint(HandleLargeSizeLoop);
@@ -1540,7 +1316,7 @@ bool RISCVEsp32P4MemIntrinPass::processMemCpyWithAlignmentVar(
 
   FuncBuilder.SetInsertPoint(HandleRemainingBytes);
   processMemCpyVarFrom1To7(FuncBuilder, FuncName1_7, DstPtrAfter8B,
-                           SrcPtrAfter8B, RemainingBytes, true);
+                           SrcPtrAfter8B, RemainingBytes);
   FuncBuilder.CreateBr(ReturnBB);
 
   FuncBuilder.SetInsertPoint(ReturnBB);
@@ -1986,23 +1762,6 @@ bool RISCVEsp32P4MemIntrinPass::processUnalignCopy(MemCpyInst *M) {
   return true;
 }
 
-void RISCVEsp32P4MemIntrinBase::inlineEsp32P4MemCpy() {
-  PassBuilder PB;
-  // Populate analysis managers and register Polly-specific analyses.
-  LoopAnalysisManager LAM;
-  FunctionAnalysisManager FAM;
-  CGSCCAnalysisManager CGAM;
-  ModuleAnalysisManager MAM;
-  PB.registerModuleAnalyses(MAM);
-  PB.registerCGSCCAnalyses(CGAM);
-  PB.registerFunctionAnalyses(FAM);
-  PB.registerLoopAnalyses(LAM);
-  PB.crossRegisterProxies(LAM, FAM, CGAM, MAM);
-  ModulePassManager MPM;
-  MPM.addPass(AlwaysInlinerPass());
-  PreservedAnalyses PA = MPM.run(*TheModule, MAM);
-}
-
 bool RISCVEsp32P4MemIntrinPass::processMemCpyToSIMD(MemCpyInst *M,
                                                     BasicBlock::iterator &BBI,
                                                     MemCpyType Type) {
@@ -2104,8 +1863,6 @@ bool RISCVEsp32P4MemIntrinPass::iterateOnFunction(Function &F) {
     if (processMemCpyToSIMD(M, BI, Type))
       MadeChange = true;
   }
-  if (MadeChange)
-    inlineEsp32P4MemCpy();
 
   return MadeChange;
 }
@@ -2170,22 +1927,6 @@ PreservedAnalyses RISCVEsp32P4MemIntrinPass::run(Function &F,
   bool MadeChange = runImpl(F, &TLI, AA, AC, DT, PDT, &MSSA->getMSSA(), AM);
   if (!MadeChange)
     return PreservedAnalyses::all();
-  if (ChangedCFG)
-    AM.invalidate(F, PreservedAnalyses::none());
-  if (MadeChange) {
-    FunctionPassManager FPM;
-    // Basic dead code elimination
-    FPM.addPass(DCEPass());
-
-    // Simplify control flow graph - merge basic blocks and delete unreachable
-    // code
-    FPM.addPass(SimplifyCFGPass());
-
-    // Instruction combination - simplify and optimize instruction sequence
-    FPM.addPass(InstCombinePass());
-
-    FPM.run(F, AM);
-  }
 
   PreservedAnalyses PA;
   if (ChangedCFG)

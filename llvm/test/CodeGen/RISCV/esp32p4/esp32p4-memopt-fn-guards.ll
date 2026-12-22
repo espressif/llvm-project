@@ -313,6 +313,7 @@ define void @cpy_normal(ptr align 16 %d, ptr align 16 %s) {
 ; CPY-NEXT:    [[TMP30:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M21]], 1
 ; CPY-NEXT:    [[VLD128IP_M22:%.*]] = call { <16 x i8>, ptr } @llvm.riscv.esp.vld.128.ip(ptr [[TMP30]], i32 16)
 ; CPY-NEXT:    [[TMP31:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M22]], 0
+; CPY-NEXT:    [[TMP32:%.*]] = extractvalue { <16 x i8>, ptr } [[VLD128IP_M22]], 1
 ; CPY-NEXT:    [[VST128IP_M23:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP17]], ptr [[VST128IP_M14]], i32 16)
 ; CPY-NEXT:    [[VST128IP_M24:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP19]], ptr [[VST128IP_M23]], i32 16)
 ; CPY-NEXT:    [[VST128IP_M25:%.*]] = call ptr @llvm.riscv.esp.vst.128.ip(<16 x i8> [[TMP21]], ptr [[VST128IP_M24]], i32 16)
