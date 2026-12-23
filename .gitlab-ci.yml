@@ -85,6 +85,9 @@ workflow:
 .if-esp-main-workflow: &if-esp-main-workflow
   if: '$CI_COMMIT_REF_NAME == $ESP_MAIN_BRANCH || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $ESP_MAIN_BRANCH'
 
+.if-draft-mr: &if-draft-mr
+  if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_DRAFT == "true" || $CI_MERGE_REQUEST_TITLE =~ /(?i)^(Draft|WIP):|^\[(Draft|WIP)\]|^\((Draft|WIP)\)/)'
+
 .configure-build-jobs: &configure-build-jobs |
   ccache --zero-stats || true
   ccache --show-stats || true
@@ -209,6 +212,10 @@ rebase_on_main:
 .check_pre_commit_template:
   stage: pre_check
   tags: [ "amd64", "build" ]
+  timeout: 45m
+  variables:
+    GIT_DEPTH: "100"
+    GIT_STRATEGY: fetch
   rules:
     # Relax only when the MR is explicitly marked (CI_MERGE_REQUEST_LABELS is set for MR pipelines).
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)allow_format_checks_failure(,|$)/'
@@ -222,6 +229,7 @@ rebase_on_main:
 check_code_format:
   extends: .check_pre_commit_template
   script:
+    - git cat-file -e $CI_MERGE_REQUEST_DIFF_BASE_SHA^{commit} 2>/dev/null || git fetch --unshallow origin
     - python3 $PWD/llvm/utils/git/code-format-helper.py
       --start-rev $CI_MERGE_REQUEST_DIFF_BASE_SHA
       --end-rev HEAD
@@ -229,6 +237,7 @@ check_code_format:
 check_commit_message:
   extends: .check_pre_commit_template
   script:
+    - git cat-file -e $CI_MERGE_REQUEST_DIFF_BASE_SHA^{commit} 2>/dev/null || git fetch --unshallow origin
     - python3 $PWD/llvm/utils/git/esp-commit-msg-check.py
       $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD
 
@@ -239,6 +248,7 @@ check_commit_message:
       - ${DIST_DIR}/
       - ${BUILD_DIR}/*.log
       - ${BUILD_DIR}/CMakeCache.txt
+      - ${BUILD_DIR}/.ninja_log
     when: always
     expire_in: 3 days
   dependencies: []
@@ -248,6 +258,7 @@ check_commit_message:
       - runner_system_failure
       - stuck_or_timeout_failure
       - api_failure
+  timeout: 150m
   variables:
     TARGET: "Xtensa;RISCV"
     USE_LINKER: "ld"
@@ -262,6 +273,8 @@ check_commit_message:
     PACK_TARGET_LIBS: "OFF"
     PACK_EXTRA_TOOLS: "OFF"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -466,6 +479,7 @@ build_and_test:
       - ${DIST_DIR}/
       - ${BUILD_DIR}/*.log
       - ${BUILD_DIR}/CMakeCache.txt
+      - ${BUILD_DIR}/.ninja_log
     when: always
     expire_in: 3 days
   retry:
@@ -474,10 +488,15 @@ build_and_test:
       - runner_system_failure
       - stuck_or_timeout_failure
       - api_failure
+  timeout: 150m
   variables:
+    GIT_DEPTH: "100"
+    GIT_STRATEGY: fetch
     PACK_TOOL: "tar cJhvf"
     CACHE_KEY: ccache-$CI_JOB_NAME
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-scheduled-sync
       when: never
     - if: '$CI_COMMIT_REF_NAME == $ESP_MAIN_BRANCH || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $ESP_MAIN_BRANCH'
@@ -486,6 +505,8 @@ build_and_test:
     - when: on_success
   cache:
     key: $CACHE_KEY
+    fallback_keys:
+      - ccache-esp_main-$CI_JOB_NAME
     paths:
       - $CCACHE_DIR
   before_script:
@@ -544,6 +565,9 @@ build_and_test:
       XTENSA_TARGET_DRIVER='^(clang/lib/Basic/Targets/Xtensa|clang/lib/Driver/ToolChains/.*[Xx]tensa)'
       LLD='^lld/'
       DIFF_BASE=""
+      if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] && ! git cat-file -e "${CI_MERGE_REQUEST_DIFF_BASE_SHA}^{commit}" 2>/dev/null; then
+        git fetch --unshallow origin || true
+      fi
       if [ "${CI_PIPELINE_SOURCE:-}" = "merge_request_event" ] \
          && [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] \
          && git cat-file -e "${CI_MERGE_REQUEST_DIFF_BASE_SHA}^{commit}" 2>/dev/null; then
@@ -593,17 +617,20 @@ build_and_test:
     - echo "Run LLVM/Clang unit tests";
     - touch ${BUILD_PATH}/tests.log;
     - chmod o+w ${BUILD_PATH}/tests.log;
-    - time runuser -u test_runner -- ninja -C ${BUILD_PATH} -j${MAX_NINJA_JOBS} ${TEST_TARGETS} > ${BUILD_PATH}/tests.log 2>&1;
-    - echo "LLVM/Clang unit tests finished";
     - |
+      PIE_TARGETS=""
       if [ "${BUILD_PIE_TOOLS}" = "1" ]; then
-        echo "Build tools for PIE optimization tests"
-        touch ${BUILD_PATH}/pie-tools.log
-        chmod o+w ${BUILD_PATH}/pie-tools.log
-        time runuser -u test_runner -- ninja -C ${BUILD_PATH} -j${MAX_NINJA_JOBS} clang llc llvm-objdump opt > ${BUILD_PATH}/pie-tools.log 2>&1
-      else
-        echo "Skip build of tools for PIE optimization tests"
+        PIE_TARGETS="clang llc llvm-objdump opt"
       fi
+      rc=0
+      time runuser -u test_runner -- ninja -C ${BUILD_PATH} -j${MAX_NINJA_JOBS} ${TEST_TARGETS} ${PIE_TARGETS} > ${BUILD_PATH}/tests.log 2>&1 || rc=$?
+      if [ "${BUILD_PIE_TOOLS}" = "1" ]; then
+        # pie-tools.log is a copy of tests.log (single combined ninja run),
+        # kept so the after_script OOM grep below keeps working unchanged.
+        cp ${BUILD_PATH}/tests.log ${BUILD_PATH}/pie-tools.log
+      fi
+      if [ $rc -ne 0 ]; then exit $rc; fi
+    - echo "LLVM/Clang unit tests finished";
     - chown -R ${CUR_USER} ${BUILD_PATH};
     - chown -R ${CUR_USER} ${CCACHE_DIR};
     - mkdir -p ${PWD}/${DIST_DIR}
@@ -612,7 +639,7 @@ build_and_test:
         PIE_TEST_TOOLS_ARCH=${PWD}/${DIST_DIR}/pie_test_tools.tar.xz
         pushd ${BUILD_PATH}
         echo "Packing tools for PIE optimization tests"
-        time ${PACK_TOOL} ${PIE_TEST_TOOLS_ARCH} bin/clang bin/llc bin/llvm-objdump bin/opt lib/clang
+        time XZ_OPT=-T0 ${PACK_TOOL} ${PIE_TEST_TOOLS_ARCH} bin/clang bin/llc bin/llvm-objdump bin/opt lib/clang
         echo "Packing tools for PIE optimization tests finished"
         popd
       else
@@ -628,11 +655,13 @@ build_windows-msvc:
   needs: []
   image: $MSVC_IMAGE
   tags: [windows-vm, brew]
+  timeout: 60m
   dependencies: []
   artifacts:
     paths:
       - ${BUILD_DIR}/*.log
       - ${BUILD_DIR}/CMakeCache.txt
+      - ${BUILD_DIR}/.ninja_log
     when: always
     expire_in: 3 days
   variables:
@@ -651,6 +680,8 @@ build_windows-msvc:
     paths:
       - .ccache
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -716,10 +747,13 @@ build_x86_64-linux-gnu:
   stage: test_build
   image: ${AMD64_IMAGE}
   needs: []
+  timeout: 240m
   variables:
     CONF_HOST: "x86_64-linux-gnu"
     USE_LINKER: "lld"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -772,6 +806,8 @@ build_x86_64-w64-mingw32:
     CONF_HOST: "x86_64-w64-mingw32"
     CROSS_BUILD_MINGW: "ON"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -791,6 +827,8 @@ build_arm-linux-gnueabihf:
   variables:
     CONF_HOST: "arm-linux-gnueabihf"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -810,6 +848,8 @@ build_aarch64-linux-gnu:
   variables:
     CONF_HOST: "aarch64-linux-gnu"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -829,6 +869,8 @@ build_x86_64-apple-darwin:
   variables:
     CONF_HOST: "x86_64-apple-darwin21.1"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -848,6 +890,8 @@ build_aarch64-apple-darwin:
   variables:
     CONF_HOST: "aarch64-apple-darwin21.1"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -1038,6 +1082,8 @@ sign_aarch64-apple-darwin:
     CONF_HOST: "x86_64-linux-gnu"
     UNPACK_TOOL: "tar xJf"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
@@ -1118,6 +1164,8 @@ test_pie_optimizations:
   # $RISCV_LOCAL_CHANGE_RE and $RISCV_CROSS_CHANGE_RE are separate rules: each expanded
   # regexp must stay within GitLab's 255-character limit.
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-scheduled-sync
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH'
@@ -1191,6 +1239,8 @@ test_xesppie_td_changes:
   variables:
     ESP_COMPILER_TESTS_CLONE_ARGS: "--single-branch --branch master"
   rules:
+    - <<: *if-draft-mr
+      when: never
     - if: '$CI_COMMIT_TAG'
       when: never
     - changes:
@@ -1211,6 +1261,8 @@ upload_to_http:
     # force the fetch strategy to clean old archives up in dist/ dir
     GIT_STRATEGY: fetch
   rules:
+    - <<: *if-draft-mr
+      when: never
     - <<: *if-esp-main-workflow
       when: never
     - <<: *if-scheduled-sync
