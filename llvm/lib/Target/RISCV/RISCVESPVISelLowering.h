@@ -28,13 +28,13 @@ namespace RISCV {
 bool getESPVTgtMemIntrinsic(TargetLowering::IntrinsicInfo &Info,
                             const CallBase &I, unsigned Intrinsic);
 
-/// Placeholder scaffold hook for ESPV aligned constant-size memcpy/memmove
-/// lowering. Always returns MVT::Other until implemented in the follow-up MR.
+/// Return the optimal ESPV vector type for aligned constant-size memcpy or
+/// memmove lowering, or MVT::Other to fall back to scalar operations.
 EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
                             const AttributeList &FuncAttributes);
 
-/// Placeholder scaffold hook for ESPV optimal memop lowering. Currently
-/// forwards unconditionally to TargetLowering::findOptimalMemOpLowering.
+/// Find optimal memop lowering for ESPV, guarding non-zero address spaces and
+/// capping PIE vector memmove plans at 4 ops to avoid Q-register spilling.
 bool findESPVOptimalMemOpLowering(
     const TargetLowering &TLI, LLVMContext &Context, std::vector<EVT> &MemOps,
     unsigned Limit, const MemOp &Op, unsigned DstAS, unsigned SrcAS,

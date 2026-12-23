@@ -12,6 +12,9 @@
 
 #include "RISCVESPVISelLowering.h"
 #include "RISCV.h"
+#include "RISCVESP32P4MemOptUtils.h"
+#include "RISCVESP32P4Memmove.h"
+#include "RISCVEsp32P4MemIntrin.h"
 #include "RISCVISelLowering.h"
 #include "RISCVRegisterInfo.h"
 #include "RISCVSelectionDAGInfo.h"
@@ -5511,16 +5514,37 @@ bool espvVectorMemRequiresNaturalAlignment(bool HasESPVTargetLowering, EVT VT,
 }
 
 static cl::opt<bool>
-    EnableESPVISelMemOp("riscv-espv-isel-memop", cl::Hidden, cl::init(false),
+    EnableESPVISelMemOp("riscv-espv-isel-memop", cl::Hidden, cl::init(true),
                         cl::desc("Enable ESPV ISel memop lowering hooks"));
 
 EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
                             const AttributeList &FuncAttributes) {
   (void)Context;
-  (void)Op;
-  (void)FuncAttributes;
-  if (!EnableESPVISelMemOp)
+  if (!EnableESPVISelMemOp || Op.isVolatile())
     return MVT::Other;
+
+  if (Op.isMemcpy()) {
+    if (!EnableEsp32P4MemOpt && !EnableRISCVEsp32P4MemIntrin)
+      return MVT::Other;
+  } else if (Op.isMemmove()) {
+    if (!EnableEsp32P4MemOpt && !EnableRISCVESP32P4Memmove)
+      return MVT::Other;
+  } else {
+    return MVT::Other;
+  }
+
+  if (!isEligibleForESPVMemOpt(FuncAttributes))
+    return MVT::Other;
+
+  if (!Op.isFixedDstAlign())
+    return MVT::Other;
+
+  Align CommonAlign = std::min(Op.getDstAlign(), Op.getSrcAlign());
+  if (Op.size() >= 16 && CommonAlign >= Align(16))
+    return MVT::v16i8;
+  if (Op.size() >= 8 && CommonAlign >= Align(8))
+    return MVT::v8i8;
+
   return MVT::Other;
 }
 
@@ -5528,20 +5552,55 @@ bool findESPVOptimalMemOpLowering(
     const TargetLowering &TLI, LLVMContext &Context, std::vector<EVT> &MemOps,
     unsigned Limit, const MemOp &Op, unsigned DstAS, unsigned SrcAS,
     const AttributeList &FuncAttributes, EVT *LargestVT) {
-  (void)EnableESPVISelMemOp;
-  return TLI.TargetLowering::findOptimalMemOpLowering(
-      Context, MemOps, Limit, Op, DstAS, SrcAS, FuncAttributes, LargestVT);
+  // TargetLowering::getOptimalMemOpType does not receive DstAS/SrcAS on MemOp.
+  // Adding NoImplicitFloat to FuncAttributes signals getESPVOptimalMemOpType to
+  // decline PIE vector ops for non-zero address spaces without changing the
+  // generic TargetLowering hook signature.
+  if (EnableESPVISelMemOp &&
+      (DstAS != 0 || (Op.isMemcpyOrMemmove() && SrcAS != 0))) {
+    AttributeList GuardedAttrs =
+        FuncAttributes.addFnAttribute(Context, Attribute::NoImplicitFloat);
+    return TLI.TargetLowering::findOptimalMemOpLowering(
+        Context, MemOps, Limit, Op, DstAS, SrcAS, GuardedAttrs, LargestVT);
+  }
+  if (!TLI.TargetLowering::findOptimalMemOpLowering(
+          Context, MemOps, Limit, Op, DstAS, SrcAS, FuncAttributes, LargestVT))
+    return false;
+  // Inline memmove issues all loads before any stores. Cap PIE vector memmove
+  // plans at 4 ops so 128-bit memmove (<= 64B) stays within 4 of q0..q7 without
+  // spilling, without regressing scalar non-PIE memmoves.
+  if (EnableESPVISelMemOp && Op.isMemmove() && MemOps.size() > 4 &&
+      llvm::any_of(MemOps, [](EVT VT) { return VT.isVector(); })) {
+    // A PIE plan over the cap falls back to a scalar plan when one fits
+    // the caller's limit, instead of forcing a libcall.
+    MemOps.clear();
+    AttributeList ScalarAttrs =
+        FuncAttributes.addFnAttribute(Context, Attribute::NoImplicitFloat);
+    return TLI.TargetLowering::findOptimalMemOpLowering(
+        Context, MemOps, Limit, Op, DstAS, SrcAS, ScalarAttrs, LargestVT);
+  }
+  return true;
 }
 
 bool canESPVMergeStoresTo(unsigned AS, EVT MemVT, const MachineFunction &MF) {
-  (void)AS;
-  (void)MF;
   if (!MemVT.isVector())
     return true;
+  // DAGCombiner can merge two 128-bit ESPV loads/stores into one v32i8
+  // (256-bit) memory op. There is no single native 256-bit load/store; v32i8 is
+  // lowered via Custom LOAD/STORE. Blocking wide merge keeps 128-bit ops and
+  // avoids legalization/assert issues on store-of-load chains.
   if (MemVT.getSizeInBits() > 128)
     return false;
   if (!EnableESPVISelMemOp)
     return true;
+  // Gate implicit 64/128-bit PIE vector store-merging behind the memopt opt-in
+  // and RTOS/sanitizer/address-space safety contract so DAGCombiner cannot
+  // synthesize PIE q-register ops when memopt is off or under noimplicitfloat.
+  if (!EnableEsp32P4MemOpt && !EnableRISCVEsp32P4MemIntrin &&
+      !EnableRISCVESP32P4Memmove)
+    return false;
+  if (AS != 0 || !isEligibleForESPVMemOpt(MF.getFunction()))
+    return false;
   return true;
 }
 } // namespace RISCV
