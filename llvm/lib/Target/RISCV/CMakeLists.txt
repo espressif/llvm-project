@@ -62,6 +62,7 @@ add_llvm_target(RISCVCodeGen
   RISCVESPInstrInfo.cpp
   RISCVInterleavedAccess.cpp
   RISCVISelDAGToDAG.cpp
+  RISCVESPISelDAGToDAG.cpp
   RISCVISelLowering.cpp
   RISCVESPISelLowering.cpp
   RISCVESPVISelLowering.cpp
