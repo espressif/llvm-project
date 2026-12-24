@@ -678,13 +678,23 @@ MachineBasicBlock *RISCVTargetLowering::emitDSPInstrWithCustomInserter(
     return MBB;
   }
   case RISCV::ESP_MULS16X2_P: {
+    // The pseudo carries no real outputs (see RISCVInstrInfoESPDSP.td): its
+    // rd/rd2 operand slots are placeholders for results ISel may discard.
+    // Defining those vregs again here would break SSA (multiple defs,
+    // LiveVariables assert), and rewriting later uses of the placeholder
+    // registers to the fresh results is wrong: the placeholders can be
+    // physical $x0 (constant-0 operand) or vregs whose later uses must keep
+    // reading the original operands. Emit the real instruction with fresh
+    // defs and the original inputs, then delete only the pseudo. Later uses
+    // of the original input registers stay untouched, and any placeholder
+    // COPY def with remaining uses is kept by the register allocator.
     unsigned Opc = RISCV::ESP_MULS16X2;
     MachineBasicBlock *MBB = MI.getParent();
     MachineOperand &RS1 = MI.getOperand(0);
     MachineOperand &RS2 = MI.getOperand(1);
-    const TargetRegisterClass *RC = &RISCV::GPRPIERegClass;
-    unsigned R1 = MRI.createVirtualRegister(RC);
-    unsigned R2 = MRI.createVirtualRegister(RC);
+
+    Register R1 = MRI.createVirtualRegister(&RISCV::GPRRegClass);
+    Register R2 = MRI.createVirtualRegister(&RISCV::GPRRegClass);
     BuildMI(*MBB, MI, DL, TII.get(Opc))
         .addReg(R1, RegState::Define)
         .addReg(R2, RegState::Define)

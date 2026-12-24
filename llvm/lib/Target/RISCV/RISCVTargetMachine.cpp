@@ -608,6 +608,19 @@ void RISCVPassConfig::addPreEmitPass() {
   // basic block alignment. It must be done before Branch Relaxation to
   // prevent the adjusted offset exceeding the branch range.
   addPass(createRISCVIndirectBranchTrackingPass());
+  // H4 pipeline hazard: insert NOPs so MAC/MUL rd and XACC have at least 2
+  // instructions before use (Def 3 per H4 ISA). This runs after the PostRA
+  // scheduler and block placement so no later reordering pass can move the
+  // inserted NOPs away from the def/use pair, and before branch relaxation
+  // so relaxation sees the inserted NOP size growth. Later passes (branch
+  // relaxation, compression, pseudo expansion, outlining) cannot remove
+  // instructions between a def and its use. Register unconditionally:
+  // CreateTargetPostRAHazardRecognizer already returns nullptr unless the
+  // function's subtarget hasVendorXespdsp(), which correctly handles both
+  // -xespdsp (a feature-string contains() check would match it) and
+  // per-function target-features attributes (which a CPU/string check on
+  // the TargetMachine would miss).
+  addPass(&PostRAHazardRecognizerID);
   addPass(&BranchRelaxationPassID);
   addPass(createRISCVMakeCompressibleOptPass());
 }

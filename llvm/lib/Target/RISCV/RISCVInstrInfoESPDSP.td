@@ -48,7 +48,8 @@ def ESP_MULS16IX2_P : PseudoEsp<(outs), (ins GPRPIE:$rs1, GPRPIE:$rs2, shamt:$sh
 				"!esp_muls16ix2_p $rd, $rd2, $rs1, $rs2, $shamt",
 			[(int_riscv_esp_muls16ix2 GPRPIE:$rs1, GPRPIE:$rs2, timm:$shamt, GPRPIE:$rd, GPRPIE:$rd2)]>;
 
-def ESP_MULS16X2: Esp32DSPInst<(outs GPR:$rd, GPR:$rd2), (ins GPR:$rs1, GPR:$rs2),
+// H4 ISA: rs1, rs2 restricted to x8-x15 or x24-x31 (GPRPIE).
+def ESP_MULS16X2: Esp32DSPInst<(outs GPR:$rd, GPR:$rd2), (ins GPRPIE:$rs1, GPRPIE:$rs2),
                    "esp.muls16x2\t $rd, $rd2, $rs1, $rs2", []> 
 {
   bits<5> rs1;
@@ -69,9 +70,9 @@ def ESP_MULS16X2: Esp32DSPInst<(outs GPR:$rd, GPR:$rd2), (ins GPR:$rs1, GPR:$rs2
 }
 
 let usesCustomInserter = 1 in 
-def ESP_MULS16X2_P : PseudoEsp<(outs), (ins GPR:$rs1, GPR:$rs2, GPR:$rd, GPR:$rd2),
+def ESP_MULS16X2_P : PseudoEsp<(outs), (ins GPRPIE:$rs1, GPRPIE:$rs2, GPR:$rd, GPR:$rd2),
 				"!esp_muls16x2_p $rd, $rd2, $rs1, $rs2",
-			[(int_riscv_esp_muls16x2 GPR:$rs1, GPR:$rs2, GPR:$rd, GPR:$rd2)]>;
+			[(int_riscv_esp_muls16x2 GPRPIE:$rs1, GPRPIE:$rs2, GPR:$rd, GPR:$rd2)]>;
 
 def ESP_MULS32I: Esp32DSPInst<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2, shamt:$shamt),
                    "esp.muls32i\t $rd, $rs1, $rs2, $shamt", [(set GPR:$rd, (int_riscv_esp_muls32i GPR:$rs1, GPR:$rs2, timm:$shamt))]> 

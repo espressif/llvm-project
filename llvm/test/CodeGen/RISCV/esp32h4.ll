@@ -61,23 +61,59 @@ define void @test(){
 ; CHECK-NEXT:    esp.lbu.ip zero, t4, 14, 1
 ; CHECK-NEXT:    esp.lbu.xp zero, a3, zero
 ; CHECK-NEXT:    esp.movw.xacc t6, t1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs32i t3, a7, 32
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs32 t4, a5
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs32.ld zero, a3, a6, t4
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs32.st t1, t0, zero, zero
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs16ix2 zero, t0, 17
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs16x2 a5, a0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs16x2.ld zero, zero, t1, a6
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs16x1.ld zero, t1, a3, a1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.macs16x2.st a3, zero, t1, t4
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus32i t6, t6, 2
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus32 a2, a1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus32.ld zero, t3, a6, a5
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus32.st t2, t2, a1, t0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus16ix2 t2, t0, 5
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus16x2 t6, t6
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus16x2.ld zero, t4, a4, a7
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus16x1.ld zero, t6, a0, a2
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    esp.msus16x2.st zero, t0, t0, t0
 ; CHECK-NEXT:    lw s0, 12(sp) # 4-byte Folded Reload
 ; CHECK-NEXT:    lw s1, 8(sp) # 4-byte Folded Reload
@@ -137,6 +173,29 @@ define void @test(){
 	%27 = tail call i32 @llvm.riscv.esp.msus16x1.ld(i32 14, i32 12, i32 1)
 	tail call void @llvm.riscv.esp.msus16x2.st(i32 0, i32 5, i32 5, i32 5)
 	ret void
+}
+
+; Regression (Duo !303): esp.abs of constant 0 must keep reading $x0, not a
+; muls16x2 result register. The pseudo expansion must not rewrite uses.
+define i32 @abs_zero_operand_preserved() {
+; CHECK-LABEL: abs_zero_operand_preserved:
+; CHECK:       # %bb.0:
+; CHECK-NEXT:    esp.abs a0, zero
+; CHECK-NEXT:    ret
+  %1 = tail call i32 @llvm.riscv.esp.abs(i32 0)
+  ret i32 %1
+}
+
+; Regression (Duo !303): with rs2 == rd2 tied and rd tied to constant 0, the
+; expansion must keep the original rhs register live for the return.
+define i32 @muls16x2_rhs_zero_preserved(i32 %rhs) {
+; CHECK-LABEL: muls16x2_rhs_zero_preserved:
+; CHECK:       # %bb.0:
+; CHECK-NEXT:    li a1, 2
+; CHECK-NEXT:    esp.muls16x2 zero, zero, a1, a0
+; CHECK-NEXT:    ret
+  tail call void @llvm.riscv.esp.muls16x2(i32 2, i32 %rhs, i32 0, i32 %rhs)
+  ret i32 %rhs
 }
 
 declare void @llvm.riscv.esp.muls16ix2(i32, i32, i32, i32, i32) nounwind

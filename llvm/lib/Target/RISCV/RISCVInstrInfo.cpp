@@ -14,6 +14,7 @@
 #include "MCTargetDesc/RISCVBaseInfo.h"
 #include "MCTargetDesc/RISCVMatInt.h"
 #include "RISCV.h"
+#include "RISCVESPDSPHazardRecognizer.h"
 #include "RISCVESPInstrInfo.h"
 #include "RISCVMachineFunctionInfo.h"
 #include "RISCVSubtarget.h"
@@ -30,6 +31,7 @@
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/MachineTraceMetrics.h"
 #include "llvm/CodeGen/RegisterScavenging.h"
+#include "llvm/CodeGen/ScheduleHazardRecognizer.h"
 #include "llvm/CodeGen/StackMaps.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/Module.h"
@@ -102,6 +104,18 @@ MCInst RISCVInstrInfo::getNop() const {
       .addReg(RISCV::X0)
       .addReg(RISCV::X0)
       .addImm(0);
+}
+
+void RISCVInstrInfo::insertNoop(MachineBasicBlock &MBB,
+                                MachineBasicBlock::iterator MI) const {
+  DebugLoc DL;
+  if (STI.hasStdExtZca())
+    BuildMI(MBB, MI, DL, get(RISCV::C_NOP));
+  else
+    BuildMI(MBB, MI, DL, get(RISCV::ADDI))
+        .addReg(RISCV::X0)
+        .addReg(RISCV::X0)
+        .addImm(0);
 }
 
 Register RISCVInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
@@ -5539,6 +5553,14 @@ bool RISCVInstrInfo::isVRegCopy(const MachineInstr *MI, unsigned LMul) const {
   auto [RCLMul, RCFractional] =
       RISCVVType::decodeVLMUL(RISCVRI::getLMul(RC->TSFlags));
   return (!RCFractional && LMul == RCLMul) || (RCFractional && LMul == 1);
+}
+
+ScheduleHazardRecognizer *
+RISCVInstrInfo::CreateTargetPostRAHazardRecognizer(const MachineFunction &MF,
+                                                   MachineLoopInfo *MLI) const {
+  if (!STI.hasVendorXespdsp())
+    return nullptr;
+  return new RISCVESPDSPHazardRecognizer(MF);
 }
 
 bool RISCVInstrInfo::isSchedulingBoundary(const MachineInstr &MI,
