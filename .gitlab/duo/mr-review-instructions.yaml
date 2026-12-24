@@ -160,3 +160,22 @@ instructions:
         (e.g. a coverage report) and do not block.
       14. When an MR adds more than ~300 lines of new test code, ask the author to state in the description what each new
         file covers that existing tests do not.
+
+  - name: GitLab CI Configuration
+    fileFilters:
+      - ".gitlab-ci.yml"
+      - ".gitlab/**/*.yml"
+    instructions: |
+      1. Before accepting a new or changed `rules:`/`variables:` entry on a job or template, check it against
+        `workflow:rules` and the global `variables:`. Flag it if it duplicates a workflow-level rule or sets a
+        value that the workflow already sets for the same condition, and no job-level override is needed.
+      2. Remember how precedence works. A matching `workflow:rules:variables` entry overrides the global
+        defaults for the whole pipeline. A job-level `rules:variables` entry only matters if it sets a different
+        value or a variable the workflow doesn't set.
+      3. For `extends:` and `!reference` chains, check what the job actually inherits, and flag rules that are
+        repeated across the template and the jobs that extend it.
+      4. When a job defines its own `rules:`, it does not inherit the template's rules. Check that the
+        conditions it needs are still covered, either by `workflow:rules` or by a rule in the job.
+      5. Prefer YAML anchors (`*if-...`) already defined in the file over inline `if:` expressions.
+      6. For cache changes (`CACHE_KEY`, `CACHE_POLICY`), state which layer should own the setting
+        (workflow, template or job). Flag any setting that has more than one owner.
