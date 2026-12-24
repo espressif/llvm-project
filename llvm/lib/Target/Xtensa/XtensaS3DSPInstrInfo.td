@@ -6907,3 +6907,28 @@ let usesCustomInserter = 1 in
 def mv_QR_P : Pseudo<(outs), (ins imm8:$a, imm8:$b),
 				"!xtensa_mv_qr_p, $a, $b",
 			[(int_xtensa_mv_qr timm:$a, timm:$b)]>;
+
+//===----------------------------------------------------------------------===//
+// ISel patterns for Q-register vector lowering. The vector types are legal
+// only with the esp-lowering feature, so the patterns need no predicate.
+//===----------------------------------------------------------------------===//
+
+defvar QRVTs = [v16i8, v8i16, v4i32];
+
+foreach VT = QRVTs in {
+  def : Pat<(VT (load AR:$addr)), (LD_QR AR:$addr, 0)>;
+
+  def : Pat<(store (VT QR:$val), AR:$addr), (ST_QR QR:$val, AR:$addr, 0)>;
+
+  def : Pat<(VT (xor QR:$a, QR:$b)), (EE_XORQ QR:$a, QR:$b)>;
+
+  def : Pat<(VT (and QR:$a, QR:$b)), (EE_ANDQ QR:$a, QR:$b)>;
+
+  def : Pat<(VT (or QR:$a, QR:$b)), (EE_ORQ QR:$a, QR:$b)>;
+
+  // Avoid repeating matching types
+  foreach SrcVT = QRVTs in {
+    if !ne(VT, SrcVT) then
+      def : Pat<(VT (bitconvert (SrcVT QR:$a))), (VT QR:$a)>;
+  }
+}
