@@ -24,6 +24,7 @@
 #include "RISCVEsp32P4MemIntrin.h"
 #include "RISCVIntLoopUnrollAndRemainder.h"
 #include "RISCVLoopUnrollAndRemainder.h"
+#include "RISCVLoopVectorizeSimd.h"
 #include "RISCVMachineFunctionInfo.h"
 #include "RISCVMachineScheduler.h"
 #include "RISCVSplitLoopByLength.h"
@@ -738,6 +739,10 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
         }
         if (Name == "riscv-esp32-p4-memmove") {
           FPM.addPass(RISCVESP32P4MemmovePass(this));
+          return true;
+        }
+        if (Name == "riscv-loop-vectorize-simd") {
+          FPM.addPass(RISCVLoopVectorizeSimdPass());
           return true;
         }
         if (Name == "riscv-esp32-p4-mem-intrin") {
