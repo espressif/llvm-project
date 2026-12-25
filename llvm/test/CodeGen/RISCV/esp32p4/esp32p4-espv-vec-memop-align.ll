@@ -73,17 +73,17 @@ define void @store_v8i8_align1(ptr %dst, ptr align 8 %src) nounwind {
 ; V2P1-NEXT:    srli a3, a1, 24
 ; V2P1-NEXT:    srli a4, a1, 16
 ; V2P1-NEXT:    srli a5, a1, 8
-; V2P1-NEXT:    srli a6, a2, 16
-; V2P1-NEXT:    srli a7, a2, 24
 ; V2P1-NEXT:    sb a1, 0(a0)
 ; V2P1-NEXT:    sb a5, 1(a0)
 ; V2P1-NEXT:    sb a4, 2(a0)
 ; V2P1-NEXT:    sb a3, 3(a0)
-; V2P1-NEXT:    srli a1, a2, 8
+; V2P1-NEXT:    srli a1, a2, 16
+; V2P1-NEXT:    srli a3, a2, 24
+; V2P1-NEXT:    srli a4, a2, 8
 ; V2P1-NEXT:    sb a2, 4(a0)
-; V2P1-NEXT:    sb a1, 5(a0)
-; V2P1-NEXT:    sb a6, 6(a0)
-; V2P1-NEXT:    sb a7, 7(a0)
+; V2P1-NEXT:    sb a4, 5(a0)
+; V2P1-NEXT:    sb a1, 6(a0)
+; V2P1-NEXT:    sb a3, 7(a0)
 ; V2P1-NEXT:    addi sp, sp, 16
 ; V2P1-NEXT:    ret
 ;
@@ -98,17 +98,17 @@ define void @store_v8i8_align1(ptr %dst, ptr align 8 %src) nounwind {
 ; V2P2-NEXT:    srli a3, a1, 24
 ; V2P2-NEXT:    srli a4, a1, 16
 ; V2P2-NEXT:    srli a5, a1, 8
-; V2P2-NEXT:    srli a6, a2, 16
-; V2P2-NEXT:    srli a7, a2, 24
 ; V2P2-NEXT:    sb a1, 0(a0)
 ; V2P2-NEXT:    sb a5, 1(a0)
 ; V2P2-NEXT:    sb a4, 2(a0)
 ; V2P2-NEXT:    sb a3, 3(a0)
-; V2P2-NEXT:    srli a1, a2, 8
+; V2P2-NEXT:    srli a1, a2, 16
+; V2P2-NEXT:    srli a3, a2, 24
+; V2P2-NEXT:    srli a4, a2, 8
 ; V2P2-NEXT:    sb a2, 4(a0)
-; V2P2-NEXT:    sb a1, 5(a0)
-; V2P2-NEXT:    sb a6, 6(a0)
-; V2P2-NEXT:    sb a7, 7(a0)
+; V2P2-NEXT:    sb a4, 5(a0)
+; V2P2-NEXT:    sb a1, 6(a0)
+; V2P2-NEXT:    sb a3, 7(a0)
 ; V2P2-NEXT:    addi sp, sp, 16
 ; V2P2-NEXT:    ret
   %v = load <8 x i8>, ptr %src, align 8

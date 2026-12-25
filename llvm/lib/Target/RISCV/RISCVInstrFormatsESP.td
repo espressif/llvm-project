@@ -42,6 +42,12 @@ class Esp32V3P0Inst<dag outs, dag ins, string asmstr, list<dag> pattern,
                    InstrItinClass itin = NoItinerary>
   : EspBase<outs, ins, asmstr, pattern, "ESPV3P0", itin>, Requires<[HasVendorXespv3p0]>;
 
+// Many ESPV 2.1 instructions model fixed hardware QACC/XACC accumulators as explicit
+// register-class operands in outs/ins for codegen, scheduling, and RA. Those operands
+// are implicit at the ISA level: they are not printed in AsmString and are not written
+// by the user in assembly. RISCVAsmParser::expandEspVPhantomMCOperands (called from
+// processInstruction before emit) inserts the corresponding physical subregister MCOperands
+// so MCInst matches MCInstrDesc (emitters, llvm-mca, disassembly consumers).
 class EspVInst<dag outs, dag ins, string asmstr, list<dag> pattern,
                 InstrItinClass itin = NoItinerary>
   : EspBase<outs, ins, asmstr, pattern, "ESPV2P1", itin>, Requires<[HasVendorXespv2p1]>;

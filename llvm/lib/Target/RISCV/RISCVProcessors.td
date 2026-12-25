@@ -1209,7 +1209,7 @@ def ESPRESSIF_ESP32H21 : RISCVProcessorModel<"esp32h21",
                                         [])>;
 
 def ESPRESSIF_ESP32P4ECO4 : RISCVProcessorModel<"esp32p4eco4",
-                                       NoSchedModel,
+                                       ESP32P4Model,
                                        !listconcat(FeatureEspL3.Features,
                                         [FeatureStdExtF,
                                          FeatureVendorXespv2p1,
@@ -1219,7 +1219,7 @@ def ESPRESSIF_ESP32P4ECO4 : RISCVProcessorModel<"esp32p4eco4",
 // CPU w/o "ecoX" suffixes stands for the latest version of the chip.
 // Currently it corresponds to any chip version after ECO4
 def ESPRESSIF_ESP32P4 : RISCVProcessorModel<"esp32p4",
-                                       NoSchedModel,
+                                       ESP32P4Model,
                                        !listconcat(FeatureEspL5.Features,
                                         [FeatureVendorXespv,
                                          FeatureVendorXesploop])>;

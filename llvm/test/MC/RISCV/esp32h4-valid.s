@@ -5,6 +5,8 @@ esp.muls16ix2 a4, a4, a0, a2, 25
 // CHECK: esp.muls16ix2	 a4, a4, a0, a2, 25     # encoding: [0x7b,0x27,0xc1,0x72]
 esp.muls16x2 a3, a5, a1, a0
 // CHECK: esp.muls16x2	 a3, a5, a1, a0         # encoding: [0xfb,0x96,0xa5,0x78]
+esp.muls16x2 x1, x2, x3, x4
+// CHECK: esp.muls16x2	 ra, sp, gp, tp         # encoding: [0xfb,0x90,0x41,0x10]
 esp.muls32i a4, a5, a5, 13
 // CHECK: esp.muls32i	 a4, a5, a5, 13         # encoding: [0x7b,0xf7,0xf7,0x34]
 esp.muls32 a3, a2, a2

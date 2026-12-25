@@ -67,6 +67,7 @@ include "RISCVSchedSyntacoreSCR345.td"
 include "RISCVSchedSyntacoreSCR7.td"
 include "RISCVSchedTTAscalonX.td"
 include "RISCVSchedXiangShanNanHu.td"
+include "RISCVSchedESP32P4.td"
 
 //===----------------------------------------------------------------------===//
 // RISC-V processors supported.

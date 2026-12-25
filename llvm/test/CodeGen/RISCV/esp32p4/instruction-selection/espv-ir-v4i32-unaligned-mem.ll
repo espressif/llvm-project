@@ -217,45 +217,45 @@ define void @copy_v4i32_align1(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; LOWER-NEXT:    lbu a3, 13(a1)
 ; LOWER-NEXT:    lbu a4, 14(a1)
 ; LOWER-NEXT:    lbu a5, 15(a1)
-; LOWER-NEXT:    lbu a6, 0(a1)
-; LOWER-NEXT:    lbu a7, 1(a1)
-; LOWER-NEXT:    lbu t0, 2(a1)
-; LOWER-NEXT:    lbu t1, 3(a1)
-; LOWER-NEXT:    lbu t2, 8(a1)
-; LOWER-NEXT:    lbu t3, 9(a1)
-; LOWER-NEXT:    lbu t4, 10(a1)
-; LOWER-NEXT:    lbu t5, 11(a1)
 ; LOWER-NEXT:    slli a3, a3, 8
+; LOWER-NEXT:    or a2, a2, a3
 ; LOWER-NEXT:    slli a4, a4, 16
 ; LOWER-NEXT:    slli a5, a5, 24
-; LOWER-NEXT:    slli t3, t3, 8
-; LOWER-NEXT:    or a2, a2, a3
 ; LOWER-NEXT:    or a4, a4, a5
-; LOWER-NEXT:    or a3, t3, t2
-; LOWER-NEXT:    lbu a5, 4(a1)
-; LOWER-NEXT:    lbu t2, 5(a1)
-; LOWER-NEXT:    lbu t3, 6(a1)
-; LOWER-NEXT:    lbu a1, 7(a1)
-; LOWER-NEXT:    slli t4, t4, 16
-; LOWER-NEXT:    slli t5, t5, 24
-; LOWER-NEXT:    slli t2, t2, 8
-; LOWER-NEXT:    slli t3, t3, 16
-; LOWER-NEXT:    slli a1, a1, 24
-; LOWER-NEXT:    slli a7, a7, 8
-; LOWER-NEXT:    slli t0, t0, 16
-; LOWER-NEXT:    slli t1, t1, 24
-; LOWER-NEXT:    or t4, t5, t4
-; LOWER-NEXT:    or a5, t2, a5
-; LOWER-NEXT:    or a1, a1, t3
-; LOWER-NEXT:    or a6, a7, a6
-; LOWER-NEXT:    or a7, t1, t0
 ; LOWER-NEXT:    or a2, a2, a4
-; LOWER-NEXT:    or a3, t4, a3
-; LOWER-NEXT:    or a1, a1, a5
-; LOWER-NEXT:    or a4, a7, a6
-; LOWER-NEXT:    sw a4, 16(sp)
-; LOWER-NEXT:    sw a1, 20(sp)
-; LOWER-NEXT:    sw a3, 24(sp)
+; LOWER-NEXT:    lbu a3, 0(a1)
+; LOWER-NEXT:    lbu a4, 1(a1)
+; LOWER-NEXT:    lbu a5, 2(a1)
+; LOWER-NEXT:    lbu a6, 3(a1)
+; LOWER-NEXT:    lbu a7, 4(a1)
+; LOWER-NEXT:    lbu t0, 5(a1)
+; LOWER-NEXT:    lbu t1, 6(a1)
+; LOWER-NEXT:    lbu t2, 7(a1)
+; LOWER-NEXT:    lbu t3, 8(a1)
+; LOWER-NEXT:    lbu t4, 9(a1)
+; LOWER-NEXT:    lbu t5, 10(a1)
+; LOWER-NEXT:    lbu a1, 11(a1)
+; LOWER-NEXT:    slli t4, t4, 8
+; LOWER-NEXT:    or t3, t4, t3
+; LOWER-NEXT:    slli t5, t5, 16
+; LOWER-NEXT:    slli a1, a1, 24
+; LOWER-NEXT:    or a1, a1, t5
+; LOWER-NEXT:    or a1, a1, t3
+; LOWER-NEXT:    slli t0, t0, 8
+; LOWER-NEXT:    or a7, t0, a7
+; LOWER-NEXT:    slli t1, t1, 16
+; LOWER-NEXT:    slli t2, t2, 24
+; LOWER-NEXT:    or t0, t2, t1
+; LOWER-NEXT:    or a7, t0, a7
+; LOWER-NEXT:    slli a4, a4, 8
+; LOWER-NEXT:    or a3, a3, a4
+; LOWER-NEXT:    slli a5, a5, 16
+; LOWER-NEXT:    slli a6, a6, 24
+; LOWER-NEXT:    or a4, a6, a5
+; LOWER-NEXT:    or a3, a3, a4
+; LOWER-NEXT:    sw a3, 16(sp)
+; LOWER-NEXT:    sw a7, 20(sp)
+; LOWER-NEXT:    sw a1, 24(sp)
 ; LOWER-NEXT:    sw a2, 28(sp)
 ; LOWER-NEXT:    addi a1, sp, 16
 ; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
@@ -263,36 +263,36 @@ define void @copy_v4i32_align1(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; LOWER-NEXT:    esp.vst.128.ip q0, a1, 0
 ; LOWER-NEXT:    lw a1, 0(sp)
 ; LOWER-NEXT:    sb a1, 0(a0)
-; LOWER-NEXT:    lw a2, 4(sp)
-; LOWER-NEXT:    srli a3, a1, 24
+; LOWER-NEXT:    srli a2, a1, 24
+; LOWER-NEXT:    lw a3, 4(sp)
 ; LOWER-NEXT:    srli a4, a1, 16
-; LOWER-NEXT:    srli a1, a1, 8
-; LOWER-NEXT:    sb a2, 4(a0)
+; LOWER-NEXT:    sb a3, 4(a0)
 ; LOWER-NEXT:    lw a5, 8(sp)
-; LOWER-NEXT:    srli a6, a2, 16
-; LOWER-NEXT:    srli a7, a2, 24
-; LOWER-NEXT:    srli a2, a2, 8
+; LOWER-NEXT:    srli a1, a1, 8
 ; LOWER-NEXT:    sb a5, 8(a0)
-; LOWER-NEXT:    srli t0, a5, 16
-; LOWER-NEXT:    lw t1, 12(sp)
+; LOWER-NEXT:    lw a6, 12(sp)
+; LOWER-NEXT:    srli a7, a3, 16
+; LOWER-NEXT:    srli t0, a3, 24
+; LOWER-NEXT:    srli a3, a3, 8
 ; LOWER-NEXT:    sb a1, 1(a0)
 ; LOWER-NEXT:    sb a4, 2(a0)
-; LOWER-NEXT:    sb a3, 3(a0)
-; LOWER-NEXT:    sb a2, 5(a0)
-; LOWER-NEXT:    srli a1, a5, 24
-; LOWER-NEXT:    srli a5, a5, 8
-; LOWER-NEXT:    sb a6, 6(a0)
-; LOWER-NEXT:    sb a7, 7(a0)
-; LOWER-NEXT:    sb a5, 9(a0)
-; LOWER-NEXT:    sb t0, 10(a0)
-; LOWER-NEXT:    srli a2, t1, 16
-; LOWER-NEXT:    srli a3, t1, 24
-; LOWER-NEXT:    srli a4, t1, 8
-; LOWER-NEXT:    sb a1, 11(a0)
-; LOWER-NEXT:    sb t1, 12(a0)
-; LOWER-NEXT:    sb a4, 13(a0)
-; LOWER-NEXT:    sb a2, 14(a0)
-; LOWER-NEXT:    sb a3, 15(a0)
+; LOWER-NEXT:    sb a2, 3(a0)
+; LOWER-NEXT:    sb a3, 5(a0)
+; LOWER-NEXT:    srli a1, a5, 16
+; LOWER-NEXT:    srli a2, a5, 8
+; LOWER-NEXT:    sb a7, 6(a0)
+; LOWER-NEXT:    sb t0, 7(a0)
+; LOWER-NEXT:    sb a2, 9(a0)
+; LOWER-NEXT:    sb a1, 10(a0)
+; LOWER-NEXT:    srli a5, a5, 24
+; LOWER-NEXT:    srli a1, a6, 16
+; LOWER-NEXT:    srli a2, a6, 8
+; LOWER-NEXT:    sb a5, 11(a0)
+; LOWER-NEXT:    sb a6, 12(a0)
+; LOWER-NEXT:    sb a2, 13(a0)
+; LOWER-NEXT:    sb a1, 14(a0)
+; LOWER-NEXT:    srli a1, a6, 24
+; LOWER-NEXT:    sb a1, 15(a0)
 ; LOWER-NEXT:    addi sp, sp, 32
 ; LOWER-NEXT:    .cfi_def_cfa_offset 0
 ; LOWER-NEXT:    ret
@@ -329,26 +329,26 @@ define void @copy_v4i32_align2(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; LOWER:       # %bb.0: # %entry
 ; LOWER-NEXT:    addi sp, sp, -32
 ; LOWER-NEXT:    .cfi_def_cfa_offset 32
-; LOWER-NEXT:    lhu a2, 8(a1)
-; LOWER-NEXT:    lhu a3, 10(a1)
-; LOWER-NEXT:    lhu a4, 12(a1)
-; LOWER-NEXT:    lhu a5, 14(a1)
-; LOWER-NEXT:    lhu a6, 0(a1)
-; LOWER-NEXT:    lhu a7, 2(a1)
-; LOWER-NEXT:    lhu t0, 4(a1)
+; LOWER-NEXT:    lhu a2, 12(a1)
+; LOWER-NEXT:    lhu a3, 14(a1)
+; LOWER-NEXT:    lhu a4, 8(a1)
+; LOWER-NEXT:    lhu a5, 10(a1)
+; LOWER-NEXT:    slli a3, a3, 16
+; LOWER-NEXT:    or a2, a2, a3
+; LOWER-NEXT:    lhu a3, 0(a1)
+; LOWER-NEXT:    lhu a6, 2(a1)
+; LOWER-NEXT:    lhu a7, 4(a1)
 ; LOWER-NEXT:    lhu a1, 6(a1)
 ; LOWER-NEXT:    slli a5, a5, 16
 ; LOWER-NEXT:    or a4, a4, a5
-; LOWER-NEXT:    slli a3, a3, 16
 ; LOWER-NEXT:    slli a1, a1, 16
-; LOWER-NEXT:    slli a7, a7, 16
-; LOWER-NEXT:    or a2, a2, a3
-; LOWER-NEXT:    or a1, a1, t0
-; LOWER-NEXT:    or a3, a7, a6
+; LOWER-NEXT:    or a1, a1, a7
+; LOWER-NEXT:    slli a6, a6, 16
+; LOWER-NEXT:    or a3, a6, a3
 ; LOWER-NEXT:    sw a3, 16(sp)
 ; LOWER-NEXT:    sw a1, 20(sp)
-; LOWER-NEXT:    sw a2, 24(sp)
-; LOWER-NEXT:    sw a4, 28(sp)
+; LOWER-NEXT:    sw a4, 24(sp)
+; LOWER-NEXT:    sw a2, 28(sp)
 ; LOWER-NEXT:    addi a1, sp, 16
 ; LOWER-NEXT:    esp.vld.128.ip q0, a1, 0
 ; LOWER-NEXT:    mv a1, sp
@@ -356,9 +356,9 @@ define void @copy_v4i32_align2(ptr nocapture %dst, ptr nocapture readonly %src) 
 ; LOWER-NEXT:    lw a1, 0(sp)
 ; LOWER-NEXT:    sh a1, 0(a0)
 ; LOWER-NEXT:    lw a2, 4(sp)
+; LOWER-NEXT:    srli a1, a1, 16
 ; LOWER-NEXT:    sh a2, 4(a0)
 ; LOWER-NEXT:    lw a3, 8(sp)
-; LOWER-NEXT:    srli a1, a1, 16
 ; LOWER-NEXT:    srli a2, a2, 16
 ; LOWER-NEXT:    sh a3, 8(a0)
 ; LOWER-NEXT:    srli a3, a3, 16
