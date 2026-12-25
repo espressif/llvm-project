@@ -33,6 +33,8 @@ variables:
   CCACHE_DIR: ${CI_PROJECT_DIR}/.ccache
   CCACHE_MAXSIZE: 10G
   CCACHE_SLOPPINESS: "time_macros,file_macro,include_file_mtime,include_file_ctime"
+  # Default cache policy; the MR workflow rule overrides it.
+  CACHE_POLICY: "pull-push"
   ESP_LLVM_PARALLEL_COMPILE_JOBS_FORCED: 32
   ESP_LLVM_PARALLEL_LINK_JOBS_FORCED: 4
   ESP_LLVM_PARALLEL_TABLEGEN_JOBS_FORCED: 16
@@ -49,8 +51,16 @@ variables:
   RISCV_CROSS_CHANGE_RE: '^(llvm/(lib|include/llvm)/TargetParser/RISCV|clang/lib/Basic/Targets/RISCV|clang/lib/Driver/ToolChains/Arch/RISCV|clang/test/(Driver|Preprocessor)/.*riscv)'
 
 workflow:
+  # New commits cancel interruptible jobs in older pipelines for the same ref.
+  # Leave on_job_failure unset so a job failure does not auto-cancel other jobs.
+  auto_cancel:
+    on_new_commit: interruptible
   rules:
+    # Default MR cache policy; job variables can override it.
+    # Keep protected and unprotected caches separate at the project level.
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      variables:
+        CACHE_POLICY: "pull"
     - if: '$CI_COMMIT_TAG =~ /^esp_main_synced.*/'
       when: never
     - if: $CI_COMMIT_TAG
@@ -85,8 +95,17 @@ workflow:
 .if-esp-main-workflow: &if-esp-main-workflow
   if: '$CI_COMMIT_REF_NAME == $ESP_MAIN_BRANCH || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $ESP_MAIN_BRANCH'
 
+# WARNING: marking an MR ready does not re-run its pipeline, so a draft
+# pipeline that only ran pre_check merges green. Pair with merge trains
+# (fresh pipeline per train) or a manual re-run on undraft.
 .if-draft-mr: &if-draft-mr
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_DRAFT == "true" || $CI_MERGE_REQUEST_TITLE =~ /(?i)^(Draft|WIP):|^\[(Draft|WIP)\]|^\((Draft|WIP)\)/)'
+
+.if-mr-event: &if-mr-event
+  if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+.if-mr-cross-builds: &if-mr-cross-builds
+  if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)cross_builds(,|$)/'
 
 .configure-build-jobs: &configure-build-jobs |
   ccache --zero-stats || true
@@ -214,8 +233,11 @@ rebase_on_main:
   tags: [ "amd64", "build" ]
   timeout: 45m
   variables:
-    GIT_DEPTH: "100"
-    GIT_STRATEGY: fetch
+    # Explicit 0 = full history regardless of the project shallow-clone
+    # depth setting; see below.
+    GIT_DEPTH: "0"
+  # A shallow boundary can hide commits even when the base object exists.
+  # Darker resolves the merge base for base...HEAD comparisons.
   rules:
     # Relax only when the MR is explicitly marked (CI_MERGE_REQUEST_LABELS is set for MR pipelines).
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)allow_format_checks_failure(,|$)/'
@@ -229,7 +251,7 @@ rebase_on_main:
 check_code_format:
   extends: .check_pre_commit_template
   script:
-    - git cat-file -e $CI_MERGE_REQUEST_DIFF_BASE_SHA^{commit} 2>/dev/null || git fetch --unshallow origin
+    - git cat-file -e "${CI_MERGE_REQUEST_DIFF_BASE_SHA:?missing MR diff base SHA}^{commit}"
     - python3 $PWD/llvm/utils/git/code-format-helper.py
       --start-rev $CI_MERGE_REQUEST_DIFF_BASE_SHA
       --end-rev HEAD
@@ -237,7 +259,7 @@ check_code_format:
 check_commit_message:
   extends: .check_pre_commit_template
   script:
-    - git cat-file -e $CI_MERGE_REQUEST_DIFF_BASE_SHA^{commit} 2>/dev/null || git fetch --unshallow origin
+    - git cat-file -e "${CI_MERGE_REQUEST_DIFF_BASE_SHA:?missing MR diff base SHA}^{commit}"
     - python3 $PWD/llvm/utils/git/esp-commit-msg-check.py
       $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD
 
@@ -249,6 +271,7 @@ check_commit_message:
       - ${BUILD_DIR}/*.log
       - ${BUILD_DIR}/CMakeCache.txt
       - ${BUILD_DIR}/.ninja_log
+      - ${BUILD_DIR}/ccache-stats.log
     when: always
     expire_in: 3 days
   dependencies: []
@@ -256,7 +279,10 @@ check_commit_message:
     max: 1
     when:
       - runner_system_failure
-      - stuck_or_timeout_failure
+      - stuck_pending_with_matching_runners
+      - stuck_pending_no_matching_runners
+      - no_updates_running
+      - no_updates_canceling
       - api_failure
   timeout: 150m
   variables:
@@ -282,6 +308,7 @@ check_commit_message:
     - when: on_success
   cache:
     key: ccache-$CI_JOB_NAME
+    policy: $CACHE_POLICY
     paths:
       - $CCACHE_DIR
   before_script:
@@ -297,7 +324,7 @@ check_commit_message:
         [ ! -f "${BUILD_DIR}/lld-tests.log" ] || grep -i "internal compiler error\|Killed" ${BUILD_DIR}/lld-tests.log || true
         [ ! -f "${BUILD_DIR}/pkg-tests.log" ] || grep -i "internal compiler error\|Killed" ${BUILD_DIR}/pkg-tests.log || true
       fi
-    - ccache --show-stats
+    - ccache --show-stats | tee "${BUILD_DIR}/ccache-stats.log"
   script:
     - echo "MAX_NINJA_JOBS=${MAX_NINJA_JOBS}"
     - *get_toolchain_build_scripts
@@ -480,13 +507,17 @@ build_and_test:
       - ${BUILD_DIR}/*.log
       - ${BUILD_DIR}/CMakeCache.txt
       - ${BUILD_DIR}/.ninja_log
+      - ${BUILD_DIR}/ccache-stats.log
     when: always
     expire_in: 3 days
   retry:
     max: 1
     when:
       - runner_system_failure
-      - stuck_or_timeout_failure
+      - stuck_pending_with_matching_runners
+      - stuck_pending_no_matching_runners
+      - no_updates_running
+      - no_updates_canceling
       - api_failure
   timeout: 150m
   variables:
@@ -505,6 +536,7 @@ build_and_test:
     - when: on_success
   cache:
     key: $CACHE_KEY
+    policy: $CACHE_POLICY
     fallback_keys:
       - ccache-esp_main-$CI_JOB_NAME
     paths:
@@ -521,7 +553,7 @@ build_and_test:
         [ ! -f "${BUILD_DIR}/pie-tools.log" ] || grep -i "internal compiler error\|Killed" ${BUILD_DIR}/pie-tools.log || true
         [ ! -f "${BUILD_DIR}/lld-tests.log" ] || grep -i "internal compiler error\|Killed" ${BUILD_DIR}/lld-tests.log || true
       fi
-    - ccache --show-stats
+    - ccache --show-stats | tee "${BUILD_DIR}/ccache-stats.log"
   script:
     - echo "MAX_NINJA_JOBS=${MAX_NINJA_JOBS}"
     - BUILD_PATH=$PWD/${BUILD_DIR}
@@ -565,8 +597,14 @@ build_and_test:
       XTENSA_TARGET_DRIVER='^(clang/lib/Basic/Targets/Xtensa|clang/lib/Driver/ToolChains/.*[Xx]tensa)'
       LLD='^lld/'
       DIFF_BASE=""
+      # Fetch only the diff-base tree instead of unshallowing the whole
+      # history when the depth-limited clone misses the base. The
+      # cat-file checks below stay fail-open (check-all) if this fails.
       if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] && ! git cat-file -e "${CI_MERGE_REQUEST_DIFF_BASE_SHA}^{commit}" 2>/dev/null; then
-        git fetch --unshallow origin || true
+        git fetch --depth=1 origin "${CI_MERGE_REQUEST_DIFF_BASE_SHA}" || true
+      fi
+      if [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ] && ! git cat-file -e "${CI_COMMIT_BEFORE_SHA}^{commit}" 2>/dev/null; then
+        git fetch --depth=1 origin "${CI_COMMIT_BEFORE_SHA}" || true
       fi
       if [ "${CI_PIPELINE_SOURCE:-}" = "merge_request_event" ] \
          && [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ] \
@@ -677,6 +715,7 @@ build_windows-msvc:
     SCCACHE_CACHE_SIZE: ${CCACHE_MAXSIZE}
   cache:
     key: $CACHE_KEY
+    policy: $CACHE_POLICY
     paths:
       - .ccache
   rules:
@@ -817,6 +856,14 @@ build_x86_64-w64-mingw32:
         BUILD_GNU_BINUTILS: "ON"
         PACK_STANDALONE_LIBS: "ON"
         PACK_EXTRA_TOOLS: "ON"
+    # Skip these five cross-host jobs on MRs by default to free shared runners.
+    # The cross_builds label enables the MR checks without release extras.
+    # Regular MRs still run build_and_test, build_x86_64-linux-gnu,
+    # and build_windows-msvc.
+    - <<: *if-mr-cross-builds
+      when: on_success
+    - <<: *if-mr-event
+      when: never
     - when: on_success
 
 build_arm-linux-gnueabihf:
@@ -838,6 +885,10 @@ build_arm-linux-gnueabihf:
         BUILD_GNU_BINUTILS: "ON"
         PACK_STANDALONE_LIBS: "ON"
         PACK_EXTRA_TOOLS: "ON"
+    - <<: *if-mr-cross-builds
+      when: on_success
+    - <<: *if-mr-event
+      when: never
     - when: on_success
 
 build_aarch64-linux-gnu:
@@ -859,6 +910,10 @@ build_aarch64-linux-gnu:
         BUILD_GNU_BINUTILS: "ON"
         PACK_STANDALONE_LIBS: "ON"
         PACK_EXTRA_TOOLS: "ON"
+    - <<: *if-mr-cross-builds
+      when: on_success
+    - <<: *if-mr-event
+      when: never
     - when: on_success
 
 build_x86_64-apple-darwin:
@@ -880,6 +935,10 @@ build_x86_64-apple-darwin:
         BUILD_GNU_BINUTILS: "ON"
         PACK_STANDALONE_LIBS: "ON"
         PACK_EXTRA_TOOLS: "ON"
+    - <<: *if-mr-cross-builds
+      when: on_success
+    - <<: *if-mr-event
+      when: never
     - when: on_success
 
 build_aarch64-apple-darwin:
@@ -901,6 +960,10 @@ build_aarch64-apple-darwin:
         BUILD_GNU_BINUTILS: "ON"
         PACK_STANDALONE_LIBS: "ON"
         PACK_EXTRA_TOOLS: "ON"
+    - <<: *if-mr-cross-builds
+      when: on_success
+    - <<: *if-mr-event
+      when: never
     - when: on_success
 
 .unpack_distro: &unpack_distro |
@@ -925,6 +988,8 @@ build_aarch64-apple-darwin:
   variables:
     PACK_TOOL: "tar cJf"
     UNPACK_TOOL: "tar xJf"
+    # Parallel xz for pack/unpack steps (measured >=4x on multi-core).
+    XZ_OPT: "-T0"
   rules:
     - <<: *if-esp-main-workflow
       when: never
@@ -1223,7 +1288,7 @@ test_pie_optimizations:
     # Install deps for the interpreter test_xesppie.py actually runs under,
     # in case plain `pip` in run.sh maps to a different one.
     - python3 -m pip install -r requirements.txt
-    - ./run.sh -v -j 8
+    - ./run.sh -v -j $(nproc)
 
 test_xesppie:
   extends: .test_xesppie_template
@@ -1238,10 +1303,19 @@ test_xesppie_td_changes:
   extends: .test_xesppie_template
   variables:
     ESP_COMPILER_TESTS_CLONE_ARGS: "--single-branch --branch master"
+    # This job only consumes the needs-artifact distro pack and clones
+    # esp-compiler-tests; it never reads the LLVM checkout. Skipping the
+    # clone saves the ~1065s get_sources segment measured on pipeline
+    # 1949841. `empty` (not `none`) still cleans the workdir per run.
+    GIT_STRATEGY: empty
   rules:
     - <<: *if-draft-mr
       when: never
     - if: '$CI_COMMIT_TAG'
+      when: never
+    - <<: *if-esp-main-workflow
+      when: never
+    - <<: *if-scheduled-sync
       when: never
     - changes:
         - llvm/lib/Target/RISCV/RISCVInstrInfoESPV.td
