@@ -1020,8 +1020,6 @@ static SDValue LowerLDUASTATEIP(SDValue Op, SelectionDAG &DAG,
                                 unsigned ISDOpcode);
 static SDValue LowerSTUASTATEIP(SDValue Op, SelectionDAG &DAG,
                                 unsigned ISDOpcode);
-static SDValue LowerVMULASQACCLDIPLegacy(SDValue Op, SelectionDAG &DAG,
-                                         unsigned ISDOpcode);
 static SDValue lowerVmulasQaccCompute(SDValue Op, SelectionDAG &DAG,
                                       const RISCVSubtarget &Subtarget,
                                       unsigned ISD21, unsigned ISD22);
@@ -4421,38 +4419,6 @@ SDValue lowerESPVectorShuffle(SDValue Op, SelectionDAG &DAG,
 
   // For other patterns, return SDValue() to fall back to default handling
   return SDValue();
-}
-
-static SDValue LowerVMULASQACCLDIPLegacy(SDValue Op, SelectionDAG &DAG,
-                                         unsigned ISDOpcode) {
-  SDLoc DL(Op);
-  SDValue Chain = Op.getOperand(0);
-  SDValue V0In = Op.getOperand(2);
-  SDValue V1In = Op.getOperand(3);
-  SDValue V2In = Op.getOperand(4);
-  SDValue V3In = Op.getOperand(5);
-  SDValue QX = Op.getOperand(6);
-  SDValue QY = Op.getOperand(7);
-  SDValue Ptr = Op.getOperand(8);
-  SDValue Offset = Op.getOperand(9);
-
-  EVT PtrVT = Ptr.getValueType();
-  EVT MemVT = MVT::v16i8;
-  SmallVector<EVT, 7> VTList = {MVT::v16i8, PtrVT,      MVT::v16i8, MVT::v16i8,
-                                MVT::v16i8, MVT::v16i8, MVT::Other};
-  SDVTList VTs = DAG.getVTList(VTList);
-  SDValue Ops[] = {Chain, V0In, V1In, V2In, V3In, QX, QY, Ptr, Offset};
-  auto *MemIntr = cast<MemIntrinsicSDNode>(Op.getNode());
-  MachineMemOperand *MMO = MemIntr->getMemOperand();
-  SDValue Node = DAG.getMemIntrinsicNode(ISDOpcode, DL, VTs, Ops, MemVT, MMO);
-  SDValue Qu = Node.getValue(0);
-  SDValue PtrOut = Node.getValue(1);
-  SDValue V0 = Node.getValue(2);
-  SDValue V1 = Node.getValue(3);
-  SDValue V2 = Node.getValue(4);
-  SDValue V3 = Node.getValue(5);
-  Chain = Node.getValue(6);
-  return DAG.getMergeValues({PtrOut, Qu, V0, V1, V2, V3, Chain}, DL);
 }
 
 static SDValue lowerVmulasQaccCompute(SDValue Op, SelectionDAG &DAG,
