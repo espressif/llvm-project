@@ -8,7 +8,7 @@
 
 ; Under-aligned 64-bit vector stores are split into legal i32 scalar stores
 ; (avoiding illegal RV32 i64 BITCAST). Where the value cannot be forwarded
-; directly, it is spilled through an 8B-aligned stack slot first.
+; directly (align < 4), it is spilled through an 8B-aligned stack slot first.
 define void @store_v8i8_align4(ptr %dst, ptr align 8 %src) nounwind {
 ; CHECK-LABEL: store_v8i8_align4:
 ; CHECK:       # %bb.0:

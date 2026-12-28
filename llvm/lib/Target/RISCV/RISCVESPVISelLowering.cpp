@@ -5484,53 +5484,89 @@ static cl::opt<bool>
                         cl::desc("Enable ESPV ISel memop lowering hooks"));
 
 static cl::opt<bool> EnableESPVChainedMemOp(
-    "riscv-espv-chained-memop", cl::Hidden, cl::init(false),
+    "riscv-espv-chained-memop", cl::Hidden, cl::init(true),
     cl::desc("Enable ESPV chained post-increment PIE memcpy/memmove lowering"));
 
-bool shouldUseESPVTargetMemOp(const MemOp &, unsigned, const AttributeList &) {
-  // Intentional scaffold: the chained post-increment lowering that consumes
-  // these parameters is implemented in the stacked !912. Until it lands, the
-  // flag is wired up but this hook always declines the memop.
-  if (!EnableESPVChainedMemOp)
+static bool isESPVMemOpEnabled(bool IsMemmove) {
+  if (!EnableESPVISelMemOp)
     return false;
-  return false;
+  if (IsMemmove)
+    return EnableEsp32P4MemOpt || EnableRISCVESP32P4Memmove;
+  return EnableEsp32P4MemOpt || EnableRISCVEsp32P4MemIntrin;
 }
 
-SDValue emitESPVTargetCodeForMemcpy(SelectionDAG &, const SDLoc &, SDValue,
-                                    SDValue, SDValue, SDValue, Align, Align,
-                                    bool, bool, MachinePointerInfo,
-                                    MachinePointerInfo) {
-  // Scaffold; the chained lowering is implemented in the stacked !912 and an
-  // empty SDValue falls back to generic expansion.
-  return SDValue();
+static unsigned countESPVTailOps(uint64_t Tail) {
+  return static_cast<unsigned>((Tail / 4) + ((Tail & 2) ? 1 : 0) + (Tail & 1));
 }
 
-SDValue emitESPVTargetCodeForMemmove(SelectionDAG &, const SDLoc &, SDValue,
-                                     SDValue, SDValue, SDValue, Align, Align,
-                                     bool, MachinePointerInfo,
-                                     MachinePointerInfo) {
-  // Scaffold; the chained lowering is implemented in the stacked !912 and an
-  // empty SDValue falls back to generic expansion.
-  return SDValue();
+// Non-OptSize aligned PIE memcpy inlines up to this many stores (256B for
+// 16B aligned, 128B for 8B aligned); OptSize and memmove keep the target
+// store limit. Admission receives Limit from
+// getMaxStoresPerMemcpy(shouldOptForSize()) and emission recomputes the same
+// value, so making the budget a pure function of Limit (these constants
+// mirror the MaxStoresPerMemcpy defaults in RISCVProcessors.td: non-OptSize
+// 8, OptSize 4) keeps the two gates from drifting apart.
+constexpr unsigned ESPVDefaultMaxStoresPerMemcpy = 8;
+constexpr unsigned ESPVMaxChainedStores = 16;
+
+static unsigned getESPVChainedMemOpBudget(bool IsMemmove, unsigned Limit) {
+  if (IsMemmove || Limit == ~0U)
+    return Limit;
+  return Limit >= ESPVDefaultMaxStoresPerMemcpy
+             ? std::max(Limit, ESPVMaxChainedStores)
+             : Limit;
 }
 
-EVT getESPVOptimalMemOpType(LLVMContext &Context, const MemOp &Op,
+// Block/remainder/tail decomposition shared by admission
+// (canEmitESPVChainedMemOp) and emission (emitESPVChainedMemOp) so the two
+// paths cannot drift apart.
+struct ESPVChainedMemOpPlan {
+  uint64_t NumBlocks16 = 0;
+  uint64_t Rem16 = 0;
+  bool HasBlock8 = false;
+  uint64_t ScalarTail = 0;
+  bool Dst16 = false;
+  bool Src16 = false;
+  uint64_t NumStores = 0;
+};
+
+static ESPVChainedMemOpPlan
+computeESPVChainedMemOpPlan(uint64_t Size, Align DstAlign, Align SrcAlign) {
+  ESPVChainedMemOpPlan Plan;
+  Plan.Dst16 = DstAlign >= Align(16);
+  Plan.Src16 = SrcAlign >= Align(16);
+  Plan.NumBlocks16 = Size / 16;
+  Plan.Rem16 = Size % 16;
+  Plan.HasBlock8 = Plan.Rem16 >= 8;
+  Plan.ScalarTail = Plan.Rem16 % 8;
+  Plan.NumStores = Plan.NumBlocks16 * (Plan.Dst16 ? 1 : 2) +
+                   (Plan.HasBlock8 ? 1 : 0) + countESPVTailOps(Plan.ScalarTail);
+  return Plan;
+}
+
+static bool canEmitESPVChainedMemOp(bool IsMemmove, uint64_t Size,
+                                    Align DstAlign, Align SrcAlign,
+                                    unsigned MaxStores) {
+  if (Size < 16 || DstAlign < Align(8) || SrcAlign < Align(8))
+    return false;
+  ESPVChainedMemOpPlan Plan =
+      computeESPVChainedMemOpPlan(Size, DstAlign, SrcAlign);
+  if (Plan.NumStores > MaxStores)
+    return false;
+  // Memmove loads all blocks before any store; cap at 4 Q registers to prevent
+  // stack spills.
+  if (IsMemmove && Plan.NumBlocks16 + (Plan.HasBlock8 ? 1 : 0) > 4)
+    return false;
+  return true;
+}
+
+EVT getESPVOptimalMemOpType(LLVMContext &, const MemOp &Op,
                             const AttributeList &FuncAttributes) {
-  (void)Context;
-  if (!EnableESPVISelMemOp || Op.isVolatile())
+  if (!EnableESPVISelMemOp || Op.isVolatile() || !Op.isMemcpyOrMemmove())
     return MVT::Other;
 
-  if (Op.isMemcpy()) {
-    if (!EnableEsp32P4MemOpt && !EnableRISCVEsp32P4MemIntrin)
-      return MVT::Other;
-  } else if (Op.isMemmove()) {
-    if (!EnableEsp32P4MemOpt && !EnableRISCVESP32P4Memmove)
-      return MVT::Other;
-  } else {
-    return MVT::Other;
-  }
-
-  if (!isEligibleForESPVMemOpt(FuncAttributes))
+  if (!isESPVMemOpEnabled(Op.isMemmove()) ||
+      !isEligibleForESPVMemOpt(FuncAttributes))
     return MVT::Other;
 
   if (!Op.isFixedDstAlign())
@@ -5580,6 +5616,327 @@ bool findESPVOptimalMemOpLowering(
         Context, MemOps, Limit, Op, DstAS, SrcAS, ScalarAttrs, LargestVT);
   }
   return true;
+}
+
+bool shouldUseESPVTargetMemOp(const MemOp &Op, unsigned Limit,
+                              const AttributeList &FuncAttributes) {
+  if (!EnableESPVChainedMemOp)
+    return false;
+  if (Op.isVolatile() || Limit == ~0U || !Op.isFixedDstAlign() ||
+      !Op.isMemcpyOrMemmove())
+    return false;
+  bool IsMemmove = Op.isMemmove();
+  if (!isESPVMemOpEnabled(IsMemmove) ||
+      !isEligibleForESPVMemOpt(FuncAttributes))
+    return false;
+  unsigned Budget = getESPVChainedMemOpBudget(IsMemmove, Limit);
+  return canEmitESPVChainedMemOp(IsMemmove, Op.size(), Op.getDstAlign(),
+                                 Op.getSrcAlign(), Budget);
+}
+
+static SDValue emitESPVChainedMemOp(SelectionDAG &DAG, const SDLoc &DL,
+                                    SDValue Chain, SDValue Dst, SDValue Src,
+                                    SDValue Size, Align DstAlign,
+                                    Align SrcAlign, bool IsVolatile,
+                                    bool IsMemmove,
+                                    MachinePointerInfo DstPtrInfo,
+                                    MachinePointerInfo SrcPtrInfo) {
+  if (IsVolatile)
+    return SDValue();
+  // Admission (shouldUseESPVTargetMemOp) checks the flag, but emission is
+  // also reached as a second chance when generic expansion declines a large
+  // copy; honour -riscv-espv-chained-memop=false here too.
+  if (!EnableESPVChainedMemOp)
+    return SDValue();
+  if (DstPtrInfo.getAddrSpace() != 0 || SrcPtrInfo.getAddrSpace() != 0)
+    return SDValue();
+
+  MachineFunction &MF = DAG.getMachineFunction();
+  if (!isESPVMemOpEnabled(IsMemmove) ||
+      !isEligibleForESPVMemOpt(MF.getFunction().getAttributes()))
+    return SDValue();
+
+  const auto *ConstSize = dyn_cast<ConstantSDNode>(Size);
+  if (!ConstSize)
+    return SDValue();
+  uint64_t NumBytes = ConstSize->getZExtValue();
+
+  // Mirror getMemcpyLoadsAndStores/getMemmoveLoadsAndStores source alignment
+  // inference, and apply the same inference to the destination, so admission
+  // matches shouldUseESPVTargetMemOp even when the caller passed a weaker
+  // alignment than the pointer provenance guarantees (e.g. a frame object).
+  SrcAlign = std::max(SrcAlign, DAG.InferPtrAlign(Src).valueOrOne());
+  DstAlign = std::max(DstAlign, DAG.InferPtrAlign(Dst).valueOrOne());
+
+  const TargetLowering &TLI = DAG.getTargetLoweringInfo();
+  bool OptSize = DAG.shouldOptForSize();
+  unsigned RawMaxStores = IsMemmove ? TLI.getMaxStoresPerMemmove(OptSize)
+                                    : TLI.getMaxStoresPerMemcpy(OptSize);
+  unsigned MaxStores = getESPVChainedMemOpBudget(IsMemmove, RawMaxStores);
+  if (!canEmitESPVChainedMemOp(IsMemmove, NumBytes, DstAlign, SrcAlign,
+                               MaxStores))
+    return SDValue();
+
+  if (Src.isUndef())
+    return Chain;
+
+  ESPVChainedMemOpPlan Plan =
+      computeESPVChainedMemOpPlan(NumBytes, DstAlign, SrcAlign);
+  bool Src16 = Plan.Src16;
+  bool Dst16 = Plan.Dst16;
+  uint64_t NumBlocks16 = Plan.NumBlocks16;
+  uint64_t Rem16 = Plan.Rem16;
+  bool HasBlock8 = Plan.HasBlock8;
+  uint64_t ScalarTail = Plan.ScalarTail;
+  EVT PtrVT = Dst.getValueType();
+  SDVTList Load128VTs = DAG.getVTList(MVT::v16i8, PtrVT, MVT::Other);
+  SDVTList Load64VTs = DAG.getVTList(MVT::v8i8, PtrVT, MVT::Other);
+  SDVTList StoreVTs = DAG.getVTList(PtrVT, MVT::Other);
+  SDValue Step16 = DAG.getTargetConstant(16, DL, MVT::i32);
+  SDValue Step8 = DAG.getTargetConstant(8, DL, MVT::i32);
+  SDValue Step0 = DAG.getTargetConstant(0, DL, MVT::i32);
+
+  SmallVector<std::pair<uint64_t, MVT>, 4> TailPieces;
+  uint64_t TailRem = ScalarTail;
+  uint64_t TailOff = 0;
+  while (TailRem > 0) {
+    MVT PieceVT;
+    uint64_t PieceSize;
+    if (TailRem >= 4) {
+      PieceVT = MVT::i32;
+      PieceSize = 4;
+    } else if (TailRem >= 2) {
+      PieceVT = MVT::i16;
+      PieceSize = 2;
+    } else {
+      PieceVT = MVT::i8;
+      PieceSize = 1;
+    }
+    TailPieces.push_back({TailOff, PieceVT});
+    TailOff += PieceSize;
+    TailRem -= PieceSize;
+  }
+
+  SDValue SrcPtr = Src;
+  SDValue DstPtr = Dst;
+  SDValue CurChain = Chain;
+  LLVMContext &Ctx = *DAG.getContext();
+
+  // Emit 16-byte post-increment loads/stores in batches of at most 4 Q
+  // registers. For memmove, NumBlocks16 + HasBlock8 <= 4 so all loads
+  // (including any 8B and scalar tail) complete before any store executes,
+  // preserving overlap semantics.
+  constexpr uint64_t MaxBatchBlocks = 4;
+  SmallVector<SDValue, 4> Vecs128;
+  SmallVector<std::pair<SDValue, SDValue>, 4> Vecs64;
+  SDValue Vec8;
+  SmallVector<SDValue, 4> TailVals;
+  for (uint64_t BaseBlock = 0; BaseBlock < NumBlocks16;
+       BaseBlock += MaxBatchBlocks) {
+    uint64_t BatchCount = std::min(MaxBatchBlocks, NumBlocks16 - BaseBlock);
+    Vecs128.clear();
+    Vecs64.clear();
+    for (uint64_t i = 0; i < BatchCount; ++i) {
+      uint64_t BlockIdx = BaseBlock + i;
+      uint64_t Offset = BlockIdx * 16;
+      bool IsLast16 = (BlockIdx + 1 == NumBlocks16);
+      bool HasMore = !IsLast16 || Rem16 > 0;
+      if (Src16) {
+        SDValue Step = HasMore ? Step16 : Step0;
+        MachineMemOperand *LoadMMO = MF.getMachineMemOperand(
+            SrcPtrInfo.getWithOffset(Offset), MachineMemOperand::MOLoad, 16,
+            commonAlignment(SrcAlign, Offset));
+        SDValue Ops[] = {CurChain, SrcPtr, Step};
+        SDValue Ld =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VLD_128_IP_M, DL, Load128VTs,
+                                    Ops, MVT::v16i8, LoadMMO);
+        SDValue V128 = Ld.getValue(0);
+        if (Dst16) {
+          Vecs128.push_back(V128);
+        } else {
+          SDValue L64 = DAG.getNode(ISD::EXTRACT_SUBVECTOR, DL, MVT::v8i8, V128,
+                                    DAG.getConstant(0, DL, MVT::i32));
+          SDValue H64 = DAG.getNode(ISD::EXTRACT_SUBVECTOR, DL, MVT::v8i8, V128,
+                                    DAG.getConstant(8, DL, MVT::i32));
+          Vecs64.push_back({L64, H64});
+        }
+        SrcPtr = Ld.getValue(1);
+        CurChain = Ld.getValue(2);
+      } else {
+        MachineMemOperand *LoadMMOL = MF.getMachineMemOperand(
+            SrcPtrInfo.getWithOffset(Offset), MachineMemOperand::MOLoad, 8,
+            commonAlignment(SrcAlign, Offset));
+        SDValue OpsL[] = {CurChain, SrcPtr, Step8};
+        SDValue LdL =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VLD_L_64_IP_M, DL, Load64VTs,
+                                    OpsL, MVT::v8i8, LoadMMOL);
+        SrcPtr = LdL.getValue(1);
+        CurChain = LdL.getValue(2);
+        SDValue StepH = HasMore ? Step8 : Step0;
+        MachineMemOperand *LoadMMOH = MF.getMachineMemOperand(
+            SrcPtrInfo.getWithOffset(Offset + 8), MachineMemOperand::MOLoad, 8,
+            commonAlignment(SrcAlign, Offset + 8));
+        SDValue OpsH[] = {CurChain, SrcPtr, StepH};
+        SDValue LdH =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VLD_H_64_IP_M, DL, Load64VTs,
+                                    OpsH, MVT::v8i8, LoadMMOH);
+        if (Dst16) {
+          SDValue V128 = DAG.getNode(ISD::CONCAT_VECTORS, DL, MVT::v16i8,
+                                     LdL.getValue(0), LdH.getValue(0));
+          Vecs128.push_back(V128);
+        } else {
+          Vecs64.push_back({LdL.getValue(0), LdH.getValue(0)});
+        }
+        SrcPtr = LdH.getValue(1);
+        CurChain = LdH.getValue(2);
+      }
+    }
+
+    if (IsMemmove && Rem16 > 0) {
+      assert(BaseBlock + BatchCount == NumBlocks16 &&
+             "memmove must fit in a single 4-block batch");
+      if (HasBlock8) {
+        uint64_t Off8 = NumBlocks16 * 16;
+        SDValue Step = (ScalarTail > 0) ? Step8 : Step0;
+        MachineMemOperand *LoadMMO = MF.getMachineMemOperand(
+            SrcPtrInfo.getWithOffset(Off8), MachineMemOperand::MOLoad, 8,
+            commonAlignment(SrcAlign, Off8));
+        SDValue Ops[] = {CurChain, SrcPtr, Step};
+        SDValue Ld =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VLD_L_64_IP_M, DL, Load64VTs,
+                                    Ops, MVT::v8i8, LoadMMO);
+        Vec8 = Ld.getValue(0);
+        SrcPtr = Ld.getValue(1);
+        CurChain = Ld.getValue(2);
+      }
+      if (ScalarTail > 0) {
+        uint64_t TailBaseOff = NumBlocks16 * 16 + (HasBlock8 ? 8 : 0);
+        for (auto [RelOff, PieceVT] : TailPieces) {
+          uint64_t AbsOff = TailBaseOff + RelOff;
+          EVT NVT = TLI.getTypeToTransformTo(Ctx, PieceVT);
+          SDValue Addr =
+              DAG.getObjectPtrOffset(DL, SrcPtr, TypeSize::getFixed(RelOff));
+          SDValue Ld = DAG.getExtLoad(ISD::EXTLOAD, DL, NVT, CurChain, Addr,
+                                      SrcPtrInfo.getWithOffset(AbsOff), PieceVT,
+                                      commonAlignment(SrcAlign, AbsOff));
+          TailVals.push_back(Ld);
+          CurChain = Ld.getValue(1);
+        }
+      }
+    }
+
+    for (uint64_t i = 0; i < BatchCount; ++i) {
+      uint64_t BlockIdx = BaseBlock + i;
+      uint64_t Offset = BlockIdx * 16;
+      bool IsLast16 = (BlockIdx + 1 == NumBlocks16);
+      bool HasMore = !IsLast16 || Rem16 > 0;
+      if (Dst16) {
+        SDValue Step = HasMore ? Step16 : Step0;
+        MachineMemOperand *StoreMMO = MF.getMachineMemOperand(
+            DstPtrInfo.getWithOffset(Offset), MachineMemOperand::MOStore, 16,
+            commonAlignment(DstAlign, Offset));
+        SDValue Ops[] = {CurChain, Vecs128[i], DstPtr, Step};
+        SDValue St =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VST_128_IP_M, DL, StoreVTs,
+                                    Ops, MVT::v16i8, StoreMMO);
+        DstPtr = St.getValue(0);
+        CurChain = St.getValue(1);
+      } else {
+        MachineMemOperand *StoreMMOL = MF.getMachineMemOperand(
+            DstPtrInfo.getWithOffset(Offset), MachineMemOperand::MOStore, 8,
+            commonAlignment(DstAlign, Offset));
+        SDValue OpsL[] = {CurChain, Vecs64[i].first, DstPtr, Step8};
+        SDValue StL =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VST_L_64_IP_M, DL, StoreVTs,
+                                    OpsL, MVT::v8i8, StoreMMOL);
+        DstPtr = StL.getValue(0);
+        CurChain = StL.getValue(1);
+        SDValue StepH = HasMore ? Step8 : Step0;
+        MachineMemOperand *StoreMMOH = MF.getMachineMemOperand(
+            DstPtrInfo.getWithOffset(Offset + 8), MachineMemOperand::MOStore, 8,
+            commonAlignment(DstAlign, Offset + 8));
+        SDValue OpsH[] = {CurChain, Vecs64[i].second, DstPtr, StepH};
+        SDValue StH =
+            DAG.getMemIntrinsicNode(RISCVISD::ESP_VST_H_64_IP_M, DL, StoreVTs,
+                                    OpsH, MVT::v8i8, StoreMMOH);
+        DstPtr = StH.getValue(0);
+        CurChain = StH.getValue(1);
+      }
+    }
+  }
+
+  if (HasBlock8) {
+    uint64_t Off8 = NumBlocks16 * 16;
+    SDValue Step = (ScalarTail > 0) ? Step8 : Step0;
+    if (!IsMemmove) {
+      MachineMemOperand *LoadMMO = MF.getMachineMemOperand(
+          SrcPtrInfo.getWithOffset(Off8), MachineMemOperand::MOLoad, 8,
+          commonAlignment(SrcAlign, Off8));
+      SDValue Ops[] = {CurChain, SrcPtr, Step};
+      SDValue Ld = DAG.getMemIntrinsicNode(RISCVISD::ESP_VLD_L_64_IP_M, DL,
+                                           Load64VTs, Ops, MVT::v8i8, LoadMMO);
+      Vec8 = Ld.getValue(0);
+      SrcPtr = Ld.getValue(1);
+      CurChain = Ld.getValue(2);
+    }
+    MachineMemOperand *StoreMMO = MF.getMachineMemOperand(
+        DstPtrInfo.getWithOffset(Off8), MachineMemOperand::MOStore, 8,
+        commonAlignment(DstAlign, Off8));
+    SDValue Ops[] = {CurChain, Vec8, DstPtr, Step};
+    SDValue St = DAG.getMemIntrinsicNode(RISCVISD::ESP_VST_L_64_IP_M, DL,
+                                         StoreVTs, Ops, MVT::v8i8, StoreMMO);
+    DstPtr = St.getValue(0);
+    CurChain = St.getValue(1);
+  }
+  if (ScalarTail > 0) {
+    uint64_t TailBaseOff = NumBlocks16 * 16 + (HasBlock8 ? 8 : 0);
+    for (size_t i = 0; i < TailPieces.size(); ++i) {
+      auto [RelOff, PieceVT] = TailPieces[i];
+      uint64_t AbsOff = TailBaseOff + RelOff;
+      SDValue Val;
+      if (IsMemmove) {
+        Val = TailVals[i];
+      } else {
+        EVT NVT = TLI.getTypeToTransformTo(Ctx, PieceVT);
+        SDValue SrcAddr =
+            DAG.getObjectPtrOffset(DL, SrcPtr, TypeSize::getFixed(RelOff));
+        SDValue Ld = DAG.getExtLoad(ISD::EXTLOAD, DL, NVT, CurChain, SrcAddr,
+                                    SrcPtrInfo.getWithOffset(AbsOff), PieceVT,
+                                    commonAlignment(SrcAlign, AbsOff));
+        Val = Ld;
+        CurChain = Ld.getValue(1);
+      }
+      SDValue DstAddr =
+          DAG.getObjectPtrOffset(DL, DstPtr, TypeSize::getFixed(RelOff));
+      CurChain = DAG.getTruncStore(CurChain, DL, Val, DstAddr,
+                                   DstPtrInfo.getWithOffset(AbsOff), PieceVT,
+                                   commonAlignment(DstAlign, AbsOff));
+    }
+  }
+
+  return CurChain;
+}
+
+SDValue emitESPVTargetCodeForMemcpy(SelectionDAG &DAG, const SDLoc &DL,
+                                    SDValue Chain, SDValue Dst, SDValue Src,
+                                    SDValue Size, Align DstAlign,
+                                    Align SrcAlign, bool IsVolatile, bool,
+                                    MachinePointerInfo DstPtrInfo,
+                                    MachinePointerInfo SrcPtrInfo) {
+  return emitESPVChainedMemOp(DAG, DL, Chain, Dst, Src, Size, DstAlign,
+                              SrcAlign, IsVolatile, /*IsMemmove=*/false,
+                              DstPtrInfo, SrcPtrInfo);
+}
+
+SDValue emitESPVTargetCodeForMemmove(SelectionDAG &DAG, const SDLoc &DL,
+                                     SDValue Chain, SDValue Dst, SDValue Src,
+                                     SDValue Size, Align DstAlign,
+                                     Align SrcAlign, bool IsVolatile,
+                                     MachinePointerInfo DstPtrInfo,
+                                     MachinePointerInfo SrcPtrInfo) {
+  return emitESPVChainedMemOp(DAG, DL, Chain, Dst, Src, Size, DstAlign,
+                              SrcAlign, IsVolatile, /*IsMemmove=*/true,
+                              DstPtrInfo, SrcPtrInfo);
 }
 
 bool canESPVMergeStoresTo(unsigned AS, EVT MemVT, const MachineFunction &MF) {

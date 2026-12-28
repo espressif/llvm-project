@@ -38,27 +38,13 @@ define void @memcpy_16_a16(ptr align 16 %dst, ptr align 16 %src) {
 }
 
 define void @memcpy_32_a16(ptr align 16 %dst, ptr align 16 %src) {
-; PIE21-LABEL: memcpy_32_a16:
-; PIE21:       # %bb.0:
-; PIE21-NEXT:    addi a2, a1, 16
-; PIE21-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE21-NEXT:    addi a1, a0, 16
-; PIE21-NEXT:    esp.vst.128.ip q0, a0, 0
-; PIE21-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE21-NEXT:    esp.vst.128.ip q0, a1, 0
-; PIE21-NEXT:    ret
-;
-; PIE22-LABEL: memcpy_32_a16:
-; PIE22:       # %bb.0:
-; PIE22-NEXT:    mv a2, a1
-; PIE22-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE22-NEXT:    addi a1, a1, 16
-; PIE22-NEXT:    mv a2, a0
-; PIE22-NEXT:    esp.vst.128.ip q0, a2, 0
-; PIE22-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE22-NEXT:    addi a0, a0, 16
-; PIE22-NEXT:    esp.vst.128.ip q0, a0, 0
-; PIE22-NEXT:    ret
+; PIE-LABEL: memcpy_32_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 0
+; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_32_a16:
 ; OFF:       # %bb.0:
@@ -84,45 +70,17 @@ define void @memcpy_32_a16(ptr align 16 %dst, ptr align 16 %src) {
 }
 
 define void @memcpy_64_a16(ptr align 16 %dst, ptr align 16 %src) {
-; PIE21-LABEL: memcpy_64_a16:
-; PIE21:       # %bb.0:
-; PIE21-NEXT:    mv a2, a1
-; PIE21-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE21-NEXT:    mv a2, a0
-; PIE21-NEXT:    esp.vst.128.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a1, 48
-; PIE21-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a0, 48
-; PIE21-NEXT:    esp.vst.128.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a1, 32
-; PIE21-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a0, 32
-; PIE21-NEXT:    esp.vst.128.ip q0, a2, 0
-; PIE21-NEXT:    addi a1, a1, 16
-; PIE21-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE21-NEXT:    addi a0, a0, 16
-; PIE21-NEXT:    esp.vst.128.ip q0, a0, 0
-; PIE21-NEXT:    ret
-;
-; PIE22-LABEL: memcpy_64_a16:
-; PIE22:       # %bb.0:
-; PIE22-NEXT:    addi a2, a1, 48
-; PIE22-NEXT:    mv a3, a1
-; PIE22-NEXT:    esp.vld.128.ip q0, a3, 0
-; PIE22-NEXT:    addi a3, a0, 48
-; PIE22-NEXT:    addi a4, a0, 32
-; PIE22-NEXT:    mv a5, a0
-; PIE22-NEXT:    esp.vst.128.ip q0, a5, 0
-; PIE22-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE22-NEXT:    addi a2, a1, 32
-; PIE22-NEXT:    esp.vst.128.ip q0, a3, 0
-; PIE22-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE22-NEXT:    addi a1, a1, 16
-; PIE22-NEXT:    esp.vst.128.ip q0, a4, 0
-; PIE22-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE22-NEXT:    addi a0, a0, 16
-; PIE22-NEXT:    esp.vst.128.ip q0, a0, 0
-; PIE22-NEXT:    ret
+; PIE-LABEL: memcpy_64_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 0
+; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_64_a16:
 ; OFF:       # %bb.0:
@@ -146,10 +104,10 @@ define void @memcpy_64_a16(ptr align 16 %dst, ptr align 16 %src) {
 define void @memcpy_20_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memcpy_20_a16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    lw a2, 16(a1)
-; PIE-NEXT:    sw a2, 16(a0)
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    sw a1, 0(a0)
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_20_a16:
@@ -166,6 +124,280 @@ define void @memcpy_20_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; OFF-NEXT:    sw a1, 0(a0)
 ; OFF-NEXT:    ret
   call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 20, i1 false)
+  ret void
+}
+
+; Positive: 16B + 8B block with no scalar tail (24B align 16).
+
+define void @memcpy_24_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memcpy_24_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_24_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 20(a1)
+; OFF-NEXT:    sw a2, 20(a0)
+; OFF-NEXT:    lw a2, 16(a1)
+; OFF-NEXT:    sw a2, 16(a0)
+; OFF-NEXT:    lw a2, 12(a1)
+; OFF-NEXT:    sw a2, 12(a0)
+; OFF-NEXT:    lw a2, 8(a1)
+; OFF-NEXT:    sw a2, 8(a0)
+; OFF-NEXT:    lw a2, 4(a1)
+; OFF-NEXT:    sw a2, 4(a0)
+; OFF-NEXT:    lw a1, 0(a1)
+; OFF-NEXT:    sw a1, 0(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 24, i1 false)
+  ret void
+}
+
+; Positive: mixed-alignment memcpy (dst 16 / src 8 and dst 8 / src 16).
+
+define void @memcpy_32_d16_s8(ptr align 16 %dst, ptr align 8 %src) {
+; PIE-LABEL: memcpy_32_d16_s8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_32_d16_s8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 28(a1)
+; OFF-NEXT:    sw a2, 28(a0)
+; OFF-NEXT:    lw a2, 24(a1)
+; OFF-NEXT:    sw a2, 24(a0)
+; OFF-NEXT:    lw a2, 20(a1)
+; OFF-NEXT:    sw a2, 20(a0)
+; OFF-NEXT:    lw a2, 16(a1)
+; OFF-NEXT:    sw a2, 16(a0)
+; OFF-NEXT:    lw a2, 12(a1)
+; OFF-NEXT:    sw a2, 12(a0)
+; OFF-NEXT:    lw a2, 8(a1)
+; OFF-NEXT:    sw a2, 8(a0)
+; OFF-NEXT:    lw a2, 4(a1)
+; OFF-NEXT:    sw a2, 4(a0)
+; OFF-NEXT:    lw a1, 0(a1)
+; OFF-NEXT:    sw a1, 0(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 8 %src, i32 32, i1 false)
+  ret void
+}
+
+define void @memcpy_32_d8_s16(ptr align 8 %dst, ptr align 16 %src) {
+; PIE-LABEL: memcpy_32_d8_s16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q1, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_32_d8_s16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 28(a1)
+; OFF-NEXT:    sw a2, 28(a0)
+; OFF-NEXT:    lw a2, 24(a1)
+; OFF-NEXT:    sw a2, 24(a0)
+; OFF-NEXT:    lw a2, 20(a1)
+; OFF-NEXT:    sw a2, 20(a0)
+; OFF-NEXT:    lw a2, 16(a1)
+; OFF-NEXT:    sw a2, 16(a0)
+; OFF-NEXT:    lw a2, 12(a1)
+; OFF-NEXT:    sw a2, 12(a0)
+; OFF-NEXT:    lw a2, 8(a1)
+; OFF-NEXT:    sw a2, 8(a0)
+; OFF-NEXT:    lw a2, 4(a1)
+; OFF-NEXT:    sw a2, 4(a0)
+; OFF-NEXT:    lw a1, 0(a1)
+; OFF-NEXT:    sw a1, 0(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 8 %dst, ptr align 16 %src, i32 32, i1 false)
+  ret void
+}
+
+; Positive: 16-store memcpy budget boundaries (256B/272B align 16, 128B/144B align 8).
+
+define void @memcpy_256_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memcpy_256_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 16
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 16
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 16
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_256_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 256
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 256, i1 false)
+  ret void
+}
+
+define void @memcpy_272_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memcpy_272_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    addi sp, sp, -16
+; PIE-NEXT:    .cfi_def_cfa_offset 16
+; PIE-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; PIE-NEXT:    .cfi_offset ra, -4
+; PIE-NEXT:    li a2, 272
+; PIE-NEXT:    call memcpy
+; PIE-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; PIE-NEXT:    .cfi_restore ra
+; PIE-NEXT:    addi sp, sp, 16
+; PIE-NEXT:    .cfi_def_cfa_offset 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_272_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 272
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 272, i1 false)
+  ret void
+}
+
+define void @memcpy_128_a8(ptr align 8 %dst, ptr align 8 %src) {
+; PIE-LABEL: memcpy_128_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q2, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q2, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q3, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q3, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q2, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q2, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q3, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q3, a0, 8
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q2, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q2, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q3, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q3, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q2, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q2, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q3, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q3, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_128_a8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 128
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 8 %dst, ptr align 8 %src, i32 128, i1 false)
+  ret void
+}
+
+define void @memcpy_144_a8(ptr align 8 %dst, ptr align 8 %src) {
+; PIE-LABEL: memcpy_144_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    addi sp, sp, -16
+; PIE-NEXT:    .cfi_def_cfa_offset 16
+; PIE-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; PIE-NEXT:    .cfi_offset ra, -4
+; PIE-NEXT:    li a2, 144
+; PIE-NEXT:    call memcpy
+; PIE-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; PIE-NEXT:    .cfi_restore ra
+; PIE-NEXT:    addi sp, sp, 16
+; PIE-NEXT:    .cfi_def_cfa_offset 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_144_a8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 144
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 8 %dst, ptr align 8 %src, i32 144, i1 false)
   ret void
 }
 
@@ -192,12 +424,10 @@ define void @memcpy_8_a8(ptr align 8 %dst, ptr align 8 %src) {
 define void @memcpy_16_a8(ptr align 8 %dst, ptr align 8 %src) {
 ; PIE-LABEL: memcpy_16_a8:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 8
-; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE-NEXT:    addi a1, a0, 8
-; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE-NEXT:    esp.vst.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_16_a8:
@@ -216,35 +446,15 @@ define void @memcpy_16_a8(ptr align 8 %dst, ptr align 8 %src) {
 }
 
 define void @memcpy_24_a8(ptr align 8 %dst, ptr align 8 %src) {
-; PIE21-LABEL: memcpy_24_a8:
-; PIE21:       # %bb.0:
-; PIE21-NEXT:    mv a2, a1
-; PIE21-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE21-NEXT:    mv a2, a0
-; PIE21-NEXT:    esp.vst.l.64.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a1, 16
-; PIE21-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE21-NEXT:    addi a2, a0, 16
-; PIE21-NEXT:    esp.vst.l.64.ip q0, a2, 0
-; PIE21-NEXT:    addi a1, a1, 8
-; PIE21-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE21-NEXT:    addi a0, a0, 8
-; PIE21-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE21-NEXT:    ret
-;
-; PIE22-LABEL: memcpy_24_a8:
-; PIE22:       # %bb.0:
-; PIE22-NEXT:    addi a2, a1, 16
-; PIE22-NEXT:    addi a3, a1, 8
-; PIE22-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE22-NEXT:    addi a1, a0, 16
-; PIE22-NEXT:    addi a4, a0, 8
-; PIE22-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE22-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE22-NEXT:    esp.vst.l.64.ip q0, a1, 0
-; PIE22-NEXT:    esp.vld.l.64.ip q0, a3, 0
-; PIE22-NEXT:    esp.vst.l.64.ip q0, a4, 0
-; PIE22-NEXT:    ret
+; PIE-LABEL: memcpy_24_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
+; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_24_a8:
 ; OFF:       # %bb.0:
@@ -265,17 +475,51 @@ define void @memcpy_24_a8(ptr align 8 %dst, ptr align 8 %src) {
   ret void
 }
 
+; Positive: 64-bit path with 4/2/1-byte scalar tail (31B align 8).
+
+define void @memcpy_31_a8(ptr align 8 %dst, ptr align 8 %src) {
+; PIE-LABEL: memcpy_31_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    lw a2, 0(a1)
+; PIE-NEXT:    sw a2, 0(a0)
+; PIE-NEXT:    lh a2, 4(a1)
+; PIE-NEXT:    sh a2, 4(a0)
+; PIE-NEXT:    lbu a1, 6(a1)
+; PIE-NEXT:    sb a1, 6(a0)
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_31_a8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 31
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 8 %dst, ptr align 8 %src, i32 31, i1 false)
+  ret void
+}
+
 ; Positive: memmove 32B/64B (align 16) -> all loads before stores, zero stack spill.
 
 define void @memmove_32_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memmove_32_a16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 16
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    esp.vld.128.ip q1, a2, 0
-; PIE-NEXT:    addi a1, a0, 16
-; PIE-NEXT:    esp.vst.128.ip q1, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memmove_32_a16:
@@ -304,20 +548,14 @@ define void @memmove_32_a16(ptr align 16 %dst, ptr align 16 %src) {
 define void @memmove_64_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memmove_64_a16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 16
-; PIE-NEXT:    addi a3, a1, 32
-; PIE-NEXT:    addi a4, a1, 48
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    esp.vld.128.ip q1, a2, 0
-; PIE-NEXT:    esp.vld.128.ip q2, a3, 0
-; PIE-NEXT:    esp.vld.128.ip q3, a4, 0
-; PIE-NEXT:    addi a1, a0, 48
-; PIE-NEXT:    esp.vst.128.ip q3, a1, 0
-; PIE-NEXT:    addi a1, a0, 32
-; PIE-NEXT:    esp.vst.128.ip q2, a1, 0
-; PIE-NEXT:    addi a1, a0, 16
-; PIE-NEXT:    esp.vst.128.ip q1, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memmove_64_a16:
@@ -334,6 +572,106 @@ define void @memmove_64_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; OFF-NEXT:    .cfi_def_cfa_offset 0
 ; OFF-NEXT:    ret
   call void @llvm.memmove.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 64, i1 false)
+  ret void
+}
+
+; Positive: memmove align 8 with hoisted scalar tail, and align 16 with 8B block + scalar tail.
+
+define void @memmove_28_a8(ptr align 8 %dst, ptr align 8 %src) {
+; PIE-LABEL: memmove_28_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    sw a1, 0(a0)
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_28_a8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 0(a1)
+; OFF-NEXT:    lw a3, 4(a1)
+; OFF-NEXT:    lw a4, 8(a1)
+; OFF-NEXT:    lw a5, 12(a1)
+; OFF-NEXT:    lw a6, 16(a1)
+; OFF-NEXT:    lw a7, 20(a1)
+; OFF-NEXT:    lw a1, 24(a1)
+; OFF-NEXT:    sw a6, 16(a0)
+; OFF-NEXT:    sw a7, 20(a0)
+; OFF-NEXT:    sw a1, 24(a0)
+; OFF-NEXT:    sw a2, 0(a0)
+; OFF-NEXT:    sw a3, 4(a0)
+; OFF-NEXT:    sw a4, 8(a0)
+; OFF-NEXT:    sw a5, 12(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 8 %dst, ptr align 8 %src, i32 28, i1 false)
+  ret void
+}
+
+define void @memmove_44_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memmove_44_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.l.64.ip q2, a1, 8
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.l.64.ip q2, a0, 8
+; PIE-NEXT:    sw a1, 0(a0)
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_44_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 44
+; OFF-NEXT:    call memmove
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 44, i1 false)
+  ret void
+}
+
+; Threshold: 72B memmove (NumBlocks16=4 + HasBlock8=1 > 4 Q regs) -> call memmove.
+
+define void @memmove_72_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memmove_72_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    addi sp, sp, -16
+; PIE-NEXT:    .cfi_def_cfa_offset 16
+; PIE-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; PIE-NEXT:    .cfi_offset ra, -4
+; PIE-NEXT:    li a2, 72
+; PIE-NEXT:    call memmove
+; PIE-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; PIE-NEXT:    .cfi_restore ra
+; PIE-NEXT:    addi sp, sp, 16
+; PIE-NEXT:    .cfi_def_cfa_offset 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_72_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 72
+; OFF-NEXT:    call memmove
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 72, i1 false)
   ret void
 }
 
@@ -477,9 +815,7 @@ define void @memmove_32_a4(ptr align 4 %dst, ptr align 4 %src) {
   ret void
 }
 
-; Negative: RTOS / sanitizer / size / volatile / addrspace(1) guards.
-; optnone is not an exclusion in isEligibleForESPVMemOpt, so the optnone
-; cases below still emit PIE memops in the PIE configuration.
+; Negative: RTOS / sanitizer / size / optnone / volatile / addrspace(1) guards.
 
 define void @memcpy_16_a16_noimplicitfloat(ptr align 16 %dst, ptr align 16 %src) #0 {
 ; PIE-LABEL: memcpy_16_a16_noimplicitfloat:
@@ -540,8 +876,14 @@ define void @memcpy_16_a16_minsize(ptr align 16 %dst, ptr align 16 %src) #1 {
 define void @memcpy_16_a16_optnone(ptr align 16 %dst, ptr align 16 %src) #2 {
 ; PIE-LABEL: memcpy_16_a16_optnone:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    lw a2, 12(a1)
+; PIE-NEXT:    sw a2, 12(a0)
+; PIE-NEXT:    lw a2, 8(a1)
+; PIE-NEXT:    sw a2, 8(a0)
+; PIE-NEXT:    lw a2, 4(a1)
+; PIE-NEXT:    sw a2, 4(a0)
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    sw a1, 0(a0)
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_16_a16_optnone:
@@ -867,12 +1209,9 @@ define void @vec_v2i32_as1(ptr addrspace(1) align 8 %dst, ptr addrspace(1) align
 define void @memcpy_16_dst16_src8(ptr align 16 %dst, ptr align 8 %src) {
 ; PIE-LABEL: memcpy_16_dst16_src8:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 8
-; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE-NEXT:    addi a1, a0, 8
-; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE-NEXT:    esp.vst.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_16_dst16_src8:
@@ -893,12 +1232,9 @@ define void @memcpy_16_dst16_src8(ptr align 16 %dst, ptr align 8 %src) {
 define void @memcpy_16_dst8_src16(ptr align 8 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memcpy_16_dst8_src16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 8
-; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE-NEXT:    addi a1, a0, 8
-; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE-NEXT:    esp.vst.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_16_dst8_src16:
@@ -987,10 +1323,10 @@ define void @memcpy_15_a16(ptr align 16 %dst, ptr align 16 %src) {
 define void @memcpy_17_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memcpy_17_a16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    lbu a2, 16(a1)
-; PIE-NEXT:    sb a2, 16(a0)
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    lbu a1, 0(a1)
+; PIE-NEXT:    sb a1, 0(a0)
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_17_a16:
@@ -1013,14 +1349,12 @@ define void @memcpy_17_a16(ptr align 16 %dst, ptr align 16 %src) {
 define void @memcpy_28_a16(ptr align 16 %dst, ptr align 16 %src) {
 ; PIE-LABEL: memcpy_28_a16:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    lw a2, 24(a1)
-; PIE-NEXT:    sw a2, 24(a0)
-; PIE-NEXT:    addi a2, a1, 16
-; PIE-NEXT:    esp.vld.128.ip q0, a1, 0
-; PIE-NEXT:    addi a1, a0, 16
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
-; PIE-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE-NEXT:    esp.vst.l.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    sw a1, 0(a0)
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memcpy_28_a16:
@@ -1069,12 +1403,10 @@ define void @memmove_16_a16(ptr align 16 %dst, ptr align 16 %src) {
 define void @memmove_16_a8(ptr align 8 %dst, ptr align 8 %src) {
 ; PIE-LABEL: memmove_16_a8:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    addi a2, a1, 8
-; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE-NEXT:    esp.vld.l.64.ip q1, a2, 0
-; PIE-NEXT:    addi a1, a0, 8
-; PIE-NEXT:    esp.vst.l.64.ip q1, a1, 0
-; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 0
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 0
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memmove_16_a8:
@@ -1171,13 +1503,22 @@ define void @memmove_32_minsize(ptr align 16 %dst, ptr align 16 %src) #1 {
 define void @memmove_32_optnone(ptr align 16 %dst, ptr align 16 %src) #2 {
 ; PIE-LABEL: memmove_32_optnone:
 ; PIE:       # %bb.0:
-; PIE-NEXT:    mv a2, a1
-; PIE-NEXT:    esp.vld.128.ip q0, a2, 0
-; PIE-NEXT:    addi a1, a1, 16
-; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
-; PIE-NEXT:    addi a1, a0, 16
-; PIE-NEXT:    esp.vst.128.ip q1, a1, 0
-; PIE-NEXT:    esp.vst.128.ip q0, a0, 0
+; PIE-NEXT:    lw a2, 0(a1)
+; PIE-NEXT:    lw a3, 4(a1)
+; PIE-NEXT:    lw a4, 8(a1)
+; PIE-NEXT:    lw a5, 12(a1)
+; PIE-NEXT:    lw a6, 16(a1)
+; PIE-NEXT:    lw a7, 20(a1)
+; PIE-NEXT:    lw t0, 24(a1)
+; PIE-NEXT:    lw a1, 28(a1)
+; PIE-NEXT:    sw a1, 28(a0)
+; PIE-NEXT:    sw t0, 24(a0)
+; PIE-NEXT:    sw a7, 20(a0)
+; PIE-NEXT:    sw a6, 16(a0)
+; PIE-NEXT:    sw a5, 12(a0)
+; PIE-NEXT:    sw a4, 8(a0)
+; PIE-NEXT:    sw a3, 4(a0)
+; PIE-NEXT:    sw a2, 0(a0)
 ; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memmove_32_optnone:
@@ -1540,47 +1881,225 @@ define void @memcpy_32_alloca_dst(ptr align 16 %src, ptr %out) {
   ret void
 }
 
-; PIE RUNs go through -riscv-esp32p4-memopt first, which expands this memmove
-; to a 5-op plan (3x v8i8 + i32 + i16) before ISel; the 4-op cap fallback in
-; findESPVOptimalMemOpLowering is therefore ISel-path only and does not apply.
-; OFF RUNs reach ISel directly and pin the scalar fallback (7x lw + lh).
-define void @memmove_30_a8(ptr align 8 %dst, ptr align 8 %src) {
-; PIE21-LABEL: memmove_30_a8:
-; PIE21:       # %bb.0:
-; PIE21-NEXT:    addi a2, a1, 8
-; PIE21-NEXT:    addi a3, a1, 16
-; PIE21-NEXT:    lw a4, 24(a1)
-; PIE21-NEXT:    lh a5, 28(a1)
-; PIE21-NEXT:    esp.vld.l.64.ip q0, a1, 0
-; PIE21-NEXT:    esp.vld.l.64.ip q1, a2, 0
-; PIE21-NEXT:    esp.vld.l.64.ip q2, a3, 0
-; PIE21-NEXT:    sw a4, 24(a0)
-; PIE21-NEXT:    sh a5, 28(a0)
-; PIE21-NEXT:    addi a1, a0, 16
-; PIE21-NEXT:    esp.vst.l.64.ip q2, a1, 0
-; PIE21-NEXT:    addi a1, a0, 8
-; PIE21-NEXT:    esp.vst.l.64.ip q1, a1, 0
-; PIE21-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE21-NEXT:    ret
+; OptSize budget: 32B (2 stores) stays within the 4-store OptSize limit and
+; still takes the chained path.
+define void @memcpy_32_a16_optsize(ptr align 16 %dst, ptr align 16 %src) #8 {
+; PIE-LABEL: memcpy_32_a16_optsize:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 0
+; PIE-NEXT:    ret
 ;
-; PIE22-LABEL: memmove_30_a8:
-; PIE22:       # %bb.0:
-; PIE22-NEXT:    mv a2, a1
-; PIE22-NEXT:    esp.vld.l.64.ip q0, a2, 0
-; PIE22-NEXT:    addi a2, a1, 8
-; PIE22-NEXT:    esp.vld.l.64.ip q1, a2, 0
-; PIE22-NEXT:    addi a2, a1, 16
-; PIE22-NEXT:    esp.vld.l.64.ip q2, a2, 0
-; PIE22-NEXT:    lw a2, 24(a1)
-; PIE22-NEXT:    lh a1, 28(a1)
-; PIE22-NEXT:    sw a2, 24(a0)
-; PIE22-NEXT:    sh a1, 28(a0)
-; PIE22-NEXT:    addi a1, a0, 16
-; PIE22-NEXT:    esp.vst.l.64.ip q2, a1, 0
-; PIE22-NEXT:    addi a1, a0, 8
-; PIE22-NEXT:    esp.vst.l.64.ip q1, a1, 0
-; PIE22-NEXT:    esp.vst.l.64.ip q0, a0, 0
-; PIE22-NEXT:    ret
+; OFF-LABEL: memcpy_32_a16_optsize:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 32
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 32, i1 false)
+  ret void
+}
+
+; OptSize budget: 80B (5 stores) exceeds the 4-store OptSize limit, so the
+; chained path is declined and the copy falls back to a libcall instead of
+; being inflated to the non-OptSize budget.
+define void @memcpy_80_a16_optsize(ptr align 16 %dst, ptr align 16 %src) #8 {
+; PIE-LABEL: memcpy_80_a16_optsize:
+; PIE:       # %bb.0:
+; PIE-NEXT:    addi sp, sp, -16
+; PIE-NEXT:    .cfi_def_cfa_offset 16
+; PIE-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; PIE-NEXT:    .cfi_offset ra, -4
+; PIE-NEXT:    li a2, 80
+; PIE-NEXT:    call memcpy
+; PIE-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; PIE-NEXT:    .cfi_restore ra
+; PIE-NEXT:    addi sp, sp, 16
+; PIE-NEXT:    .cfi_def_cfa_offset 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_80_a16_optsize:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 80
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 80, i1 false)
+  ret void
+}
+
+; More than 4 16B blocks plus an 8B block and a scalar tail: exercises the
+; multi-batch loop together with the final 8B/tail emission.
+define void @memcpy_92_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memcpy_92_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q2, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q3, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q2, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q3, a0, 16
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    lw a1, 0(a1)
+; PIE-NEXT:    sw a1, 0(a0)
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memcpy_92_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 92
+; OFF-NEXT:    call memcpy
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memcpy.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 92, i1 false)
+  ret void
+}
+
+; Memmove with mixed alignment: dst16/src8 goes through CONCAT_VECTORS and
+; dst8/src16 through EXTRACT_SUBVECTOR on the memmove path.
+define void @memmove_32_d16_s8(ptr align 16 %dst, ptr align 8 %src) {
+; PIE-LABEL: memmove_32_d16_s8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.128.ip q0, a0, 16
+; PIE-NEXT:    esp.vst.128.ip q1, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_32_d16_s8:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 0(a1)
+; OFF-NEXT:    lw a3, 4(a1)
+; OFF-NEXT:    lw a4, 8(a1)
+; OFF-NEXT:    lw a5, 12(a1)
+; OFF-NEXT:    lw a6, 16(a1)
+; OFF-NEXT:    lw a7, 20(a1)
+; OFF-NEXT:    lw t0, 24(a1)
+; OFF-NEXT:    lw a1, 28(a1)
+; OFF-NEXT:    sw a6, 16(a0)
+; OFF-NEXT:    sw a7, 20(a0)
+; OFF-NEXT:    sw t0, 24(a0)
+; OFF-NEXT:    sw a1, 28(a0)
+; OFF-NEXT:    sw a2, 0(a0)
+; OFF-NEXT:    sw a3, 4(a0)
+; OFF-NEXT:    sw a4, 8(a0)
+; OFF-NEXT:    sw a5, 12(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 16 %dst, ptr align 8 %src, i32 32, i1 false)
+  ret void
+}
+
+define void @memmove_32_d8_s16(ptr align 8 %dst, ptr align 16 %src) {
+; PIE-LABEL: memmove_32_d8_s16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.128.ip q0, a1, 16
+; PIE-NEXT:    esp.vld.128.ip q1, a1, 0
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q1, a0, 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_32_d8_s16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    lw a2, 0(a1)
+; OFF-NEXT:    lw a3, 4(a1)
+; OFF-NEXT:    lw a4, 8(a1)
+; OFF-NEXT:    lw a5, 12(a1)
+; OFF-NEXT:    lw a6, 16(a1)
+; OFF-NEXT:    lw a7, 20(a1)
+; OFF-NEXT:    lw t0, 24(a1)
+; OFF-NEXT:    lw a1, 28(a1)
+; OFF-NEXT:    sw a6, 16(a0)
+; OFF-NEXT:    sw a7, 20(a0)
+; OFF-NEXT:    sw t0, 24(a0)
+; OFF-NEXT:    sw a1, 28(a0)
+; OFF-NEXT:    sw a2, 0(a0)
+; OFF-NEXT:    sw a3, 4(a0)
+; OFF-NEXT:    sw a4, 8(a0)
+; OFF-NEXT:    sw a5, 12(a0)
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 8 %dst, ptr align 16 %src, i32 32, i1 false)
+  ret void
+}
+
+; Memmove above the 4-block Q-register cap (80B = 5 blocks) is declined by
+; the chained path even though the store budget would admit it.
+define void @memmove_80_a16(ptr align 16 %dst, ptr align 16 %src) {
+; PIE-LABEL: memmove_80_a16:
+; PIE:       # %bb.0:
+; PIE-NEXT:    addi sp, sp, -16
+; PIE-NEXT:    .cfi_def_cfa_offset 16
+; PIE-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; PIE-NEXT:    .cfi_offset ra, -4
+; PIE-NEXT:    li a2, 80
+; PIE-NEXT:    call memmove
+; PIE-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; PIE-NEXT:    .cfi_restore ra
+; PIE-NEXT:    addi sp, sp, 16
+; PIE-NEXT:    .cfi_def_cfa_offset 0
+; PIE-NEXT:    ret
+;
+; OFF-LABEL: memmove_80_a16:
+; OFF:       # %bb.0:
+; OFF-NEXT:    addi sp, sp, -16
+; OFF-NEXT:    .cfi_def_cfa_offset 16
+; OFF-NEXT:    sw ra, 12(sp) # 4-byte Folded Spill
+; OFF-NEXT:    .cfi_offset ra, -4
+; OFF-NEXT:    li a2, 80
+; OFF-NEXT:    call memmove
+; OFF-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
+; OFF-NEXT:    .cfi_restore ra
+; OFF-NEXT:    addi sp, sp, 16
+; OFF-NEXT:    .cfi_def_cfa_offset 0
+; OFF-NEXT:    ret
+  call void @llvm.memmove.p0.p0.i32(ptr align 16 %dst, ptr align 16 %src, i32 80, i1 false)
+  ret void
+}
+
+define void @memmove_30_a8(ptr align 8 %dst, ptr align 8 %src) {
+; PIE-LABEL: memmove_30_a8:
+; PIE:       # %bb.0:
+; PIE-NEXT:    esp.vld.l.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.h.64.ip q0, a1, 8
+; PIE-NEXT:    esp.vld.l.64.ip q1, a1, 8
+; PIE-NEXT:    lw a2, 0(a1)
+; PIE-NEXT:    lh a1, 4(a1)
+; PIE-NEXT:    esp.vst.l.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.h.64.ip q0, a0, 8
+; PIE-NEXT:    esp.vst.l.64.ip q1, a0, 8
+; PIE-NEXT:    sw a2, 0(a0)
+; PIE-NEXT:    sh a1, 4(a0)
+; PIE-NEXT:    ret
 ;
 ; OFF-LABEL: memmove_30_a8:
 ; OFF:       # %bb.0:
@@ -1613,6 +2132,9 @@ attributes #4 = { sanitize_address }
 attributes #5 = { sanitize_hwaddress }
 attributes #6 = { sanitize_memory }
 attributes #7 = { sanitize_thread }
+attributes #8 = { optsize }
 ;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
 ; OFF21: {{.*}}
 ; OFF22: {{.*}}
+; PIE21: {{.*}}
+; PIE22: {{.*}}
