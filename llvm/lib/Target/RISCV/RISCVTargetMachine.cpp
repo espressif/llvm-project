@@ -17,6 +17,7 @@
 #include "RISCVDotprodSplitter.h"
 #include "RISCVESP32P4ConditionSplit.h"
 #include "RISCVESP32P4FunctionSpecialization.h"
+#include "RISCVESP32P4LICM.h"
 #include "RISCVESP32P4LoopPatternToIntrinsic.h"
 #include "RISCVESP32P4LoopVectorizeExtractor.h"
 #include "RISCVESP32P4LoopVersioning.h"
@@ -731,6 +732,10 @@ void RISCVTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
         }
         if (Name == "riscv-loop-unroll-and-remainder") {
           FPM.addPass(RISCVLoopUnrollAndRemainderPass());
+          return true;
+        }
+        if (Name == "riscv-esp32p4-licm") {
+          FPM.addPass(RISCVESP32P4LICMPass());
           return true;
         }
         if (Name == "riscv-esp32p4-function-specialization") {

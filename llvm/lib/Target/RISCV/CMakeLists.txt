@@ -52,6 +52,7 @@ add_llvm_target(RISCVCodeGen
   RISCVLoopVectorizeSimd.cpp
   RISCVEsp32P4MemIntrin.cpp
   RISCVESP32P4LoopVectorizeExtractor.cpp
+  RISCVESP32P4LICM.cpp
   RISCVIndirectBranchTracking.cpp
   RISCVIntLoopUnrollAndRemainder.cpp
   RISCVDotprodSplitter.cpp
