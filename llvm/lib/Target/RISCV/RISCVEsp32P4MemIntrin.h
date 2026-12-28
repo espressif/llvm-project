@@ -295,17 +295,8 @@ public:
   Value *createEspVstH64Ip(IRBuilder<> &Builder, Value *VectorData, Value *Dst);
   Value *createEspVstL64Ip(IRBuilder<> &Builder, Value *VectorData, Value *Dst);
 
-  // Legacy interface - implicit vector register state (deprecated, for
-  // migration)
-  Value *createEspVld128Ip(IRBuilder<> &Builder, Value *Src, int Index);
-  Value *createEspVst128Ip(IRBuilder<> &Builder, Value *Dst, int Index);
-  Value *createEspVldH64Ip(IRBuilder<> &Builder, Value *Src, int Index);
-  Value *createEspVldL64Ip(IRBuilder<> &Builder, Value *Src, int Index);
-  Value *createEspVstH64Ip(IRBuilder<> &Builder, Value *Dst, int Index);
-  Value *createEspVstL64Ip(IRBuilder<> &Builder, Value *Dst, int Index);
   std::tuple<Value *, Value *, Value *>
   createEspLd128UsarIp(IRBuilder<> &Builder, Value *Src);
-  Value *createEspLd128UsarIp(IRBuilder<> &Builder, Value *Src, int Index);
   // _m version: (SarBytes, Qy, Qw, SrcPtr, Imm) -> (QwNew, QuNew, UpdatedPtr).
   // SrcPtr can be ptr or i32; returns UpdatedPtr as ptr.
   std::tuple<Value *, Value *, Value *>
@@ -314,8 +305,6 @@ public:
   /// _m version: (SarBytes, Qy, Qw) -> Qz (shift result). For tail processing.
   Value *createEspSrcQM(IRBuilder<> &Builder, Value *SarBytes, Value *Qy,
                         Value *Qw);
-  void inline createEspSrcQ(IRBuilder<> &Builder, int index0, int index1,
-                            int index2);
   std::pair<Value *, Value *> generateLoadInstructions(IRBuilder<> &Builder,
                                                        Value *SrcAddr,
                                                        MemCpyType Type);

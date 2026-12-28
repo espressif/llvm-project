@@ -46,6 +46,112 @@ using namespace llvm;
 
 #define DEBUG_TYPE "riscv-esp32-p4-mem-intrin"
 
+namespace {
+
+std::pair<Value *, Value *> espVldIpM(Module *M, IRBuilder<> &Builder,
+                                      Value *Src, Intrinsic::ID ID,
+                                      uint32_t Imm, const char *Name) {
+  Type *i32Ty = Builder.getInt32Ty();
+  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(M, ID, {});
+  Value *Call = Builder.CreateCall(IntrinsicFunc,
+                                   {Src, ConstantInt::get(i32Ty, Imm)}, Name);
+  return {Builder.CreateExtractValue(Call, 0),
+          Builder.CreateExtractValue(Call, 1)};
+}
+
+Value *espVstIpM(Module *M, IRBuilder<> &Builder, Value *VectorData, Value *Dst,
+                 Intrinsic::ID ID, uint32_t Imm, const char *Name) {
+  Type *i32Ty = Builder.getInt32Ty();
+  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(M, ID, {});
+  return Builder.CreateCall(
+      IntrinsicFunc, {VectorData, Dst, ConstantInt::get(i32Ty, Imm)}, Name);
+}
+
+// Src{16,8,Unalign} x Dst{16,8,Unalign} x Size{Const16,Const8,OtherConst,Var}
+constexpr unsigned NumSrcAlignments = 3;
+constexpr unsigned NumDstAlignments = 3;
+constexpr unsigned NumSizeTypes = 4;
+
+static_assert(static_cast<unsigned>(SrcAlignment::Src16) == 0 &&
+              static_cast<unsigned>(SrcAlignment::Src8) == 1 &&
+              static_cast<unsigned>(SrcAlignment::SrcUnalign) == 2);
+static_assert(static_cast<unsigned>(DstAlignment::Dst16) == 0 &&
+              static_cast<unsigned>(DstAlignment::Dst8) == 1 &&
+              static_cast<unsigned>(DstAlignment::DstUnalign) == 2);
+
+constexpr MemCpyType MemCpyTypeLookup[] = {
+    MemCpyType::Src16_Dst16_Const16,
+    MemCpyType::Src16_Dst16_Const8,
+    MemCpyType::Src16_Dst16_OtherConst,
+    MemCpyType::Src16_Dst16_Var,
+    MemCpyType::Src16_Dst8_Const16,
+    MemCpyType::Src16_Dst8_Const8,
+    MemCpyType::Src16_Dst8_OtherConst,
+    MemCpyType::Src16_Dst8_Var,
+    MemCpyType::Src16_DstUnalign_Const16,
+    MemCpyType::Src16_DstUnalign_Const8,
+    MemCpyType::Src16_DstUnalign_OtherConst,
+    MemCpyType::Src16_DstUnalign_Var,
+    MemCpyType::Src8_Dst16_Const16,
+    MemCpyType::Src8_Dst16_Const8,
+    MemCpyType::Src8_Dst16_OtherConst,
+    MemCpyType::Src8_Dst16_Var,
+    MemCpyType::Src8_Dst8_Const16,
+    MemCpyType::Src8_Dst8_Const8,
+    MemCpyType::Src8_Dst8_OtherConst,
+    MemCpyType::Src8_Dst8_Var,
+    MemCpyType::Src8_DstUnalign_Const16,
+    MemCpyType::Src8_DstUnalign_Const8,
+    MemCpyType::Src8_DstUnalign_OtherConst,
+    MemCpyType::Src8_DstUnalign_Var,
+    MemCpyType::SrcUnalign_Dst16_Const16,
+    MemCpyType::SrcUnalign_Dst16_Const8,
+    MemCpyType::SrcUnalign_Dst16_OtherConst,
+    MemCpyType::SrcUnalign_Dst16_Var,
+    MemCpyType::SrcUnalign_Dst8_Const16,
+    MemCpyType::SrcUnalign_Dst8_Const8,
+    MemCpyType::SrcUnalign_Dst8_OtherConst,
+    MemCpyType::SrcUnalign_Dst8_Var,
+    MemCpyType::SrcUnalign_DstUnalign_Const16,
+    MemCpyType::SrcUnalign_DstUnalign_Const8,
+    MemCpyType::SrcUnalign_DstUnalign_OtherConst,
+    MemCpyType::SrcUnalign_DstUnalign_Var,
+};
+static_assert(std::size(MemCpyTypeLookup) ==
+              NumSrcAlignments * NumDstAlignments * NumSizeTypes);
+
+struct AlignedConstMemCpyDesc {
+  const char *FuncName;
+  uint64_t BlockSize;
+  uint64_t ChunkSize;
+};
+
+enum AlignedConstMemCpyKind : unsigned {
+  AC_Src16Dst16Const16,
+  AC_Src16Dst16Const8,
+  AC_Src16Dst8Const16,
+  AC_Src16Dst8Const8,
+  AC_Src8Dst16Const16,
+  AC_Src8Dst16Const8,
+  AC_Src8Dst8Const16,
+  AC_Src8Dst8Const8,
+  AC_Count
+};
+
+constexpr AlignedConstMemCpyDesc AlignedConstMemCpyTable[] = {
+    {"esp32p4MemCpySrc16Dst16Const16", 128, 16}, // AC_Src16Dst16Const16
+    {"esp32p4MemCpySrc16Dst16Const8", 128, 16},  // AC_Src16Dst16Const8
+    {"esp32p4MemCpySrc16Dst8Const16", 128, 16},  // AC_Src16Dst8Const16
+    {"esp32p4MemCpySrc16Dst8Var", 128, 16},      // AC_Src16Dst8Const8 (legacy)
+    {"esp32p4MemCpySrc8Dst16Const16", 128, 16},  // AC_Src8Dst16Const16
+    {"esp32p4MemCpySrc8Dst16Const8", 128, 16},   // AC_Src8Dst16Const8
+    {"esp32p4MemCpySrc8Dst8Const16", 128, 16},   // AC_Src8Dst8Const16
+    {"esp32p4MemCpySrc8Dst8Const8", 64, 8},      // AC_Src8Dst8Const8
+};
+static_assert(std::size(AlignedConstMemCpyTable) == AC_Count);
+
+} // namespace
+
 // Command line option to enable the RISCVEsp32P4MemIntrin pass
 cl::opt<bool> llvm::EnableRISCVEsp32P4MemIntrin(
     "riscv-esp32-p4-mem-intrin", cl::init(false),
@@ -235,26 +341,10 @@ Value *RISCVEsp32P4MemIntrin::generateStoreInstructions(IRBuilder<> &Builder,
     // Store 128-bit vector directly
     return createEspVst128Ip(Builder, VectorData, DstAddr);
   case MemCpyType::Src8_Dst16_Const16:
-  case MemCpyType::Src8_Dst16_Const8: {
-    // For Src8_Dst16, VectorData is already 128-bit, split into L64 + H64
-    // Extract lower 64 bits (L64) - indices 0-7 of v16i8
-    Value *L64Data = Builder.CreateShuffleVector(
-        VectorData, VectorData, // Use same vector for both operands
-        ArrayRef<int>{0, 1, 2, 3, 4, 5, 6, 7});
-    // Extract upper 64 bits (H64) - indices 8-15 of v16i8
-    Value *H64Data = Builder.CreateShuffleVector(
-        VectorData, VectorData, // Use same vector for both operands
-        ArrayRef<int>{8, 9, 10, 11, 12, 13, 14, 15});
-
-    // Store L64 first, then H64
-    Value *AfterL64 = createEspVstL64Ip(Builder, L64Data, DstAddr);
-    return createEspVstH64Ip(Builder, H64Data, AfterL64);
-  }
+  case MemCpyType::Src8_Dst16_Const8:
   case MemCpyType::Src16_Dst8_Const16:
   case MemCpyType::Src16_Dst8_Const8:
   case MemCpyType::Src8_Dst8_Const16: {
-    // For Src16_Dst8 / Src8_Dst8 with 128-bit block: store L64 then H64
-    // (dst 8-byte aligned, so we must store both halves for full 16-byte copy)
     Value *L64Data = Builder.CreateShuffleVector(
         VectorData, VectorData, ArrayRef<int>{0, 1, 2, 3, 4, 5, 6, 7});
     Value *H64Data = Builder.CreateShuffleVector(
@@ -306,177 +396,38 @@ void RISCVEsp32P4MemIntrin::processDataBlock(IRBuilder<> &Builder,
 
 std::pair<Value *, Value *>
 RISCVEsp32P4MemIntrin::createEspVld128Ip(IRBuilder<> &Builder, Value *Src) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  // Get new intrinsic declaration with _m suffix
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vld_128_ip, {});
-  // Create intrinsic call, returns {vector_data, updated_pointer}
-  Value *Call = Builder.CreateCall(
-      IntrinsicFunc, {Src, ConstantInt::get(i32Ty, 16)}, "vld128ip_m");
-
-  // Extract vector data and updated pointer from struct return
-  Value *VectorData = Builder.CreateExtractValue(Call, 0);
-  Value *UpdatedPtr = Builder.CreateExtractValue(Call, 1);
-
-  return {VectorData, UpdatedPtr};
+  return espVldIpM(TheModule, Builder, Src, Intrinsic::riscv_esp_vld_128_ip, 16,
+                   "vld128ip_m");
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVld128Ip(IRBuilder<> &Builder,
-                                                Value *Src, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vld_128_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {Src, ConstantInt::get(i32Ty, 16), ConstantInt::get(i32Ty, Index)},
-      "vld128ip");
-}
-
-// Migrated to use intrinsic esp.vld.h.64.ip_m
-// Returns {vector_data, updated_pointer}
 std::pair<Value *, Value *>
 RISCVEsp32P4MemIntrin::createEspVldH64Ip(IRBuilder<> &Builder, Value *Src) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vld_h_64_ip, {});
-  Value *Call = Builder.CreateCall(
-      IntrinsicFunc, {Src, ConstantInt::get(i32Ty, 8)}, "vldh64ip_m");
-
-  Value *VectorData = Builder.CreateExtractValue(Call, 0);
-  Value *UpdatedPtr = Builder.CreateExtractValue(Call, 1);
-
-  return {VectorData, UpdatedPtr};
+  return espVldIpM(TheModule, Builder, Src, Intrinsic::riscv_esp_vld_h_64_ip, 8,
+                   "vldh64ip_m");
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVldH64Ip(IRBuilder<> &Builder,
-                                                Value *Src, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vld_h_64_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {Src, ConstantInt::get(i32Ty, 8), ConstantInt::get(i32Ty, Index)},
-      "vldh64ip");
-}
-
-// Migrated to use intrinsic esp.vld.l.64.ip_m
-// Returns {vector_data, updated_pointer}
 std::pair<Value *, Value *>
 RISCVEsp32P4MemIntrin::createEspVldL64Ip(IRBuilder<> &Builder, Value *Src) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vld_l_64_ip, {});
-  Value *Call = Builder.CreateCall(
-      IntrinsicFunc, {Src, ConstantInt::get(i32Ty, 8)}, "vldl64ip_m");
-
-  Value *VectorData = Builder.CreateExtractValue(Call, 0);
-  Value *UpdatedPtr = Builder.CreateExtractValue(Call, 1);
-
-  return {VectorData, UpdatedPtr};
+  return espVldIpM(TheModule, Builder, Src, Intrinsic::riscv_esp_vld_l_64_ip, 8,
+                   "vldl64ip_m");
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVldL64Ip(IRBuilder<> &Builder,
-                                                Value *Src, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vld_l_64_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {Src, ConstantInt::get(i32Ty, 8), ConstantInt::get(i32Ty, Index)},
-      "vldl64ip");
-}
-
-// Rename and modify: use intrinsic esp.vst.128.ip
-// Return the updated dst pointer (i32)
 Value *RISCVEsp32P4MemIntrin::createEspVst128Ip(IRBuilder<> &Builder,
                                                 Value *VectorData, Value *dst) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vst_128_ip, {});
-  Value *CallResult = Builder.CreateCall(
-      IntrinsicFunc, {VectorData, dst, ConstantInt::get(i32Ty, 16)},
-      "vst128ip_m");
-
-  return CallResult;
+  return espVstIpM(TheModule, Builder, VectorData, dst,
+                   Intrinsic::riscv_esp_vst_128_ip, 16, "vst128ip_m");
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVst128Ip(IRBuilder<> &Builder,
-                                                Value *Dst, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vst_128_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {ConstantInt::get(i32Ty, Index), Dst, ConstantInt::get(i32Ty, 16)},
-      "vst128ip");
-}
-
-// Migrated to use intrinsic esp.vst.h.64.ip_m
-// Returns updated dst pointer
 Value *RISCVEsp32P4MemIntrin::createEspVstH64Ip(IRBuilder<> &Builder,
                                                 Value *VectorData, Value *dst) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vst_h_64_ip, {});
-  Value *CallResult = Builder.CreateCall(
-      IntrinsicFunc, {VectorData, dst, ConstantInt::get(i32Ty, 8)},
-      "vsth64ip_m");
-
-  return CallResult;
+  return espVstIpM(TheModule, Builder, VectorData, dst,
+                   Intrinsic::riscv_esp_vst_h_64_ip, 8, "vsth64ip_m");
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVstH64Ip(IRBuilder<> &Builder,
-                                                Value *Dst, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vst_h_64_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {ConstantInt::get(i32Ty, Index), Dst, ConstantInt::get(i32Ty, 8)},
-      "vsth64ip");
-}
-
-// Migrated to use intrinsic esp.vst.l.64.ip_m
-// Returns updated dst pointer
 Value *RISCVEsp32P4MemIntrin::createEspVstL64Ip(IRBuilder<> &Builder,
                                                 Value *VectorData, Value *dst) {
-  Type *i32Ty = Builder.getInt32Ty();
-
-  Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
-      TheModule, Intrinsic::riscv_esp_vst_l_64_ip, {});
-  Value *CallResult = Builder.CreateCall(
-      IntrinsicFunc, {VectorData, dst, ConstantInt::get(i32Ty, 8)},
-      "vstl64ip_m");
-
-  return CallResult;
-}
-
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspVstL64Ip(IRBuilder<> &Builder,
-                                                Value *Dst, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_vst_l_64_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {ConstantInt::get(i32Ty, Index), Dst, ConstantInt::get(i32Ty, 8)},
-      "vstl64ip");
+  return espVstIpM(TheModule, Builder, VectorData, dst,
+                   Intrinsic::riscv_esp_vst_l_64_ip, 8, "vstl64ip_m");
 }
 
 enum MemCpyType RISCVEsp32P4MemIntrinBase::getMemCpyType(MemCpyInst *M) {
@@ -514,117 +465,25 @@ enum MemCpyType RISCVEsp32P4MemIntrinBase::getMemCpyType(MemCpyInst *M) {
     SizeValue = M->getLength();
   }
 
-  // Three-dimensional conditional judgment
-  switch (SrcAlignCat) {
-  case SrcAlignment::Src16:
-    switch (DstAlignCat) {
-    case DstAlignment::Dst16:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src16_Dst16_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src16_Dst16_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src16_Dst16_OtherConst;
-      default:
-        return MemCpyType::Src16_Dst16_Var;
-      }
-    case DstAlignment::Dst8:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src16_Dst8_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src16_Dst8_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src16_Dst8_OtherConst;
-      default:
-        return MemCpyType::Src16_Dst8_Var;
-      }
-    default: // DstUnalign
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src16_DstUnalign_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src16_DstUnalign_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src16_DstUnalign_OtherConst;
-      default:
-        return MemCpyType::Src16_DstUnalign_Var;
-      }
-    }
-  case SrcAlignment::Src8:
-    switch (DstAlignCat) {
-    case DstAlignment::Dst16:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src8_Dst16_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src8_Dst16_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src8_Dst16_OtherConst;
-      default:
-        return MemCpyType::Src8_Dst16_Var;
-      }
-    case DstAlignment::Dst8:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src8_Dst8_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src8_Dst8_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src8_Dst8_OtherConst;
-      default:
-        return MemCpyType::Src8_Dst8_Var;
-      }
-    default: // DstUnalign
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::Src8_DstUnalign_Const16;
-      case SizeType::Const8:
-        return MemCpyType::Src8_DstUnalign_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::Src8_DstUnalign_OtherConst;
-      default:
-        return MemCpyType::Src8_DstUnalign_Var;
-      }
-    }
-  default: // SrcUnalign
-    switch (DstAlignCat) {
-    case DstAlignment::Dst16:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::SrcUnalign_Dst16_Const16;
-      case SizeType::Const8:
-        return MemCpyType::SrcUnalign_Dst16_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::SrcUnalign_Dst16_OtherConst;
-      default:
-        return MemCpyType::SrcUnalign_Dst16_Var;
-      }
-    case DstAlignment::Dst8:
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::SrcUnalign_Dst8_Const16;
-      case SizeType::Const8:
-        return MemCpyType::SrcUnalign_Dst8_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::SrcUnalign_Dst8_OtherConst;
-      default:
-        return MemCpyType::SrcUnalign_Dst8_Var;
-      }
-    default: // DstUnalign
-      switch (SizeType) {
-      case SizeType::Const16:
-        return MemCpyType::SrcUnalign_DstUnalign_Const16;
-      case SizeType::Const8:
-        return MemCpyType::SrcUnalign_DstUnalign_Const8;
-      case SizeType::OtherConst:
-        return MemCpyType::SrcUnalign_DstUnalign_OtherConst;
-      default:
-        return MemCpyType::SrcUnalign_DstUnalign_Var;
-      }
-    }
+  unsigned SizeIdx;
+  switch (SizeType) {
+  case SizeType::Const16:
+    SizeIdx = 0;
+    break;
+  case SizeType::Const8:
+    SizeIdx = 1;
+    break;
+  case SizeType::OtherConst:
+    SizeIdx = 2;
+    break;
+  case SizeType::Var:
+    SizeIdx = 3;
+    break;
   }
+  unsigned TableIdx =
+      static_cast<unsigned>(SrcAlignCat) * (NumDstAlignments * NumSizeTypes) +
+      static_cast<unsigned>(DstAlignCat) * NumSizeTypes + SizeIdx;
+  return MemCpyTypeLookup[TableIdx];
 }
 
 // Generic memory copy processing function
@@ -777,60 +636,60 @@ void RISCVEsp32P4MemIntrinPass::emitTrailing8Bytes(IRBuilder<> &Builder,
   }
 }
 
-// src 16-byte aligned, dst 16-byte aligned, size divisible by 16
 bool RISCVEsp32P4MemIntrinPass::processSrc16Dst16Const16(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc16Dst16Const16", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src16Dst16Const16];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 16-byte aligned, dst 16-byte aligned, size divisible by 8
 bool RISCVEsp32P4MemIntrinPass::processSrc16Dst16Const8(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc16Dst16Const8", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src16Dst16Const8];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 16-byte aligned, dst 8-byte aligned, size divisible by 16
 bool RISCVEsp32P4MemIntrinPass::processSrc16Dst8Const16(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc16Dst8Const16", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src16Dst8Const16];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src is 16-byte aligned, dst is 8-byte aligned, size is divisible by 8
 bool RISCVEsp32P4MemIntrinPass::processSrc16Dst8Const8(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI, "esp32p4MemCpySrc16Dst8Var",
-                                    128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src16Dst8Const8];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 8-byte aligned, dst 16-byte aligned, size divisible by 16
 bool RISCVEsp32P4MemIntrinPass::processSrc8Dst16Const16(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc8Dst16Const16", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src8Dst16Const16];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 8-byte aligned, dst 16-byte aligned, size divisible by 8
 bool RISCVEsp32P4MemIntrinPass::processSrc8Dst16Const8(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc8Dst16Const8", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src8Dst16Const8];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 8-byte aligned, dst 8-byte aligned, size divisible by 16
 bool RISCVEsp32P4MemIntrinPass::processSrc8Dst8Const16(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI,
-                                    "esp32p4MemCpySrc8Dst8Const16", 128, 16);
+  const auto &D = AlignedConstMemCpyTable[AC_Src8Dst8Const16];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
-// src 8-byte aligned, dst 8-byte aligned, size divisible by 8
 bool RISCVEsp32P4MemIntrinPass::processSrc8Dst8Const8(
     MemCpyType Type, MemCpyInst *M, BasicBlock::iterator &BBI) {
-  return processMemCpyWithAlignment(Type, M, BBI, "esp32p4MemCpySrc8Dst8Const8",
-                                    64, 8);
+  const auto &D = AlignedConstMemCpyTable[AC_Src8Dst8Const8];
+  return processMemCpyWithAlignment(Type, M, BBI, D.FuncName, D.BlockSize,
+                                    D.ChunkSize);
 }
 
 // it supports 1-15 bytes
@@ -1358,19 +1217,6 @@ RISCVEsp32P4MemIntrin::createEspLd128UsarIp(IRBuilder<> &Builder, Value *Src) {
   return {VectorData, UpdatedPtr, SarBytes};
 }
 
-// Legacy interface for backward compatibility during migration
-Value *RISCVEsp32P4MemIntrin::createEspLd128UsarIp(IRBuilder<> &Builder,
-                                                   Value *Src, int Index) {
-  assert(Index >= 0 && Index <= 7 && "Index must be between 0 and 7");
-  Type *i32Ty = Builder.getInt32Ty();
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_ld_128_usar_ip_pie, {});
-  return Builder.CreateCall(
-      IntrinsicFunc,
-      {Src, ConstantInt::get(i32Ty, 16), ConstantInt::get(i32Ty, Index)},
-      "ld128usarip");
-}
-
 // Unified SRC.Q.LD.IP: (SarBytes, Qy, Qw, SrcPtr, Imm) -> (QwNew, QuNew, Ptr).
 std::tuple<Value *, Value *, Value *>
 RISCVEsp32P4MemIntrin::createEspSrcQLdIp(IRBuilder<> &Builder, Value *SarBytes,
@@ -1398,21 +1244,6 @@ Value *RISCVEsp32P4MemIntrin::createEspSrcQM(IRBuilder<> &Builder,
   Function *IntrinsicFunc = Intrinsic::getOrInsertDeclaration(
       TheModule, Intrinsic::riscv_esp_src_q, {});
   return Builder.CreateCall(IntrinsicFunc, {SarBytes, Qy, Qw}, "srcq");
-}
-
-// No pointer returned, pure calculation instructions
-void RISCVEsp32P4MemIntrin::createEspSrcQ(IRBuilder<> &Builder, int Index0,
-                                          int Index1, int Index2) {
-  assert(Index0 >= 0 && Index0 <= 7 && "Index must be between 0 and 7");
-  assert(Index1 >= 0 && Index1 <= 7 && "Index must be between 0 and 7");
-  assert(Index2 >= 0 && Index2 <= 7 && "Index must be between 0 and 7");
-  Function *IntrinsicFunc = Intrinsic::getDeclarationIfExists(
-      TheModule, Intrinsic::riscv_esp_src_q_pie);
-  Type *i32Ty = Builder.getInt32Ty();
-  // Intrinsic arguments: q_idx1, q_idx2, q_idx_dst
-  Builder.CreateCall(IntrinsicFunc, {ConstantInt::get(i32Ty, Index2),
-                                     ConstantInt::get(i32Ty, Index1),
-                                     ConstantInt::get(i32Ty, Index0)});
 }
 
 //===----------------------------------------------------------------------===//

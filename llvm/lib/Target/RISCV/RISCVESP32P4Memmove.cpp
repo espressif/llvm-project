@@ -53,6 +53,32 @@ static bool canProveNoOverlapDstBeforeSrc(const MemMoveInst *M,
 
 namespace {
 constexpr unsigned MemIntrinUnrollThresholdDefault = 150;
+
+// Scalar tail of Dst16Src16: GEP, optional bitcast, load, optional bitcast,
+// store. Width 1 has no bitcast. Bitcast of the store pointer stays after the
+// load so the instruction order matches the expanded copies.
+void emitScalarBackward(IRBuilder<> &Builder, Value *Src, Value *Dst,
+                        uint64_t Offset, unsigned Width, const char *SrcName,
+                        const char *DstName, const char *LoadName) {
+  Type *I8Ty = Builder.getInt8Ty();
+  Value *BlockSrc =
+      Builder.CreateConstInBoundsGEP1_64(I8Ty, Src, Offset, SrcName);
+  Value *BlockDst =
+      Builder.CreateConstInBoundsGEP1_64(I8Ty, Dst, Offset, DstName);
+  Type *Ty = Builder.getIntNTy(Width * 8);
+  Value *LoadPtr = BlockSrc;
+  if (Width != 1) {
+    LoadPtr = Builder.CreateBitCast(BlockSrc, PointerType::get(Ty, 0),
+                                    Width == 2 ? "src.ptr16" : "src.ptr32");
+  }
+  Value *Data = Builder.CreateLoad(Ty, LoadPtr, LoadName);
+  Value *StorePtr = BlockDst;
+  if (Width != 1) {
+    StorePtr = Builder.CreateBitCast(BlockDst, PointerType::get(Ty, 0),
+                                     Width == 2 ? "dst.ptr16" : "dst.ptr32");
+  }
+  Builder.CreateStore(Data, StorePtr);
+}
 } // namespace
 
 cl::opt<bool> llvm::EnableRISCVESP32P4Memmove(
@@ -256,23 +282,14 @@ RISCVESP32P4MemmovePass::getProcessingConfig(AlignmentCombo Combo) {
                                                   DstInt, SrcInt);
         });
   case AlignmentCombo::Dst16Src8:
-    return ProcessingConfig(
-        ESP32P4OptimizationConfig::SIMD_REGISTER_SIZE,
-        [this](IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-          generateOptimizedBackwardCopyDst16Src8(Builder, Dst, Src, Size);
-        });
   case AlignmentCombo::Dst8Src16:
-    return ProcessingConfig(
-        ESP32P4OptimizationConfig::SIMD_REGISTER_SIZE,
-        [this](IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-          generateOptimizedBackwardCopyDst8Src16(Builder, Dst, Src, Size);
-        });
   case AlignmentCombo::Dst8Src8:
-    return ProcessingConfig(
-        ESP32P4OptimizationConfig::SIMD_REGISTER_SIZE,
-        [this](IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-          generateOptimizedBackwardCopyDst8Src8(Builder, Dst, Src, Size);
-        });
+    return ProcessingConfig(ESP32P4OptimizationConfig::SIMD_REGISTER_SIZE,
+                            [this, Combo](IRBuilder<> &Builder, Value *Dst,
+                                          Value *Src, uint64_t Size) {
+                              generateMisalignedBackwardCopy(Builder, Dst, Src,
+                                                             Size, Combo);
+                            });
   case AlignmentCombo::ScalarUnalignedConst:
     return ProcessingConfig(
         8, [this](IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
@@ -661,55 +678,24 @@ void RISCVESP32P4MemmovePass::generateOptimizedBackwardCopyDst16Src16(
 
   // Backward copy: strict order 1→2→4→8→16→128. First: 1 byte (if any).
   if (Blocks1 > 0) {
-    Value *Block1Src = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Src, Size - 1, "block1.src");
-    Value *Block1Dst = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Dst, Size - 1, "block1.dst");
-
-    Value *Data =
-        Builder.CreateLoad(Builder.getInt8Ty(), Block1Src, "load.1byte");
-    Builder.CreateStore(Data, Block1Dst);
-
+    emitScalarBackward(Builder, Src, Dst, Size - 1, 1, "block1.src",
+                       "block1.dst", "load.1byte");
     LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed 1 byte at offset "
                       << (Size - 1) << "\n");
   }
 
   // Second step: process 2 bytes (if any)
   if (Blocks2 > 0) {
-    Value *Block2Src = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Src, Offset1 - 2, "block2.src");
-    Value *Block2Dst = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Dst, Offset1 - 2, "block2.dst");
-
-    Value *SrcPtr16 = Builder.CreateBitCast(
-        Block2Src, PointerType::get(Builder.getInt16Ty(), 0), "src.ptr16");
-    Value *Data =
-        Builder.CreateLoad(Builder.getInt16Ty(), SrcPtr16, "load.2bytes");
-
-    Value *DstPtr16 = Builder.CreateBitCast(
-        Block2Dst, PointerType::get(Builder.getInt16Ty(), 0), "dst.ptr16");
-    Builder.CreateStore(Data, DstPtr16);
-
+    emitScalarBackward(Builder, Src, Dst, Offset1 - 2, 2, "block2.src",
+                       "block2.dst", "load.2bytes");
     LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed 2 bytes at offset "
                       << (Offset1 - 2) << "\n");
   }
 
   // Third step: process 4 bytes (if any)
   if (Blocks4 > 0) {
-    Value *Block4Src = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Src, Offset2 - 4, "block4.src");
-    Value *Block4Dst = Builder.CreateConstInBoundsGEP1_64(
-        Builder.getInt8Ty(), Dst, Offset2 - 4, "block4.dst");
-
-    Value *SrcPtr32 = Builder.CreateBitCast(
-        Block4Src, PointerType::get(Builder.getInt32Ty(), 0), "src.ptr32");
-    Value *Data =
-        Builder.CreateLoad(Builder.getInt32Ty(), SrcPtr32, "load.4bytes");
-
-    Value *DstPtr32 = Builder.CreateBitCast(
-        Block4Dst, PointerType::get(Builder.getInt32Ty(), 0), "dst.ptr32");
-    Builder.CreateStore(Data, DstPtr32);
-
+    emitScalarBackward(Builder, Src, Dst, Offset2 - 4, 4, "block4.src",
+                       "block4.dst", "load.4bytes");
     LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed 4 bytes at offset "
                       << (Offset2 - 4) << "\n");
   }
@@ -1122,117 +1108,172 @@ bool RISCVESP32P4MemmovePass::processDst16Src8Const(MemMoveInst *M,
   return processConstantSizeWithAlignment(M, BBI, AlignmentCombo::Dst16Src8);
 }
 
-void RISCVESP32P4MemmovePass::generateOptimizedBackwardCopyDst16Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-  // Use backend dispatcher to handle generic logic
+bool RISCVESP32P4MemmovePass::processDst8Src16Const(MemMoveInst *M,
+                                                    BasicBlock::iterator &BBI) {
+  return processConstantSizeWithAlignment(M, BBI, AlignmentCombo::Dst8Src16);
+}
+
+bool RISCVESP32P4MemmovePass::processDst8Src8Const(MemMoveInst *M,
+                                                   BasicBlock::iterator &BBI) {
+  return processConstantSizeWithAlignment(M, BBI, AlignmentCombo::Dst8Src8);
+}
+
+void RISCVESP32P4MemmovePass::generateMisalignedBackwardCopy(
+    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
+    AlignmentCombo Combo) {
+  // dst16src8 / dst8src16 / dst8src8 share dispatcher -> unroll -> 128-loop of
+  // 8 -> remainder. The row supplies GEP end offsets, IR names, and the
+  // one-block emitter. Dst16Src16 is a different skeleton and stays separate.
+  struct Desc {
+    int64_t SrcOffsetFromEnd;
+    int64_t DstOffsetFromEnd;
+    const char *UnrollName;
+    const char *Loop128Name;
+    const char *LastSrcName;
+    const char *LastDstName;
+    const char *RemSrcName;
+    const char *RemDstName;
+    const char *LoopDebugTag;
+    const char *RemDebugSuffix;
+    BackwardOneBlockFn EmitPtr;
+  };
+  static const Desc Dst16Src8 = {
+      /*SrcOffsetFromEnd=*/-8,
+      /*DstOffsetFromEnd=*/-16,
+      "dst16src8.backward",
+      "dst16src8.128",
+      "last.128block.src.high",
+      "last.128block.dst",
+      "remaining.src.high",
+      "remaining.dst",
+      "dst16-src8",
+      "",
+      &RISCVESP32P4MemmovePass::emitBackwardDst16Src8OneBlock_Ptr};
+  static const Desc Dst8Src16 = {
+      // Dst starts at the high 8B: vst splits into vst.h.64 + vst.l.64.
+      /*SrcOffsetFromEnd=*/-16,
+      /*DstOffsetFromEnd=*/-8,
+      "dst8src16.backward",
+      "dst8src16.128",
+      "last.128block.src",
+      "last.128block.dst.high",
+      "remaining.src",
+      "remaining.dst.high",
+      "dst8-src16",
+      " (dst8-src16)",
+      &RISCVESP32P4MemmovePass::emitBackwardDst8Src16OneBlock_Ptr};
+  static const Desc Dst8Src8 = {
+      /*SrcOffsetFromEnd=*/-8,
+      /*DstOffsetFromEnd=*/-8,
+      "dst8src8.backward",
+      "dst8src8.128",
+      "last.128block.src",
+      "last.128block.dst",
+      "remaining.src",
+      "remaining.dst",
+      "dst8-src8",
+      " (dst8-src8)",
+      &RISCVESP32P4MemmovePass::emitBackwardDst8Src8OneBlock_Ptr};
+
+  const Desc *Row = nullptr;
+  switch (Combo) {
+  case AlignmentCombo::Dst16Src8:
+    Row = &Dst16Src8;
+    break;
+  case AlignmentCombo::Dst8Src16:
+    Row = &Dst8Src16;
+    break;
+  case AlignmentCombo::Dst8Src8:
+    Row = &Dst8Src8;
+    break;
+  default:
+    llvm_unreachable("misaligned backward copy combo");
+  }
+  const Desc &D = *Row;
+
+  auto backBytes = [](int64_t OffsetFromEnd) -> uint64_t {
+    return static_cast<uint64_t>(-OffsetFromEnd);
+  };
+
   generateOptimizedBackwardCopyDispatcher(
       Builder, Dst, Src, Size, /*Alignment=*/16,
-      // Unroll version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateUnrolledBackwardCopyDst16Src8(B, Dst, Src, Size, Remainder,
-                                              Blocks);
+      [this, &D](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
+                 uint64_t Remainder, uint64_t Blocks) {
+        generateUnrolledDispatcher(
+            B, Dst, Src, Size, Remainder, Blocks, /*BlockSize=*/16,
+            D.SrcOffsetFromEnd, D.DstOffsetFromEnd, D.UnrollName,
+            [this, Emit = D.EmitPtr](IRBuilder<> &IB, Value *&SrcAddr,
+                                     Value *&DstAddr, uint64_t) {
+              std::tie(SrcAddr, DstAddr) =
+                  emitBackwardOneBlock_I32(IB, SrcAddr, DstAddr, Emit);
+            });
       },
-      // Loop version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateLoopBackwardCopyDst16Src8(B, Dst, Src, Size, Remainder, Blocks);
-      });
-}
+      [this, &D, backBytes](IRBuilder<> &B, Value *Dst, Value *Src,
+                            uint64_t Size, uint64_t Remainder,
+                            uint64_t Blocks16) {
+        LLVM_DEBUG(dbgs() << "RISCVESP32P4: Loop backward copy "
+                          << D.LoopDebugTag << ", " << Blocks16 << " blocks\n");
 
-void RISCVESP32P4MemmovePass::generateUnrolledBackwardCopyDst16Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  // Use unroll dispatcher to handle generic logic
-  generateUnrolledDispatcher(
-      Builder, Dst, Src, Size, Remainder, Blocks16, /*BlockSize=*/16,
-      /*SrcOffsetFromEnd=*/-8, /*DstOffsetFromEnd=*/-16, "dst16src8.backward",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr, uint64_t) {
-        std::tie(SrcAddr, DstAddr) =
-            emitBackwardDst16Src8OneBlock_I32(B, SrcAddr, DstAddr);
-      });
-}
+        uint64_t Blocks128 = Blocks16 / 8;
+        uint64_t Remaining16 = Blocks16 % 8;
 
-void RISCVESP32P4MemmovePass::generateLoopBackwardCopyDst16Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Loop backward copy dst16-src8, "
-                    << Blocks16 << " blocks\n");
+        LLVM_DEBUG(dbgs() << "RISCVESP32P4: " << Blocks128
+                          << " x 128B blocks + " << Remaining16
+                          << " x 16B blocks\n");
 
-  // Calculate number of 128-byte blocks (8 16-byte blocks) and remaining
-  // 16-byte blocks
-  uint64_t Blocks128 = Blocks16 / 8;   // Number of complete 128-byte blocks
-  uint64_t Remaining16 = Blocks16 % 8; // Number of remaining 16-byte blocks
+        if (Blocks128 > 0) {
+          uint64_t SrcBack = backBytes(D.SrcOffsetFromEnd);
+          uint64_t DstBack = backBytes(D.DstOffsetFromEnd);
+          Value *LastSrc = B.CreateConstInBoundsGEP1_64(
+              B.getInt8Ty(), Src, Size - Remainder - SrcBack, D.LastSrcName);
+          Value *LastDst = B.CreateConstInBoundsGEP1_64(
+              B.getInt8Ty(), Dst, Size - Remainder - DstBack, D.LastDstName);
+          generateLoopDispatcher(
+              B, LastSrc, LastDst, Blocks128, D.Loop128Name,
+              [this, Emit = D.EmitPtr](IRBuilder<> &IB, Value *&SrcAddr,
+                                       Value *&DstAddr, Value *LoopIndex) {
+                (void)LoopIndex;
+                for (int I = 0; I < 8; ++I)
+                  std::tie(SrcAddr, DstAddr) =
+                      (this->*Emit)(IB, SrcAddr, DstAddr);
+              });
+          LLVM_DEBUG(dbgs() << "RISCVESP32P4: Generated 128B loop for "
+                            << Blocks128 << " iterations\n");
+        }
 
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: " << Blocks128 << " x 128B blocks + "
-                    << Remaining16 << " x 16B blocks\n");
-
-  // First stage: process 128-byte blocks (if any)
-  if (Blocks128 > 0) {
-    generateLoop128ByteBackwardCopyDst16Src8(Builder, Dst, Src, Size, Remainder,
-                                             Blocks128);
-  }
-
-  // Second stage: process remaining 16-byte blocks (if any)
-  if (Remaining16 > 0) {
-    generateRemaining16ByteBackwardCopyDst16Src8(
-        Builder, Dst, Src, Size, Remainder, Blocks128, Remaining16);
-  }
-}
-
-void RISCVESP32P4MemmovePass::generateLoop128ByteBackwardCopyDst16Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128) {
-  // 128-byte block region; last block: high 8 bytes of src (reverse starts
-  // here).
-  Value *Last128BlockSrcHigh = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - 8, "last.128block.src.high");
-  Value *Last128BlockDst = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - 16, "last.128block.dst");
-
-  generateLoopDispatcher(
-      Builder, Last128BlockSrcHigh, Last128BlockDst, Blocks128, "dst16src8.128",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr,
-             Value *LoopIndex) {
-        (void)LoopIndex;
-        for (int I = 0; I < 8; ++I) {
-          std::tie(SrcAddr, DstAddr) =
-              emitBackwardDst16Src8OneBlock_Ptr(B, SrcAddr, DstAddr);
+        if (Remaining16 > 0) {
+          LLVM_DEBUG(dbgs()
+                     << "RISCVESP32P4: Processing remaining " << Remaining16
+                     << " x 16B blocks" << D.RemDebugSuffix << "\n");
+          uint64_t Blocks128Size = Blocks128 * 128;
+          uint64_t SrcBack = backBytes(D.SrcOffsetFromEnd);
+          uint64_t DstBack = backBytes(D.DstOffsetFromEnd);
+          Value *RemSrc = B.CreateConstInBoundsGEP1_64(
+              B.getInt8Ty(), Src, Size - Remainder - Blocks128Size - SrcBack,
+              D.RemSrcName);
+          Value *RemDst = B.CreateConstInBoundsGEP1_64(
+              B.getInt8Ty(), Dst, Size - Remainder - Blocks128Size - DstBack,
+              D.RemDstName);
+          Value *SrcPtr = RemSrc;
+          Value *DstPtr = RemDst;
+          for (uint64_t N = Remaining16; N != 0; --N) {
+            std::tie(SrcPtr, DstPtr) = (this->*D.EmitPtr)(B, SrcPtr, DstPtr);
+          }
+          LLVM_DEBUG(dbgs()
+                     << "RISCVESP32P4: Processed remaining " << Remaining16
+                     << " x 16B blocks" << D.RemDebugSuffix << "\n");
         }
       });
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Generated 128B loop for " << Blocks128
-                    << " iterations\n");
 }
 
-void RISCVESP32P4MemmovePass::generateRemaining16ByteBackwardCopyDst16Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processing remaining " << Remaining16
-                    << " x 16B blocks\n");
-
-  // Calculate correct position of remaining 16-byte block region.
-  uint64_t Blocks128Size =
-      Blocks128 * 128; // Total size of 128-byte block region
-
-  // The starting address of the last remaining 16-byte block's high 8 bytes
-  Value *Remaining16SrcHigh = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - Blocks128Size - 8,
-      "remaining.src.high");
-  Value *Remaining16Dst = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - Blocks128Size - 16,
-      "remaining.dst");
-
-  Value *SrcPtr = Remaining16SrcHigh;
-  Value *DstPtr = Remaining16Dst;
-  // The block generator advances both pointers, so no loop index is needed.
-  while (Remaining16-- > 0) {
-    std::tie(SrcPtr, DstPtr) =
-        emitBackwardDst16Src8OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  }
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed remaining " << Remaining16
-                    << " x 16B blocks\n");
+std::pair<Value *, Value *> RISCVESP32P4MemmovePass::emitBackwardOneBlock_I32(
+    IRBuilder<> &Builder, Value *SrcAddrI32, Value *DstAddrI32,
+    BackwardOneBlockFn Emit) {
+  Type *I32Ty = Builder.getInt32Ty();
+  Value *SrcPtr = Builder.CreateIntToPtr(SrcAddrI32, Builder.getPtrTy());
+  Value *DstPtr = Builder.CreateIntToPtr(DstAddrI32, Builder.getPtrTy());
+  auto [NS, ND] = (this->*Emit)(Builder, SrcPtr, DstPtr);
+  return {Builder.CreatePtrToInt(NS, I32Ty), Builder.CreatePtrToInt(ND, I32Ty)};
 }
 
 std::pair<Value *, Value *>
@@ -1245,135 +1286,6 @@ RISCVESP32P4MemmovePass::emitBackwardDst16Src8OneBlock_Ptr(IRBuilder<> &Builder,
   Value *V128 = combineEspV64LowHighToV128(Builder, VL, VH);
   Value *NextDst = createEspVst128IpM(Builder, V128, DstPtr, -16);
   return {P2, NextDst};
-}
-
-std::pair<Value *, Value *>
-RISCVESP32P4MemmovePass::emitBackwardDst16Src8OneBlock_I32(IRBuilder<> &Builder,
-                                                           Value *SrcAddrI32,
-                                                           Value *DstAddrI32) {
-  Type *I32Ty = Builder.getInt32Ty();
-  Value *SrcPtr = Builder.CreateIntToPtr(SrcAddrI32, Builder.getPtrTy());
-  Value *DstPtr = Builder.CreateIntToPtr(DstAddrI32, Builder.getPtrTy());
-  auto [NS, ND] = emitBackwardDst16Src8OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  return {Builder.CreatePtrToInt(NS, I32Ty), Builder.CreatePtrToInt(ND, I32Ty)};
-}
-
-bool RISCVESP32P4MemmovePass::processDst8Src16Const(MemMoveInst *M,
-                                                    BasicBlock::iterator &BBI) {
-  return processConstantSizeWithAlignment(M, BBI, AlignmentCombo::Dst8Src16);
-}
-
-void RISCVESP32P4MemmovePass::generateOptimizedBackwardCopyDst8Src16(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-  // Use backend dispatcher to handle generic logic
-  generateOptimizedBackwardCopyDispatcher(
-      Builder, Dst, Src, Size, /*Alignment=*/16,
-      // Unroll version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateUnrolledBackwardCopyDst8Src16(B, Dst, Src, Size, Remainder,
-                                              Blocks);
-      },
-      // Loop version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateLoopBackwardCopyDst8Src16(B, Dst, Src, Size, Remainder, Blocks);
-      });
-}
-
-void RISCVESP32P4MemmovePass::generateUnrolledBackwardCopyDst8Src16(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  // Use unroll dispatcher to handle generic logic
-  // Dst starts at high 8B of the last block: vst.128 needs Align(16), dst is
-  // only Align(8), so emit splits into vst.h.64 + vst.l.64.
-  generateUnrolledDispatcher(
-      Builder, Dst, Src, Size, Remainder, Blocks16, /*BlockSize=*/16,
-      /*SrcOffsetFromEnd=*/-16, /*DstOffsetFromEnd=*/-8, "dst8src16.backward",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr, uint64_t I) {
-        (void)I;
-        std::tie(SrcAddr, DstAddr) =
-            emitBackwardDst8Src16OneBlock_I32(B, SrcAddr, DstAddr);
-      });
-}
-
-void RISCVESP32P4MemmovePass::generateLoopBackwardCopyDst8Src16(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Loop backward copy dst8-src16, "
-                    << Blocks16 << " blocks\n");
-
-  // Calculate number of 128-byte blocks (8 16-byte blocks) and remaining
-  // 16-byte blocks
-  uint64_t Blocks128 = Blocks16 / 8;   // Number of complete 128-byte blocks
-  uint64_t Remaining16 = Blocks16 % 8; // Number of remaining 16-byte blocks
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: " << Blocks128 << " x 128B blocks + "
-                    << Remaining16 << " x 16B blocks\n");
-
-  // First stage: process 128-byte blocks (if any)
-  if (Blocks128 > 0) {
-    generateLoop128ByteBackwardCopyDst8Src16(Builder, Dst, Src, Size, Remainder,
-                                             Blocks128);
-  }
-
-  // Second stage: process remaining 16-byte blocks (if any)
-  if (Remaining16 > 0) {
-    generateRemaining16ByteBackwardCopyDst8Src16(
-        Builder, Dst, Src, Size, Remainder, Blocks128, Remaining16);
-  }
-}
-
-void RISCVESP32P4MemmovePass::generateLoop128ByteBackwardCopyDst8Src16(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128) {
-  // Last 16B of the 128B region: src at block start; dst at high 8B (vst.h+l).
-  Value *Last128BlockSrc = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - 16, "last.128block.src");
-  Value *Last128BlockDstHigh = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - 8, "last.128block.dst.high");
-
-  generateLoopDispatcher(
-      Builder, Last128BlockSrc, Last128BlockDstHigh, Blocks128, "dst8src16.128",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr,
-             Value *LoopIndex) {
-        (void)LoopIndex;
-        for (int I = 0; I < 8; ++I) {
-          std::tie(SrcAddr, DstAddr) =
-              emitBackwardDst8Src16OneBlock_Ptr(B, SrcAddr, DstAddr);
-        }
-      });
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Generated 128B loop for " << Blocks128
-                    << " iterations\n");
-}
-
-void RISCVESP32P4MemmovePass::generateRemaining16ByteBackwardCopyDst8Src16(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processing remaining " << Remaining16
-                    << " x 16B blocks (dst8-src16)\n");
-
-  uint64_t Blocks128Size = Blocks128 * 128;
-
-  // Last remaining 16B block: src at block start; dst at high 8B.
-  Value *Remaining16Src = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - Blocks128Size - 16,
-      "remaining.src");
-  Value *Remaining16DstHigh = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - Blocks128Size - 8,
-      "remaining.dst.high");
-
-  Value *SrcPtr = Remaining16Src;
-  Value *DstPtr = Remaining16DstHigh;
-  for (uint64_t I = 0; I < Remaining16; ++I) {
-    (void)I;
-    std::tie(SrcPtr, DstPtr) =
-        emitBackwardDst8Src16OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  }
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed remaining " << Remaining16
-                    << " x 16B blocks (dst8-src16)\n");
 }
 
 std::pair<Value *, Value *>
@@ -1396,139 +1308,6 @@ RISCVESP32P4MemmovePass::emitBackwardDst8Src16OneBlock_Ptr(IRBuilder<> &Builder,
 }
 
 std::pair<Value *, Value *>
-RISCVESP32P4MemmovePass::emitBackwardDst8Src16OneBlock_I32(IRBuilder<> &Builder,
-                                                           Value *SrcAddrI32,
-                                                           Value *DstAddrI32) {
-  Type *I32Ty = Builder.getInt32Ty();
-  Value *SrcPtr = Builder.CreateIntToPtr(SrcAddrI32, Builder.getPtrTy());
-  Value *DstPtr = Builder.CreateIntToPtr(DstAddrI32, Builder.getPtrTy());
-  auto [NS, ND] = emitBackwardDst8Src16OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  return {Builder.CreatePtrToInt(NS, I32Ty), Builder.CreatePtrToInt(ND, I32Ty)};
-}
-
-bool RISCVESP32P4MemmovePass::processDst8Src8Const(MemMoveInst *M,
-                                                   BasicBlock::iterator &BBI) {
-  return processConstantSizeWithAlignment(M, BBI, AlignmentCombo::Dst8Src8);
-}
-
-void RISCVESP32P4MemmovePass::generateOptimizedBackwardCopyDst8Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size) {
-  // Use backend dispatcher to handle generic logic
-  generateOptimizedBackwardCopyDispatcher(
-      Builder, Dst, Src, Size, /*Alignment=*/16,
-      // Unroll version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateUnrolledBackwardCopyDst8Src8(B, Dst, Src, Size, Remainder,
-                                             Blocks);
-      },
-      // Loop version generator
-      [this](IRBuilder<> &B, Value *Dst, Value *Src, uint64_t Size,
-             uint64_t Remainder, uint64_t Blocks) {
-        generateLoopBackwardCopyDst8Src8(B, Dst, Src, Size, Remainder, Blocks);
-      });
-}
-
-void RISCVESP32P4MemmovePass::generateUnrolledBackwardCopyDst8Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  // Use unroll dispatcher to handle generic logic
-  generateUnrolledDispatcher(
-      Builder, Dst, Src, Size, Remainder, Blocks16, /*BlockSize=*/16,
-      /*SrcOffsetFromEnd=*/-8, /*DstOffsetFromEnd=*/-8, "dst8src8.backward",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr, uint64_t I) {
-        (void)I;
-        std::tie(SrcAddr, DstAddr) =
-            emitBackwardDst8Src8OneBlock_I32(B, SrcAddr, DstAddr);
-      });
-}
-
-void RISCVESP32P4MemmovePass::generateLoopBackwardCopyDst8Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Loop backward copy dst8-src8, "
-                    << Blocks16 << " blocks\n");
-
-  // Calculate the number of 128-byte blocks (8 16-byte blocks) and the
-  // remaining 16-byte blocks
-  uint64_t Blocks128 = Blocks16 / 8;   // Full 128-byte blocks
-  uint64_t Remaining16 = Blocks16 % 8; // Remaining 16-byte blocks
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: " << Blocks128 << " x 128B blocks + "
-                    << Remaining16 << " x 16B blocks\n");
-
-  // First stage: process 128-byte blocks (if any)
-  if (Blocks128 > 0) {
-    generateLoop128ByteBackwardCopyDst8Src8(Builder, Dst, Src, Size, Remainder,
-                                            Blocks128);
-  }
-
-  // Second stage: process remaining 16-byte blocks (if any)
-  if (Remaining16 > 0) {
-    generateRemaining16ByteBackwardCopyDst8Src8(
-        Builder, Dst, Src, Size, Remainder, Blocks128, Remaining16);
-  }
-}
-
-void RISCVESP32P4MemmovePass::generateLoop128ByteBackwardCopyDst8Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128) {
-  // Calculate the start and end positions of the 128-byte block region.
-  // The starting address of the last 128-byte block (from here, reverse
-  // processing).
-  Value *Last128BlockSrc = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - 8, "last.128block.src");
-  Value *Last128BlockDst = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - 8, "last.128block.dst");
-
-  // Use loop dispatcher with ptr addresses (explicit .m SSA)
-  generateLoopDispatcher(
-      Builder, Last128BlockSrc, Last128BlockDst, Blocks128, "dst8src8.128",
-      [this](IRBuilder<> &B, Value *&SrcAddr, Value *&DstAddr,
-             Value *LoopIndex) {
-        (void)LoopIndex;
-        for (int I = 0; I < 8; ++I) {
-          std::tie(SrcAddr, DstAddr) =
-              emitBackwardDst8Src8OneBlock_Ptr(B, SrcAddr, DstAddr);
-        }
-      });
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Generated 128B loop for " << Blocks128
-                    << " iterations\n");
-}
-
-void RISCVESP32P4MemmovePass::generateRemaining16ByteBackwardCopyDst8Src8(
-    IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-    uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16) {
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processing remaining " << Remaining16
-                    << " x 16B blocks (dst8-src8)\n");
-
-  // Calculate the correct position of the remaining 16-byte block region
-  uint64_t Blocks128Size =
-      Blocks128 * 128; // Total size of the 128-byte block region
-
-  // The remaining 16-byte block region is before the 128-byte block region
-  // The starting address of the last remaining 16-byte block
-  Value *Remaining16Src = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Src, Size - Remainder - Blocks128Size - 8,
-      "remaining.src");
-  Value *Remaining16Dst = Builder.CreateConstInBoundsGEP1_64(
-      Builder.getInt8Ty(), Dst, Size - Remainder - Blocks128Size - 8,
-      "remaining.dst");
-
-  Value *SrcPtr = Remaining16Src;
-  Value *DstPtr = Remaining16Dst;
-  for (uint64_t I = 0; I < Remaining16; ++I) {
-    (void)I;
-    std::tie(SrcPtr, DstPtr) =
-        emitBackwardDst8Src8OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  }
-
-  LLVM_DEBUG(dbgs() << "RISCVESP32P4: Processed remaining " << Remaining16
-                    << " x 16B blocks (dst8-src8)\n");
-}
-
-std::pair<Value *, Value *>
 RISCVESP32P4MemmovePass::emitBackwardDst8Src8OneBlock_Ptr(IRBuilder<> &Builder,
                                                           Value *SrcPtr,
                                                           Value *DstPtr) {
@@ -1540,17 +1319,6 @@ RISCVESP32P4MemmovePass::emitBackwardDst8Src8OneBlock_Ptr(IRBuilder<> &Builder,
   Value *D1 = createEspVstH64IpM(Builder, H64, DstPtr, -8);
   Value *D2 = createEspVstL64IpM(Builder, L64, D1, -8);
   return {P2, D2};
-}
-
-std::pair<Value *, Value *>
-RISCVESP32P4MemmovePass::emitBackwardDst8Src8OneBlock_I32(IRBuilder<> &Builder,
-                                                          Value *SrcAddrI32,
-                                                          Value *DstAddrI32) {
-  Type *I32Ty = Builder.getInt32Ty();
-  Value *SrcPtr = Builder.CreateIntToPtr(SrcAddrI32, Builder.getPtrTy());
-  Value *DstPtr = Builder.CreateIntToPtr(DstAddrI32, Builder.getPtrTy());
-  auto [NS, ND] = emitBackwardDst8Src8OneBlock_Ptr(Builder, SrcPtr, DstPtr);
-  return {Builder.CreatePtrToInt(NS, I32Ty), Builder.CreatePtrToInt(ND, I32Ty)};
 }
 
 void RISCVESP32P4MemmovePass::emitForwardSmallCopyBypassingMemCpyIntrinsic(

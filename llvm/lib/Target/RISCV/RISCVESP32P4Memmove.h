@@ -221,78 +221,31 @@ struct RISCVESP32P4MemmovePass : PassInfoMixin<RISCVESP32P4MemmovePass> {
       std::function<void(IRBuilder<> &, Value *&, Value *&, uint64_t)>
           BlockGenerator);
   bool processDst16Src8Const(MemMoveInst *M, BasicBlock::iterator &BBI);
-  void generateOptimizedBackwardCopyDst16Src8(IRBuilder<> &Builder, Value *Dst,
-                                              Value *Src, uint64_t Size);
-  void generateUnrolledBackwardCopyDst16Src8(IRBuilder<> &Builder, Value *Dst,
-                                             Value *Src, uint64_t Size,
-                                             uint64_t Remainder,
-                                             uint64_t Blocks16);
-  void generateLoopBackwardCopyDst16Src8(IRBuilder<> &Builder, Value *Dst,
-                                         Value *Src, uint64_t Size,
-                                         uint64_t Remainder, uint64_t Blocks16);
-  void generateLoop128ByteBackwardCopyDst16Src8(IRBuilder<> &Builder,
-                                                Value *Dst, Value *Src,
-                                                uint64_t Size,
-                                                uint64_t Remainder,
-                                                uint64_t Blocks128);
-  void generateRemaining16ByteBackwardCopyDst16Src8(
-      IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-      uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16);
+  bool processDst8Src16Const(MemMoveInst *M, BasicBlock::iterator &BBI);
+  bool processDst8Src8Const(MemMoveInst *M, BasicBlock::iterator &BBI);
+
+  // Ptr one-block emitters stay per alignment. The I32 adapter and the
+  // dispatcher/unroll/128-loop skeleton are shared; only GEP end offsets and
+  // IR names differ. Dst16Src16 is not in this table.
+  using BackwardOneBlockFn = std::pair<Value *, Value *> (
+      RISCVESP32P4MemmovePass::*)(IRBuilder<> &, Value *, Value *);
+  void generateMisalignedBackwardCopy(IRBuilder<> &Builder, Value *Dst,
+                                      Value *Src, uint64_t Size,
+                                      AlignmentCombo Combo);
+  std::pair<Value *, Value *> emitBackwardOneBlock_I32(IRBuilder<> &Builder,
+                                                       Value *SrcAddrI32,
+                                                       Value *DstAddrI32,
+                                                       BackwardOneBlockFn Emit);
+
   std::pair<Value *, Value *>
   emitBackwardDst16Src8OneBlock_Ptr(IRBuilder<> &Builder, Value *SrcPtr,
                                     Value *DstPtr);
   std::pair<Value *, Value *>
-  emitBackwardDst16Src8OneBlock_I32(IRBuilder<> &Builder, Value *SrcAddrI32,
-                                    Value *DstAddrI32);
-
-  bool processDst8Src16Const(MemMoveInst *M, BasicBlock::iterator &BBI);
-  void generateOptimizedBackwardCopyDst8Src16(IRBuilder<> &Builder, Value *Dst,
-                                              Value *Src, uint64_t Size);
-  void generateUnrolledBackwardCopyDst8Src16(IRBuilder<> &Builder, Value *Dst,
-                                             Value *Src, uint64_t Size,
-                                             uint64_t Remainder,
-                                             uint64_t Blocks16);
-  void generateLoopBackwardCopyDst8Src16(IRBuilder<> &Builder, Value *Dst,
-                                         Value *Src, uint64_t Size,
-                                         uint64_t Remainder, uint64_t Blocks16);
-  void generateLoop128ByteBackwardCopyDst8Src16(IRBuilder<> &Builder,
-                                                Value *Dst, Value *Src,
-                                                uint64_t Size,
-                                                uint64_t Remainder,
-                                                uint64_t Blocks128);
-  void generateRemaining16ByteBackwardCopyDst8Src16(
-      IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-      uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16);
-  std::pair<Value *, Value *>
   emitBackwardDst8Src16OneBlock_Ptr(IRBuilder<> &Builder, Value *SrcPtr,
                                     Value *DstPtr);
   std::pair<Value *, Value *>
-  emitBackwardDst8Src16OneBlock_I32(IRBuilder<> &Builder, Value *SrcAddrI32,
-                                    Value *DstAddrI32);
-
-  bool processDst8Src8Const(MemMoveInst *M, BasicBlock::iterator &BBI);
-  void generateOptimizedBackwardCopyDst8Src8(IRBuilder<> &Builder, Value *Dst,
-                                             Value *Src, uint64_t Size);
-  void generateUnrolledBackwardCopyDst8Src8(IRBuilder<> &Builder, Value *Dst,
-                                            Value *Src, uint64_t Size,
-                                            uint64_t Remainder,
-                                            uint64_t Blocks16);
-  void generateLoopBackwardCopyDst8Src8(IRBuilder<> &Builder, Value *Dst,
-                                        Value *Src, uint64_t Size,
-                                        uint64_t Remainder, uint64_t Blocks16);
-  void generateLoop128ByteBackwardCopyDst8Src8(IRBuilder<> &Builder, Value *Dst,
-                                               Value *Src, uint64_t Size,
-                                               uint64_t Remainder,
-                                               uint64_t Blocks128);
-  void generateRemaining16ByteBackwardCopyDst8Src8(
-      IRBuilder<> &Builder, Value *Dst, Value *Src, uint64_t Size,
-      uint64_t Remainder, uint64_t Blocks128, uint64_t Remaining16);
-  std::pair<Value *, Value *>
   emitBackwardDst8Src8OneBlock_Ptr(IRBuilder<> &Builder, Value *SrcPtr,
                                    Value *DstPtr);
-  std::pair<Value *, Value *>
-  emitBackwardDst8Src8OneBlock_I32(IRBuilder<> &Builder, Value *SrcAddrI32,
-                                   Value *DstAddrI32);
 
   void emitForwardSmallCopyBypassingMemCpyIntrinsic(IRBuilder<> &Builder,
                                                     Value *Dst, Value *Src,
