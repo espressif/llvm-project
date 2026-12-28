@@ -140,6 +140,8 @@ void initializeRISCVAsmPrinterPass(PassRegistry &);
 
 FunctionPass *createRISCVESP32P4IPToXPPass();
 void initializeRISCVESP32P4IPToXPPass(PassRegistry &);
+FunctionPass *createRISCVESP32P4PIEMergePass();
+void initializeRISCVESP32P4PIEMergePassPass(PassRegistry &);
 } // namespace llvm
 
 #endif

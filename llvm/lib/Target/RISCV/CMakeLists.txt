@@ -69,6 +69,7 @@ add_llvm_target(RISCVCodeGen
   RISCVESPISelLowering.cpp
   RISCVESPVISelLowering.cpp
   RISCVESP32P4IPToXPPass.cpp
+  RISCVESP32P4PIEMergePass.cpp
   RISCVLandingPadSetup.cpp
   RISCVLateBranchOpt.cpp
   RISCVLoadStoreOptimizer.cpp
