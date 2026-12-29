@@ -28,6 +28,7 @@
 #include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/KnownBits.h"
 #include "llvm/Support/MathExtras.h"
 #include "llvm/Support/raw_ostream.h"
 #include <deque>
@@ -296,9 +297,7 @@ XtensaTargetLowering::XtensaTargetLowering(const TargetMachine &TM,
   setTruncStoreAction(MVT::f64, MVT::f16, Expand);
   setTruncStoreAction(MVT::f32, MVT::f16, Expand);
 
-  if (Subtarget.hasLoop()) {
-    setTargetDAGCombine(ISD::BR_CC);
-  }
+  setTargetDAGCombine({ISD::BR_CC, ISD::BRCOND});
 
   if (Subtarget.hasS32C1I()) {
     setMaxAtomicSizeInBitsSupported(32);
@@ -576,6 +575,82 @@ static SDValue PerformHWLoopCombine(SDNode *N, SelectionDAG &DAG,
   return SDValue();
 }
 
+static std::optional<ISD::CondCode> getCondCodeFromBranchOpcode(unsigned Opc) {
+  switch (Opc) {
+  case Xtensa::BEQ:
+    return ISD::SETEQ;
+  case Xtensa::BNE:
+    return ISD::SETNE;
+  case Xtensa::BLT:
+    return ISD::SETLT;
+  case Xtensa::BGE:
+    return ISD::SETGE;
+  case Xtensa::BLTU:
+    return ISD::SETULT;
+  case Xtensa::BGEU:
+    return ISD::SETUGE;
+  default:
+    return std::nullopt;
+  }
+}
+
+// Fold BRCOND / equality BR_CC on an integer XtensaISD::SELECT_CC of two
+// constants directly into an ISD::BR_CC on the select's operands.
+// This eliminates the materialized boolean and redundant branch after
+// ATOMIC_CMP_SWAP_WITH_SUCCESS expansion.
+static SDValue PerformBranchOnSelectCCCombine(SDNode *N, SelectionDAG &DAG) {
+  SDValue Chain = N->getOperand(0);
+  SDValue Sel, Dest;
+  ISD::CondCode OuterCC;
+  APInt CmpVal(32, 0);
+
+  if (N->getOpcode() == ISD::BRCOND) {
+    Sel = N->getOperand(1);
+    Dest = N->getOperand(2);
+    OuterCC = ISD::SETNE;
+  } else {
+    OuterCC = cast<CondCodeSDNode>(N->getOperand(1))->get();
+    if (OuterCC != ISD::SETEQ && OuterCC != ISD::SETNE)
+      return SDValue();
+    SDValue LHS = N->getOperand(2);
+    SDValue RHS = N->getOperand(3);
+    Dest = N->getOperand(4);
+    if (auto *C = dyn_cast<ConstantSDNode>(RHS)) {
+      Sel = LHS;
+      CmpVal = C->getAPIntValue();
+    } else if (auto *C = dyn_cast<ConstantSDNode>(LHS)) {
+      Sel = RHS;
+      CmpVal = C->getAPIntValue();
+    } else {
+      return SDValue();
+    }
+  }
+
+  if (Sel.getOpcode() != XtensaISD::SELECT_CC ||
+      Sel.getValueType() != MVT::i32)
+    return SDValue();
+
+  auto *TrueVal = dyn_cast<ConstantSDNode>(Sel.getOperand(2));
+  auto *FalseVal = dyn_cast<ConstantSDNode>(Sel.getOperand(3));
+  std::optional<ISD::CondCode> InnerCC =
+      getCondCodeFromBranchOpcode(Sel.getConstantOperandVal(4));
+  if (!TrueVal || !FalseVal || !InnerCC)
+    return SDValue();
+
+  bool TrueEq = TrueVal->getAPIntValue() == CmpVal;
+  bool FalseEq = FalseVal->getAPIntValue() == CmpVal;
+  if (TrueEq == FalseEq)
+    return SDValue();
+
+  bool BranchOnTrue = (OuterCC == ISD::SETEQ) ? TrueEq : !TrueEq;
+  // All six legal Xtensa integer branch conditions are closed under inversion.
+  ISD::CondCode NewCC =
+      BranchOnTrue ? *InnerCC : ISD::getSetCCInverse(*InnerCC, MVT::i32);
+  return DAG.getNode(ISD::BR_CC, SDLoc(N), MVT::Other, Chain,
+                     DAG.getCondCode(NewCC), Sel.getOperand(0),
+                     Sel.getOperand(1), Dest);
+}
+
 SDValue XtensaTargetLowering::PerformDAGCombine(SDNode *N,
                                                 DAGCombinerInfo &DCI) const {
   SelectionDAG &DAG = DCI.DAG;
@@ -585,10 +660,37 @@ SDValue XtensaTargetLowering::PerformDAGCombine(SDNode *N,
   default:
     break;
   case ISD::BR_CC:
-    return PerformHWLoopCombine(N, DAG, DCI, Subtarget);
+    if (SDValue Res = PerformBranchOnSelectCCCombine(N, DAG))
+      return Res;
+    if (Subtarget.hasLoop())
+      return PerformHWLoopCombine(N, DAG, DCI, Subtarget);
+    break;
+  case ISD::BRCOND:
+    return PerformBranchOnSelectCCCombine(N, DAG);
   }
 
   return SDValue();
+}
+
+void XtensaTargetLowering::computeKnownBitsForTargetNode(
+    const SDValue Op, KnownBits &Known, const APInt &DemandedElts,
+    const SelectionDAG &DAG, unsigned Depth) const {
+  Known.resetAll();
+  switch (Op.getOpcode()) {
+  default:
+    break;
+  case XtensaISD::SELECT_CC:
+  case XtensaISD::SELECT_CC_FP: {
+    if (!Op.getValueType().isInteger())
+      break;
+    Known = DAG.computeKnownBits(Op.getOperand(2), Depth + 1);
+    if (Known.isUnknown())
+      break;
+    KnownBits Known2 = DAG.computeKnownBits(Op.getOperand(3), Depth + 1);
+    Known = Known.intersectWith(Known2);
+    break;
+  }
+  }
 }
 
 //===----------------------------------------------------------------------===//

@@ -42,8 +42,6 @@ define <4 x i1> @log_buffer_hexdump_line(<4 x i8> %0) {
 ; CHECK-NEXT:  .LBB0_8:
 ; CHECK-NEXT:    _slli a8, a8, 3
 ; CHECK-NEXT:    or a8, a11, a8
-; CHECK-NEXT:    movi.n a9, 15
-; CHECK-NEXT:    and a8, a8, a9
 ; CHECK-NEXT:    s8i a8, a2, 0
 ; CHECK-NEXT:    retw.n
   %2 = icmp eq <4 x i8> %0, zeroinitializer
