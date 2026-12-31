@@ -1507,10 +1507,14 @@ class ESP_VAddSub_3P0<bits<3> opc, string mnemonic>
 }
 
 multiclass ESP_VAddSubN<bits<3> tc, bits<2> tf, bits<1> as, string mnemonic,
-                        SDPatternOperator op, SDPatternOperator op22> {
+                        SDPatternOperator op, SDPatternOperator op22,
+                        bit comm = 0> {
+  let isCommutable = comm in
   def "" : ESP_VAddSub_21_Base<tc, as, mnemonic # "\t $qv, $qx, $qy", op>;
+  let isCommutable = comm in
   def _2P2 : ESP_VAddSub_22N_Base<tf, as, mnemonic # "\t $qv, $qx, $qy$sat", op22>;
   // ESPV 3.0 encoding.
+  let isCommutable = comm in
   def _3P0 : ESP_VAddSub_3P0<{tc{2-1}, as}, mnemonic>;
 }
 class ESP_VAddSub32_3P0<bits<2> opc, string mnemonic>
@@ -1537,25 +1541,29 @@ class ESP_VAddSub32_3P0<bits<2> opc, string mnemonic>
 }
 
 multiclass ESP_VAddSubW<bits<3> tc, bits<1> tf, bits<1> as, string mnemonic,
-                        SDPatternOperator op, SDPatternOperator op22> {
+                        SDPatternOperator op, SDPatternOperator op22,
+                        bit comm = 0> {
+  let isCommutable = comm in
   def "" : ESP_VAddSub_21_Base<tc, as, mnemonic # "\t $qv, $qx, $qy", op>;
+  let isCommutable = comm in
   def _2P2 : ESP_VAddSub_22W_Base<tf, as, mnemonic # "\t $qv, $qx, $qy$sat", op22>;
   // ESPV 3.0 encoding.
+  let isCommutable = comm in
   def _3P0 : ESP_VAddSub32_3P0<{tc{2}, as}, mnemonic>;
 }
 
 defm ESP_VADD_S8  : ESP_VAddSubN<0b010, 0b01, 0, "esp.vadd.s8",  int_riscv_esp_vadd_s8,
-                                 riscv_esp_vadd_s8_pie22_m>;
+                                 riscv_esp_vadd_s8_pie22_m, /*comm=*/1>;
 defm ESP_VADD_S16 : ESP_VAddSubN<0b110, 0b11, 0, "esp.vadd.s16", int_riscv_esp_vadd_s16,
-                                 riscv_esp_vadd_s16_pie22_m>;
+                                 riscv_esp_vadd_s16_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U8  : ESP_VAddSubN<0b000, 0b00, 0, "esp.vadd.u8",  int_riscv_esp_vadd_u8,
-                                 riscv_esp_vadd_u8_pie22_m>;
+                                 riscv_esp_vadd_u8_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U16 : ESP_VAddSubN<0b100, 0b10, 0, "esp.vadd.u16", int_riscv_esp_vadd_u16,
-                                 riscv_esp_vadd_u16_pie22_m>;
+                                 riscv_esp_vadd_u16_pie22_m, /*comm=*/1>;
 defm ESP_VADD_S32 : ESP_VAddSubW<0b101, 0b1,  0, "esp.vadd.s32", int_riscv_esp_vadd_s32,
-                                 riscv_esp_vadd_s32_pie22_m>;
+                                 riscv_esp_vadd_s32_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U32 : ESP_VAddSubW<0b001, 0b0,  0, "esp.vadd.u32", int_riscv_esp_vadd_u32,
-                                 riscv_esp_vadd_u32_pie22_m>;
+                                 riscv_esp_vadd_u32_pie22_m, /*comm=*/1>;
 defm ESP_VSUB_S8  : ESP_VAddSubN<0b010, 0b01, 1, "esp.vsub.s8",  int_riscv_esp_vsub_s8,
                                  riscv_esp_vsub_s8_pie22_m>;
 defm ESP_VSUB_S16 : ESP_VAddSubN<0b110, 0b11, 1, "esp.vsub.s16", int_riscv_esp_vsub_s16,
@@ -1681,8 +1689,9 @@ class ESP_VAddSubLdStIncp_3P0<bits<4> opc, bit st, string mnemonic>
 
 multiclass ESP_VAddSubLdIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
                              string mnemonic, SDPatternOperator op,
-                             SDPatternOperator op22> {
+                             SDPatternOperator op22, bit comm = 0> {
   // v22 = 0: ESPV 2.1 encoding (patterned; blob tv21).
+  let isCommutable = comm in
   def "" : ESP_VAddSubMem_Base<tv21, tv22, 0,
              (outs QR:$qv, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1),
@@ -1693,6 +1702,7 @@ multiclass ESP_VAddSubLdIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
     let mayStore = 0;
   }
   // v22 = 1: ESPV 2.2 encoding (sat operand; blob tv22).
+  let isCommutable = comm in
   def _2P2 : ESP_VAddSubMem_Base<tv21, tv22, 0,
              (outs QR:$qv, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1, sat:$sat),
@@ -1703,7 +1713,8 @@ multiclass ESP_VAddSubLdIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
     let mayStore = 0;
   }
   // ESPV 3.0 encoding (irregular type code op3; the 32-bit forms have their
-  // own format).
+  // own format). The _3P0 mem forms put $rs1 before $qx/$qy, so the generic
+  // commutation pair would be wrong: leave them unmarked.
   if w32 then
     def _3P0 : ESP_VAddSub32LdStIncp_3P0<op3{1-0}, /*st=*/0, mnemonic>;
   else
@@ -1711,8 +1722,9 @@ multiclass ESP_VAddSubLdIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
 }
 
 multiclass ESP_VAddSubStIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
-                             string mnemonic, SDPatternOperator op> {
+                             string mnemonic, SDPatternOperator op, bit comm = 0> {
   // v22 = 0: ESPV 2.1 encoding (patterned; blob tv21).
+  let isCommutable = comm in
   def "" : ESP_VAddSubMem_Base<tv21, tv22, 1,
              (outs QR:$qv, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1),
@@ -1723,6 +1735,7 @@ multiclass ESP_VAddSubStIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
     let mayStore = 1;
   }
   // v22 = 1: ESPV 2.2 encoding (sat operand; blob tv22).
+  let isCommutable = comm in
   def _2P2 : ESP_VAddSubMem_Base<tv21, tv22, 1,
              (outs QR:$qv, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1, sat:$sat),
@@ -1739,17 +1752,17 @@ multiclass ESP_VAddSubStIncp<bits<5> tv21, bits<5> tv22, bits<4> op3, bit w32,
 }
 
 defm ESP_VADD_S8_LD_INCP  : ESP_VAddSubLdIncp<0b00100, 0b01010, /*op3=*/0b0101, /*w32=*/0, "esp.vadd.s8.ld.incp",  riscv_esp_vadd_s8_ld_incp_m,
-                                              riscv_esp_vadd_s8_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_s8_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VADD_S16_LD_INCP : ESP_VAddSubLdIncp<0b10100, 0b11010, /*op3=*/0b1101, /*w32=*/0, "esp.vadd.s16.ld.incp", riscv_esp_vadd_s16_ld_incp_m,
-                                              riscv_esp_vadd_s16_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_s16_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VADD_S32_LD_INCP : ESP_VAddSubLdIncp<0b10001, 0b10001, /*op3=*/0b0010, /*w32=*/1, "esp.vadd.s32.ld.incp", riscv_esp_vadd_s32_ld_incp_m,
-                                              riscv_esp_vadd_s32_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_s32_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U8_LD_INCP  : ESP_VAddSubLdIncp<0b00000, 0b00010, /*op3=*/0b0001, /*w32=*/0, "esp.vadd.u8.ld.incp",  riscv_esp_vadd_u8_ld_incp_m,
-                                              riscv_esp_vadd_u8_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_u8_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U16_LD_INCP : ESP_VAddSubLdIncp<0b10000, 0b10010, /*op3=*/0b1001, /*w32=*/0, "esp.vadd.u16.ld.incp", riscv_esp_vadd_u16_ld_incp_m,
-                                              riscv_esp_vadd_u16_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_u16_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VADD_U32_LD_INCP : ESP_VAddSubLdIncp<0b00001, 0b00001, /*op3=*/0b0000, /*w32=*/1, "esp.vadd.u32.ld.incp", riscv_esp_vadd_u32_ld_incp_m,
-                                              riscv_esp_vadd_u32_ld_incp_pie22_m>;
+                                              riscv_esp_vadd_u32_ld_incp_pie22_m, /*comm=*/1>;
 defm ESP_VSUB_S8_LD_INCP  : ESP_VAddSubLdIncp<0b01101, 0b01101, /*op3=*/0b0110, /*w32=*/0, "esp.vsub.s8.ld.incp",  riscv_esp_vsub_s8_ld_incp_m,
                                               riscv_esp_vsub_s8_ld_incp_pie22_m>;
 defm ESP_VSUB_S16_LD_INCP : ESP_VAddSubLdIncp<0b11101, 0b11101, /*op3=*/0b1110, /*w32=*/0, "esp.vsub.s16.ld.incp", riscv_esp_vsub_s16_ld_incp_m,
@@ -1763,12 +1776,12 @@ defm ESP_VSUB_U16_LD_INCP : ESP_VAddSubLdIncp<0b11001, 0b10101, /*op3=*/0b1010, 
 defm ESP_VSUB_U32_LD_INCP : ESP_VAddSubLdIncp<0b00011, 0b00011, /*op3=*/0b0001, /*w32=*/1, "esp.vsub.u32.ld.incp", riscv_esp_vsub_u32_ld_incp_m,
                                               riscv_esp_vsub_u32_ld_incp_pie22_m>;
 
-defm ESP_VADD_S8_ST_INCP  : ESP_VAddSubStIncp<0b00100, 0b01010, /*op3=*/0b0101, /*w32=*/0, "esp.vadd.s8.st.incp",  riscv_esp_vadd_s8_st_incp_m>;
-defm ESP_VADD_S16_ST_INCP : ESP_VAddSubStIncp<0b10100, 0b11010, /*op3=*/0b1101, /*w32=*/0, "esp.vadd.s16.st.incp", riscv_esp_vadd_s16_st_incp_m>;
-defm ESP_VADD_S32_ST_INCP : ESP_VAddSubStIncp<0b10001, 0b10001, /*op3=*/0b0010, /*w32=*/1, "esp.vadd.s32.st.incp", riscv_esp_vadd_s32_st_incp_m>;
-defm ESP_VADD_U8_ST_INCP  : ESP_VAddSubStIncp<0b00000, 0b00010, /*op3=*/0b0001, /*w32=*/0, "esp.vadd.u8.st.incp",  riscv_esp_vadd_u8_st_incp_m>;
-defm ESP_VADD_U16_ST_INCP : ESP_VAddSubStIncp<0b10000, 0b10010, /*op3=*/0b1001, /*w32=*/0, "esp.vadd.u16.st.incp", riscv_esp_vadd_u16_st_incp_m>;
-defm ESP_VADD_U32_ST_INCP : ESP_VAddSubStIncp<0b00001, 0b00001, /*op3=*/0b0000, /*w32=*/1, "esp.vadd.u32.st.incp", riscv_esp_vadd_u32_st_incp_m>;
+defm ESP_VADD_S8_ST_INCP  : ESP_VAddSubStIncp<0b00100, 0b01010, /*op3=*/0b0101, /*w32=*/0, "esp.vadd.s8.st.incp",  riscv_esp_vadd_s8_st_incp_m, /*comm=*/1>;
+defm ESP_VADD_S16_ST_INCP : ESP_VAddSubStIncp<0b10100, 0b11010, /*op3=*/0b1101, /*w32=*/0, "esp.vadd.s16.st.incp", riscv_esp_vadd_s16_st_incp_m, /*comm=*/1>;
+defm ESP_VADD_S32_ST_INCP : ESP_VAddSubStIncp<0b10001, 0b10001, /*op3=*/0b0010, /*w32=*/1, "esp.vadd.s32.st.incp", riscv_esp_vadd_s32_st_incp_m, /*comm=*/1>;
+defm ESP_VADD_U8_ST_INCP  : ESP_VAddSubStIncp<0b00000, 0b00010, /*op3=*/0b0001, /*w32=*/0, "esp.vadd.u8.st.incp",  riscv_esp_vadd_u8_st_incp_m, /*comm=*/1>;
+defm ESP_VADD_U16_ST_INCP : ESP_VAddSubStIncp<0b10000, 0b10010, /*op3=*/0b1001, /*w32=*/0, "esp.vadd.u16.st.incp", riscv_esp_vadd_u16_st_incp_m, /*comm=*/1>;
+defm ESP_VADD_U32_ST_INCP : ESP_VAddSubStIncp<0b00001, 0b00001, /*op3=*/0b0000, /*w32=*/1, "esp.vadd.u32.st.incp", riscv_esp_vadd_u32_st_incp_m, /*comm=*/1>;
 defm ESP_VSUB_S8_ST_INCP  : ESP_VAddSubStIncp<0b01101, 0b01101, /*op3=*/0b0110, /*w32=*/0, "esp.vsub.s8.st.incp",  riscv_esp_vsub_s8_st_incp_m>;
 defm ESP_VSUB_S16_ST_INCP : ESP_VAddSubStIncp<0b11101, 0b11101, /*op3=*/0b1110, /*w32=*/0, "esp.vsub.s16.st.incp", riscv_esp_vsub_s16_st_incp_m>;
 defm ESP_VSUB_S32_ST_INCP : ESP_VAddSubStIncp<0b10011, 0b10011, /*op3=*/0b0011, /*w32=*/1, "esp.vsub.s32.st.incp", riscv_esp_vsub_s32_st_incp_m>;
@@ -1973,12 +1986,15 @@ multiclass ESP_VMaxMinP<bits<3> tc, bit mn, bits<2> mm21, bits<6> op3,
   // Both versions select through the same intrinsic.
   defvar pat = [(set QR:$qz, (op QR:$qx, QR:$qy))];
   // v22 = 0: ESPV 2.1 encoding (max/min in the 2-bit mm field).
+  let isCommutable = 1 in
   def "" : ESP_VMaxMin_Base<tc, mn, mm21, mnemonic # "\t $qz, $qx, $qy",
              pat, /*v22=*/0>;
   // v22 = 1: ESPV 2.2 encoding (max/min in the single mn bit).
+  let isCommutable = 1 in
   def _2P2 : ESP_VMaxMin_Base<tc, mn, mm21, mnemonic # "\t $qz, $qx, $qy",
                pat, /*v22=*/1>;
   // ESPV 3.0 encoding (irregular type code op3).
+  let isCommutable = 1 in
   def _3P0 : ESP_VBinary_3P0<op3, mnemonic>;
 }
 
@@ -2016,6 +2032,7 @@ multiclass ESP_VMaxMinLdIncp<bits<3> tc, bit mn, bits<8> op3, string mnemonic,
   defvar pat = [(set QR:$qz, QR:$qu, GPRPIE:$rs1r,
                   (op QR:$qx, QR:$qy, GPRPIE:$rs1))];
   // v22 = 0: ESPV 2.1 encoding.
+  let isCommutable = 1 in
   def "" : ESP_VMaxMinMem_Base<tc, mn, 0,
              (outs QR:$qz, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1),
@@ -2024,6 +2041,7 @@ multiclass ESP_VMaxMinLdIncp<bits<3> tc, bit mn, bits<8> op3, string mnemonic,
     let mayStore = 0;
   }
   // v22 = 1: ESPV 2.2 encoding.
+  let isCommutable = 1 in
   def _2P2 : ESP_VMaxMinMem_Base<tc, mn, 0,
              (outs QR:$qz, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1),
@@ -2032,6 +2050,7 @@ multiclass ESP_VMaxMinLdIncp<bits<3> tc, bit mn, bits<8> op3, string mnemonic,
     let mayStore = 0;
   }
   // ESPV 3.0 encoding (irregular type code op3).
+  // _3P0 mem form puts $rs1 first: leave unmarked (see ESP_VAddSubLdIncp).
   def _3P0 : ESP_VBinaryLdStIncp_3P0<op3, /*st=*/0, mnemonic>;
 }
 
@@ -2041,6 +2060,7 @@ multiclass ESP_VMaxMinStIncp<bits<3> tc, bit mn, bits<8> op3, string mnemonic,
   defvar pat = [(set QR:$qz, GPRPIE:$rs1r,
                   (op QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1))];
   // v22 = 0: ESPV 2.1 encoding.
+  let isCommutable = 1 in
   def "" : ESP_VMaxMinMem_Base<tc, mn, 1,
              (outs QR:$qz, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1),
@@ -2049,6 +2069,7 @@ multiclass ESP_VMaxMinStIncp<bits<3> tc, bit mn, bits<8> op3, string mnemonic,
     let mayStore = 1;
   }
   // v22 = 1: ESPV 2.2 encoding.
+  let isCommutable = 1 in
   def _2P2 : ESP_VMaxMinMem_Base<tc, mn, 1,
              (outs QR:$qz, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1),
@@ -2204,16 +2225,19 @@ class ESP_VMul_3P0<bits<2> opc, string mnemonic>
 multiclass ESP_VMulP<bits<2> tc, string mnemonic, SDPatternOperator op,
                      SDPatternOperator op22, bit sar_rc> {
   // v22 = 0: ESPV 2.1 encoding (SAR input, patterned).
+  let isCommutable = 1 in
   def "" : ESP_VMul_Base<tc, mnemonic # "\t $qz, $qx, $qy",
              [(set QR:$qz, !if(sar_rc,
                  (op QR:$qx, QR:$qy, (i32 0), (i32 7), SARReg:$sar_in),
                  (op QR:$qx, QR:$qy, (i32 0), (i32 7), i32:$sar_in)))],
              /*v22=*/0>;
   // v22 = 1: ESPV 2.2 encoding (sat + rm instead of SAR).
+  let isCommutable = 1 in
   def _2P2 : ESP_VMul_Base<tc, mnemonic # "\t $qz, $qx, $qy$sat$rm",
                [(set QR:$qz, (op22 QR:$qx, QR:$qy, timm:$sat, timm:$rm))],
                /*v22=*/1>;
   // ESPV 3.0 encoding.
+  let isCommutable = 1 in
   def _3P0 : ESP_VMul_3P0<tc, mnemonic>;
 }
 
@@ -2252,6 +2276,7 @@ class ESP_VMulLdStIncp_3P0<bits<2> opc, bit st, string mnemonic>
 multiclass ESP_VMulLdIncp<bits<2> tc, string mnemonic, SDPatternOperator op,
                           SDPatternOperator op22> {
   // v22 = 0: ESPV 2.1 encoding (SAR input, patterned).
+  let isCommutable = 1 in
   def "" : ESP_VMulMem_Base<tc, 0,
              (outs QR:$qz, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1, SARReg:$sar_in),
@@ -2263,6 +2288,7 @@ multiclass ESP_VMulLdIncp<bits<2> tc, string mnemonic, SDPatternOperator op,
     let mayStore = 0;
   }
   // v22 = 1: ESPV 2.2 encoding (sat + rm instead of SAR).
+  let isCommutable = 1 in
   def _2P2 : ESP_VMulMem_Base<tc, 0,
              (outs QR:$qz, QR:$qu, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, GPRPIE:$rs1, sat:$sat, rm:$rm),
@@ -2274,12 +2300,14 @@ multiclass ESP_VMulLdIncp<bits<2> tc, string mnemonic, SDPatternOperator op,
     let mayStore = 0;
   }
   // ESPV 3.0 encoding.
+  // _3P0 mem form puts $rs1 first: leave unmarked (see ESP_VAddSubLdIncp).
   def _3P0 : ESP_VMulLdStIncp_3P0<tc, /*st=*/0, mnemonic>;
 }
 
 multiclass ESP_VMulStIncp<bits<2> tc, string mnemonic, SDPatternOperator op,
                           SDPatternOperator op22> {
   // v22 = 0: ESPV 2.1 encoding (SAR input, patterned).
+  let isCommutable = 1 in
   def "" : ESP_VMulMem_Base<tc, 1,
              (outs QR:$qz, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1, SARReg:$sar_in),
@@ -2290,6 +2318,7 @@ multiclass ESP_VMulStIncp<bits<2> tc, string mnemonic, SDPatternOperator op,
     let mayStore = 1;
   }
   // v22 = 1: ESPV 2.2 encoding (sat + rm instead of SAR).
+  let isCommutable = 1 in
   def _2P2 : ESP_VMulMem_Base<tc, 1,
              (outs QR:$qz, GPRPIE:$rs1r),
              (ins QR:$qx, QR:$qy, QR:$qu, GPRPIE:$rs1, sat:$sat, rm:$rm),
@@ -3102,6 +3131,7 @@ def ESP_ANDQ: EspVInst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.andq\t $qz, $qx, $qy", 
                    [(set QR:$qz, (int_riscv_esp_andq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -3136,6 +3166,7 @@ def ESP_ORQ: EspVInst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.orq\t $qz, $qx, $qy", 
                    [(set QR:$qz, (int_riscv_esp_orq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -3154,6 +3185,7 @@ def ESP_XORQ: EspVInst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.xorq\t $qz, $qx, $qy", 
                    [(set QR:$qz, (int_riscv_esp_xorq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -3209,24 +3241,27 @@ class ESP_VCmp_Base<bits<2> cc, bits<4> tv, string asmstr, list<dag> pat,
 // pat22 = 1: the 2.2 form selects through the same intrinsic as 2.1 (the
 // eq/gt unsigned forms keep a 2.1-only _m intrinsic).
 multiclass ESP_VCmp<bits<2> cc, bits<4> tv, bits<6> op3, string mnemonic,
-                    SDPatternOperator op, bit pat22 = 0> {
+                    SDPatternOperator op, bit pat22 = 0, bit comm = 0> {
   defvar pat = [(set QR:$qz, (op QR:$qx, QR:$qy))];
   // v22 = 0: ESPV 2.1 encoding (patterned).
+  let isCommutable = comm in
   def "" : ESP_VCmp_Base<cc, tv, mnemonic # "\t $qz, $qx, $qy", pat,
              /*v22=*/0>;
   // v22 = 1: ESPV 2.2 encoding.
+  let isCommutable = comm in
   def _2P2 : ESP_VCmp_Base<cc, tv, mnemonic # "\t $qz, $qx, $qy",
                !if(pat22, pat, []), /*v22=*/1>;
   // ESPV 3.0 encoding (irregular type code op3).
+  let isCommutable = comm in
   def _3P0 : ESP_VBinary_3P0<op3, mnemonic>;
 }
 
-defm ESP_VCMP_EQ_S8  : ESP_VCmp<0b00, 0b0110, /*op3=*/0b000001, "esp.vcmp.eq.s8",  int_riscv_esp_vcmp_eq_s8, /*pat22=*/1>;
-defm ESP_VCMP_EQ_S16 : ESP_VCmp<0b00, 0b1110, /*op3=*/0b000011, "esp.vcmp.eq.s16", int_riscv_esp_vcmp_eq_s16, /*pat22=*/1>;
-defm ESP_VCMP_EQ_S32 : ESP_VCmp<0b00, 0b1001, /*op3=*/0b001001, "esp.vcmp.eq.s32", int_riscv_esp_vcmp_eq_s32, /*pat22=*/1>;
-defm ESP_VCMP_EQ_U8  : ESP_VCmp<0b00, 0b0010, /*op3=*/0b000000, "esp.vcmp.eq.u8",  int_riscv_esp_vcmp_eq_u8_m>;
-defm ESP_VCMP_EQ_U16 : ESP_VCmp<0b00, 0b1010, /*op3=*/0b000010, "esp.vcmp.eq.u16", int_riscv_esp_vcmp_eq_u16_m>;
-defm ESP_VCMP_EQ_U32 : ESP_VCmp<0b00, 0b0001, /*op3=*/0b001000, "esp.vcmp.eq.u32", int_riscv_esp_vcmp_eq_u32_m>;
+defm ESP_VCMP_EQ_S8  : ESP_VCmp<0b00, 0b0110, /*op3=*/0b000001, "esp.vcmp.eq.s8",  int_riscv_esp_vcmp_eq_s8, /*pat22=*/1, /*comm=*/1>;
+defm ESP_VCMP_EQ_S16 : ESP_VCmp<0b00, 0b1110, /*op3=*/0b000011, "esp.vcmp.eq.s16", int_riscv_esp_vcmp_eq_s16, /*pat22=*/1, /*comm=*/1>;
+defm ESP_VCMP_EQ_S32 : ESP_VCmp<0b00, 0b1001, /*op3=*/0b001001, "esp.vcmp.eq.s32", int_riscv_esp_vcmp_eq_s32, /*pat22=*/1, /*comm=*/1>;
+defm ESP_VCMP_EQ_U8  : ESP_VCmp<0b00, 0b0010, /*op3=*/0b000000, "esp.vcmp.eq.u8",  int_riscv_esp_vcmp_eq_u8_m, /*pat22=*/0, /*comm=*/1>;
+defm ESP_VCMP_EQ_U16 : ESP_VCmp<0b00, 0b1010, /*op3=*/0b000010, "esp.vcmp.eq.u16", int_riscv_esp_vcmp_eq_u16_m, /*pat22=*/0, /*comm=*/1>;
+defm ESP_VCMP_EQ_U32 : ESP_VCmp<0b00, 0b0001, /*op3=*/0b001000, "esp.vcmp.eq.u32", int_riscv_esp_vcmp_eq_u32_m, /*pat22=*/0, /*comm=*/1>;
 defm ESP_VCMP_GT_S8  : ESP_VCmp<0b10, 0b0110, /*op3=*/0b100001, "esp.vcmp.gt.s8",  int_riscv_esp_vcmp_gt_s8, /*pat22=*/1>;
 defm ESP_VCMP_GT_S16 : ESP_VCmp<0b10, 0b1110, /*op3=*/0b100011, "esp.vcmp.gt.s16", int_riscv_esp_vcmp_gt_s16, /*pat22=*/1>;
 defm ESP_VCMP_GT_S32 : ESP_VCmp<0b10, 0b1001, /*op3=*/0b001101, "esp.vcmp.gt.s32", int_riscv_esp_vcmp_gt_s32, /*pat22=*/1>;
@@ -7042,6 +7077,7 @@ def ESP_ANDQ_2P2: Esp32V2P2Inst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.andq\t $qz, $qx, $qy",
                    [(set QR:$qz, (int_riscv_esp_andq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -7076,6 +7112,7 @@ def ESP_ORQ_2P2: Esp32V2P2Inst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.orq\t $qz, $qx, $qy",
                    [(set QR:$qz, (int_riscv_esp_orq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -7094,6 +7131,7 @@ def ESP_XORQ_2P2: Esp32V2P2Inst<(outs QR:$qz), (ins QR:$qx, QR:$qy),
                    "esp.xorq\t $qz, $qx, $qy",
                    [(set QR:$qz, (int_riscv_esp_xorq QR:$qx, QR:$qy))]> 
 {
+  let isCommutable = 1;
   bits<3> qx;
   bits<3> qy;
   bits<3> qz;
@@ -9253,8 +9291,11 @@ def ESP_VCLAMP_S16_3P0
   let Inst{6-0} = 0b0111111;
 }
 
+let isCommutable = 1 in
 def ESP_ANDQ_3P0          : ESP_VBinary_3P0<0b101100, "esp.andq">;
+let isCommutable = 1 in
 def ESP_ORQ_3P0           : ESP_VBinary_3P0<0b101000, "esp.orq">;
+let isCommutable = 1 in
 def ESP_XORQ_3P0          : ESP_VBinary_3P0<0b101010, "esp.xorq">;
 def ESP_VFADD_F32_3P0     : ESP_VBinary_3P0<0b110001, "esp.vfadd.f32">;
 def ESP_VFCMUL_S1_F32_3P0 : ESP_VBinary_3P0<0b110101, "esp.vfcmul.s1.f32">;
