@@ -1,0 +1,17 @@
+# ESP instructions whose fixed side-effect destination register carries no
+# encoding bits must still decode that operand. Without a DecoderMethod the
+# generated decoder drops it and the printer's operand indices shift, which
+# aborted the InstPrinter (SmallVector OOB) on these words.
+# RUN: llvm-mc --disassemble -triple=riscv32-esp-unknown-elf -mattr=+xespv2p2 < %s 2>&1 | FileCheck %s
+# RUN: llvm-mc --disassemble -triple=riscv32-esp-unknown-elf -mattr=-xespv2p2 < %s 2>&1 | FileCheck %s --check-prefix=NO-2P2
+# NO-2P2-COUNT-3: warning: invalid instruction encoding
+
+# Words from the original crash report. They are ordinary assembler output
+# (llvm-mc -show-encoding emits exactly these), so this is the decode-side
+# counterpart to the assemble/disassemble round-trip tests.
+0x1f 0x06 0x00 0x00
+# CHECK: esp.ld.qacc.l.h.128.ip s0, 48
+0x1b 0x00 0x00 0x00
+# CHECK: esp.zero.xacc
+0x1b 0x02 0x00 0x00
+# CHECK: esp.zero.qacc

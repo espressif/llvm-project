@@ -1,5 +1,6 @@
 add_llvm_component_library(LLVMRISCVDisassembler
   RISCVDisassembler.cpp
+  RISCVESPDisassembler.cpp
 
   LINK_COMPONENTS
   MC

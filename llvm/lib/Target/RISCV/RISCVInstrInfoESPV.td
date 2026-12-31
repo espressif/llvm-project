@@ -3554,11 +3554,13 @@ def ESP_MOVX_R_FFT_BIT_WIDTH: EspVInst<(outs GPRPIE:$rd), (ins FFT_BIT_WIDTHReg:
 }
 
 let Uses = [PERF] in
-def ESP_MOVX_R_PERF: EspVInst<(outs GPRPIE:$rd), (ins PERFReg:$perf_in, GPRPIE:$rs1),
+def ESP_MOVX_R_PERF: EspVInst<(outs GPRPIE:$rd), (ins PerfOp:$perf_in, GPRPIE:$rs1),
                    "esp.movx.r.perf\t $rd, $rs1",
                    // PERF is explicit in intrinsic and instruction (explicit state passing)
-                   [(set GPRPIE:$rd, (int_riscv_esp_movx_r_perf PERFReg:$perf_in, GPRPIE:$rs1))]>
+                   [(set GPRPIE:$rd, (int_riscv_esp_movx_r_perf PerfOp:$perf_in, GPRPIE:$rs1))]>
 {
+  bits<0> perf_in;
+
   bits<5> rs1;
   bits<5> rd;
   let mayStore = 0;
@@ -3676,14 +3678,16 @@ def ESP_MOVX_W_CFG: EspVInst<(outs), (ins GPRPIE:$rs1),
   let Inst{14-0} = 0b000000001011111;
 }
 
-def ESP_MOVX_W_FFT_BIT_WIDTH: EspVInst<(outs FFT_BIT_WIDTHReg:$fft_bit_width_out), (ins GPRPIE:$rs1),
+def ESP_MOVX_W_FFT_BIT_WIDTH: EspVInst<(outs FftBitWidthOp:$fft_bit_width_out), (ins GPRPIE:$rs1),
                    "esp.movx.w.fft.bit.width\t $rs1", 
                    // Note: FFT_BIT_WIDTH is explicit in intrinsic (returns FFT_BIT_WIDTH value, 32-bit)
                    // Instruction: FFT_BIT_WIDTH[3:0] = rs1[3:0] (hardware automatically uses only low 4 bits of rs1)
                    // Return value: FFT_BIT_WIDTH (32-bit, zero-extended from rs1[3:0])
                    // Hardware automatically handles the 4-bit copy, no compiler masking needed
-                   [(set FFT_BIT_WIDTHReg:$fft_bit_width_out, (int_riscv_esp_movx_w_fft_bit_width GPRPIE:$rs1))]>
+                   [(set FftBitWidthOp:$fft_bit_width_out, (int_riscv_esp_movx_w_fft_bit_width GPRPIE:$rs1))]>
 {
+  bits<0> fft_bit_width_out;
+
   // Return value is FFT_BIT_WIDTH (32-bit), zero-extended from rs1[3:0]
   // Hardware automatically writes FFT_BIT_WIDTH[3:0] = rs1[3:0] (only low 4 bits are used)
   bits<5> rs1;
@@ -3698,11 +3702,15 @@ def ESP_MOVX_W_FFT_BIT_WIDTH: EspVInst<(outs FFT_BIT_WIDTHReg:$fft_bit_width_out
 }
 
 let Defs = [PERF] in
-def ESP_MOVX_W_PERF: EspVInst<(outs PERFReg:$perf_out), (ins PERFReg:$perf_in, GPRPIE:$rs1),
+def ESP_MOVX_W_PERF: EspVInst<(outs PerfOp:$perf_out), (ins PerfOp:$perf_in, GPRPIE:$rs1),
                    "esp.movx.w.perf\t $rs1",
                    // PERF is explicit in intrinsic and instruction (explicit state passing)
-                   [(set PERFReg:$perf_out, (int_riscv_esp_movx_w_perf PERFReg:$perf_in, GPRPIE:$rs1))]>
+                   [(set PerfOp:$perf_out, (int_riscv_esp_movx_w_perf PerfOp:$perf_in, GPRPIE:$rs1))]>
 {
+  bits<0> perf_in;
+
+  bits<0> perf_out;
+
   bits<5> rs1;
   let mayStore = 0;
   let mayLoad = 0;
@@ -3714,15 +3722,17 @@ def ESP_MOVX_W_PERF: EspVInst<(outs PERFReg:$perf_out), (ins PERFReg:$perf_in, G
   let Inst{14-0} = 0b000000001011111;
 }
 
-def ESP_MOVX_W_SAR: EspVInst<(outs SARReg:$sar_out), (ins GPRPIE:$rs1),
+def ESP_MOVX_W_SAR: EspVInst<(outs SarOp:$sar_out), (ins GPRPIE:$rs1),
                    "esp.movx.w.sar\t $rs1", 
                    // Note: SAR is explicit in intrinsic (returns SAR value, 32-bit)
                    // Instruction: SAR[5:0] = rs1[5:0] (hardware automatically uses only low 6 bits of rs1)
                    // Return value: SAR (32-bit, zero-extended from rs1[5:0])
                    // Hardware automatically handles the 6-bit copy, no compiler masking needed
-                   // Note: SARReg:$sar_out is explicit output for state passing, SARReg (phantom) defines physical SAR for instructions using let Uses = [SAR]
-                   [(set SARReg:$sar_out, (int_riscv_esp_movx_w_sar GPRPIE:$rs1))]>
+                   // Note: SarOp:$sar_out is explicit output for state passing, SARReg (phantom) defines physical SAR for instructions using let Uses = [SAR]
+                   [(set SarOp:$sar_out, (int_riscv_esp_movx_w_sar GPRPIE:$rs1))]>
 {
+  bits<0> sar_out;
+
   // Return value is SAR (64-bit), zero-extended from rs1[5:0]
   // Hardware automatically writes SAR[5:0] = rs1[5:0] (only low 6 bits are used)
   bits<5> rs1;
@@ -3736,14 +3746,16 @@ def ESP_MOVX_W_SAR: EspVInst<(outs SARReg:$sar_out), (ins GPRPIE:$rs1),
   let Inst{14-0} = 0b000000001011111;
 }
 
-def ESP_MOVX_W_SAR_BYTES: EspVInst<(outs SAR_BYTESReg:$sar_bytes_out), (ins GPRPIE:$rs1),
+def ESP_MOVX_W_SAR_BYTES: EspVInst<(outs SarBytesOp:$sar_bytes_out), (ins GPRPIE:$rs1),
                    "esp.movx.w.sar.bytes\t $rs1", 
                    // Note: SAR_BYTES is explicit in intrinsic (returns SAR value, 64-bit)
                    // Instruction: SAR_BYTES[3:0] = rs1[3:0] (hardware automatically uses only low 4 bits of rs1)
                    // Return value: SAR_BYTES (64-bit, zero-extended from rs1[3:0])
                    // Hardware automatically handles the 4-bit copy, no compiler masking needed
-                   [(set SAR_BYTESReg:$sar_bytes_out, (int_riscv_esp_movx_w_sar_bytes GPRPIE:$rs1))]>
+                   [(set SarBytesOp:$sar_bytes_out, (int_riscv_esp_movx_w_sar_bytes GPRPIE:$rs1))]>
 {
+  bits<0> sar_bytes_out;
+
   // Return value is SAR_BYTES (64-bit), zero-extended from rs1[3:0]
   // Hardware automatically writes SAR_BYTES[3:0] = rs1[3:0] (only low 4 bits are used)
   bits<5> rs1;
@@ -4171,12 +4183,13 @@ def ESP_FFT_AMS_S16_LD_INCP: EspVInst<(outs QR:$qu, QR:$qz, QR:$qv, GPRPIE:$rs1r
   let Inst{6-0} = 0b1111011;
 }
 
-def ESP_FFT_AMS_S16_LD_INCP_UAUP: EspVInst<(outs QR:$qu, QR:$qz, QR:$qv, GPRPIE:$rs1r, UA_STATEReg:$ua_state_out), 
-                                            (ins QR:$qx, QR:$qy, QR:$qw, GPRPIE:$rs1, select_2:$sel2, UA_STATEReg:$ua_state_in, SAR_BYTESReg:$sar_bytes_in, SARReg:$sar_in),
+def ESP_FFT_AMS_S16_LD_INCP_UAUP: EspVInst<(outs QR:$qu, QR:$qz, QR:$qv, GPRPIE:$rs1r, UaStateOp:$ua_state_out), 
+                                            (ins QR:$qx, QR:$qy, QR:$qw, GPRPIE:$rs1, select_2:$sel2, UaStateOp:$ua_state_in, SAR_BYTESReg:$sar_bytes_in, SARReg:$sar_in),
                    "esp.fft.ams.s16.ld.incp.uaup\t $qu, $rs1, $qz, $qv, $qx, $qw, $qy, $sel2", 
-                   [(set QR:$qu, QR:$qz, QR:$qv, GPRPIE:$rs1r, UA_STATEReg:$ua_state_out,
-                       (int_riscv_esp_fft_ams_s16_ld_incp_uaup QR:$qx, QR:$qy, QR:$qw, GPRPIE:$rs1, timm:$sel2, (i32 0), UA_STATEReg:$ua_state_in, SAR_BYTESReg:$sar_bytes_in, SARReg:$sar_in))]> 
+                   [(set QR:$qu, QR:$qz, QR:$qv, GPRPIE:$rs1r, UaStateOp:$ua_state_out,
+                       (int_riscv_esp_fft_ams_s16_ld_incp_uaup QR:$qx, QR:$qy, QR:$qw, GPRPIE:$rs1, timm:$sel2, (i32 0), UaStateOp:$ua_state_in, SAR_BYTESReg:$sar_bytes_in, SARReg:$sar_in))]> 
 {
+  bits<0> ua_state_out;
   bits<3> qx;
   bits<3> qy;
   bits<3> qw;
@@ -4444,11 +4457,13 @@ def ESP_FFT_VST_R32_DECP: EspVInst<(outs GPRPIE:$rs1r), (ins QR:$qu, GPRPIE:$rs1
   let Inst{9-0} = 0b0000111011;
 }
 
-def ESP_LD_128_USAR_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, SAR_BYTESReg:$sar_bytes_out), (ins GPRPIE:$rs1, offset_256_16:$off25616),
+def ESP_LD_128_USAR_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, SarBytesOp:$sar_bytes_out), (ins GPRPIE:$rs1, offset_256_16:$off25616),
                    "esp.ld.128.usar.ip\t $qu, $rs1, $off25616", 
                    // Note: SAR_BYTES[3:0] = rs1[3:0] (hardware automatically extracts only low 4 bits from rs1)
-                   [(set QR:$qu, GPRPIE:$rs1r, SAR_BYTESReg:$sar_bytes_out, (riscv_esp_ld_128_usar_ip_m GPRPIE:$rs1, offset_256_16:$off25616))]> 
+                   [(set QR:$qu, GPRPIE:$rs1r, SarBytesOp:$sar_bytes_out, (riscv_esp_ld_128_usar_ip_m GPRPIE:$rs1, offset_256_16:$off25616))]> 
 {
+  bits<0> sar_bytes_out;
+
   bits<5> rs1;
   bits<8> off25616;
   bits<3> qu;
@@ -4471,11 +4486,13 @@ def ESP_LD_128_USAR_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, SAR_BYTESReg:$sar_b
   let Inst{8-0} = 0b000111011;
 }
 
-def ESP_LD_128_USAR_XP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, SAR_BYTESReg:$sar_bytes_out), (ins GPRPIE:$rs2, GPRPIE:$rs1),
+def ESP_LD_128_USAR_XP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, SarBytesOp:$sar_bytes_out), (ins GPRPIE:$rs2, GPRPIE:$rs1),
                    "esp.ld.128.usar.xp\t $qu, $rs1, $rs2", 
                    // Note: SAR_BYTES[3:0] = rs1[3:0] (hardware automatically extracts only low 4 bits from rs1)
-                   [(set QR:$qu, GPRPIE:$rs1r, SAR_BYTESReg:$sar_bytes_out, (riscv_esp_ld_128_usar_xp_m GPRPIE:$rs1, GPRPIE:$rs2))]> 
+                   [(set QR:$qu, GPRPIE:$rs1r, SarBytesOp:$sar_bytes_out, (riscv_esp_ld_128_usar_xp_m GPRPIE:$rs1, GPRPIE:$rs2))]> 
 {
+  bits<0> sar_bytes_out;
+
   bits<5> rs2;
   bits<5> rs1;
   bits<3> qu;
@@ -5173,10 +5190,12 @@ def ESP_LD_QACC_L_L_128_IP_MC: ESP_LD_QACC_L_L_128_IP_Base<(outs GPRPIE:$rs1r), 
 }
 
 
-def ESP_LD_UA_STATE_IP: EspVInst<(outs UA_STATEReg:$ua_state_out, GPRPIE:$rs1r), (ins GPRPIE:$rs1, offset_256_16:$off25616, UA_STATEReg:$ua_state_in),
+def ESP_LD_UA_STATE_IP: EspVInst<(outs UaStateOp:$ua_state_out, GPRPIE:$rs1r), (ins GPRPIE:$rs1, offset_256_16:$off25616, UaStateOp:$ua_state_in),
                    "esp.ld.ua.state.ip\t $rs1, $off25616", 
-                   [(set UA_STATEReg:$ua_state_out, GPRPIE:$rs1r, (riscv_esp_ld_ua_state_ip_m GPRPIE:$rs1, offset_256_16:$off25616, UA_STATEReg:$ua_state_in))]> 
+                   [(set UaStateOp:$ua_state_out, GPRPIE:$rs1r, (riscv_esp_ld_ua_state_ip_m GPRPIE:$rs1, offset_256_16:$off25616, UaStateOp:$ua_state_in))]> 
 {
+  bits<0> ua_state_out;
+
   bits<5> rs1;
   bits<8> off25616;
   bits<5> rs1r;
@@ -5348,10 +5367,12 @@ def ESP_ST_QACC_L_L_128_IP_MC: ESP_ST_QACC_L_L_128_IP_Base<(outs GPRPIE:$rs1r), 
 }
 
 
-def ESP_ST_UA_STATE_IP: EspVInst<(outs UA_STATEReg:$ua_state_out, GPRPIE:$rs1r), (ins UA_STATEReg:$ua_state_in, GPRPIE:$rs1, offset_256_16:$off25616),
+def ESP_ST_UA_STATE_IP: EspVInst<(outs UaStateOp:$ua_state_out, GPRPIE:$rs1r), (ins UaStateOp:$ua_state_in, GPRPIE:$rs1, offset_256_16:$off25616),
                    "esp.st.ua.state.ip\t $rs1, $off25616", 
-                   [(set UA_STATEReg:$ua_state_out, GPRPIE:$rs1r, (riscv_esp_st_ua_state_ip_m UA_STATEReg:$ua_state_in, GPRPIE:$rs1, offset_256_16:$off25616))]> 
+                   [(set UaStateOp:$ua_state_out, GPRPIE:$rs1r, (riscv_esp_st_ua_state_ip_m UaStateOp:$ua_state_in, GPRPIE:$rs1, offset_256_16:$off25616))]> 
 {
+  bits<0> ua_state_out;
+
   bits<5> rs1;
   bits<8> off25616;
   bits<5> rs1r;
@@ -6021,12 +6042,13 @@ def ESP_SLCXXP_2Q: EspVInst<(outs QR:$qyr, QR:$qwr, GPRPIE:$rs1r), (ins GPRPIE:$
 class ESP_SrcQ_Base<bit qup, dag outs, string asmstr, list<dag> pat, bit v22,
                     bit sar = !not(v22)>
     : EspBase<outs,
-              !if(sar, (ins SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw),
+              !if(sar, (ins SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw),
                        (ins QR:$qy, QR:$qw)),
               asmstr, pat, !if(v22, "ESPV2P2", "ESPV2P1")> {
   bits<3> qy;
   bits<3> qw;
   bits<3> qz;
+  bits<0> sar_bytes_in;
   let Predicates = !if(v22, [HasVendorXespv2p2], [HasVendorXespv2p1]);
   let mayStore = 0;
   let mayLoad = 0;
@@ -6051,7 +6073,7 @@ class ESP_SrcQ_Base<bit qup, dag outs, string asmstr, list<dag> pat, bit v22,
 }
 
 multiclass ESP_SrcQ {
-  defvar pat = [(set QR:$qz, (int_riscv_esp_src_q SAR_BYTESReg:$sar_bytes_in,
+  defvar pat = [(set QR:$qz, (int_riscv_esp_src_q SarBytesOp:$sar_bytes_in,
                                  QR:$qy, QR:$qw))];
   // v22 = 0: ESPV 2.1 encoding (explicit SAR_BYTES input).
   def "" : ESP_SrcQ_Base<0, (outs QR:$qz), "esp.src.q\t $qz, $qw, $qy", pat,
@@ -6066,7 +6088,7 @@ multiclass ESP_SrcQ {
 
 multiclass ESP_SrcQQup {
   defvar pat = [(set QR:$qz, QR:$qwr,
-                  (int_riscv_esp_src_q_qup SAR_BYTESReg:$sar_bytes_in, QR:$qy,
+                  (int_riscv_esp_src_q_qup SarBytesOp:$sar_bytes_in, QR:$qy,
                                            QR:$qw))];
   let Constraints = "$qwr = $qw" in {
   // v22 = 0: ESPV 2.1 encoding (explicit SAR_BYTES input).
@@ -6084,11 +6106,13 @@ multiclass ESP_SrcQQup {
 defm ESP_SRC_Q : ESP_SrcQ;
 defm ESP_SRC_Q_QUP : ESP_SrcQQup;
 
-def ESP_SRC_Q_LD_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, QR:$qwr), (ins SAR_BYTESReg:$sar_bytes_in, QR:$qy, GPRPIE:$rs1, QR:$qw, offset_256_16:$off25616),
+def ESP_SRC_Q_LD_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, QR:$qwr), (ins SarBytesOp:$sar_bytes_in, QR:$qy, GPRPIE:$rs1, QR:$qw, offset_256_16:$off25616),
                    "esp.src.q.ld.ip\t $qu, $rs1, $off25616, $qw, $qy", 
                    // Note: Shift amount is SAR_BYTES[3:0] << 3 (hardware automatically uses only low 4 bits)
-                   [(set QR:$qu, GPRPIE:$rs1r, QR:$qwr, (riscv_esp_src_q_ld_ip_m SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, offset_256_16:$off25616))]>
+                   [(set QR:$qu, GPRPIE:$rs1r, QR:$qwr, (riscv_esp_src_q_ld_ip_m SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, offset_256_16:$off25616))]>
 {
+  bits<0> sar_bytes_in;
+
   bits<3> qy;
   bits<5> rs1;
   bits<3> qw;
@@ -6115,12 +6139,14 @@ def ESP_SRC_Q_LD_IP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, QR:$qwr), (ins SAR_BYT
   let Inst{8-0} = 0b100111011;
 }
 
-def ESP_SRC_Q_LD_XP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, QR:$qwr), (ins SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, GPRPIE:$rs2),
+def ESP_SRC_Q_LD_XP: EspVInst<(outs QR:$qu, GPRPIE:$rs1r, QR:$qwr), (ins SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, GPRPIE:$rs2),
                    "esp.src.q.ld.xp\t $qu, $rs1, $rs2, $qw, $qy", 
                    // Note: Shift amount is SAR_BYTES[3:0] << 3 (hardware automatically uses only low 4 bits)
                    // SDNode operand order matches SDTypeProfile: SAR_BYTES, qy, qw, ptr, offset_reg
-                   [(set QR:$qu, GPRPIE:$rs1r, QR:$qwr, (riscv_esp_src_q_ld_xp_m SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, GPRPIE:$rs2))]> 
+                   [(set QR:$qu, GPRPIE:$rs1r, QR:$qwr, (riscv_esp_src_q_ld_xp_m SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1, GPRPIE:$rs2))]> 
 {
+  bits<0> sar_bytes_in;
+
   bits<5> rs2;
   bits<3> qy;
   bits<5> rs1;
@@ -6377,11 +6403,13 @@ defm ESP_SRCMB_U16_Q_QACC : ESP_SrcmbQQacc<0b10, "esp.srcmb.u16.q.qacc", riscv_e
                                            riscv_esp_srcmb_u16_q_qacc_pie22_m>;
 
 
-def ESP_SRCQ_128_ST_INCP: EspVInst<(outs GPRPIE:$rs1r), (ins SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1),
+def ESP_SRCQ_128_ST_INCP: EspVInst<(outs GPRPIE:$rs1r), (ins SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1),
                    "esp.srcq.128.st.incp\t $qw, $qy, $rs1", 
                    // Note: Shift amount is SAR_BYTES[3:0] << 3 (hardware automatically uses only low 4 bits)
-                   [(set GPRPIE:$rs1r, (riscv_esp_srcq_128_st_incp_m SAR_BYTESReg:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1))]> 
+                   [(set GPRPIE:$rs1r, (riscv_esp_srcq_128_st_incp_m SarBytesOp:$sar_bytes_in, QR:$qy, QR:$qw, GPRPIE:$rs1))]> 
 {
+  bits<0> sar_bytes_in;
+
   bits<3> qy;
   bits<3> qw;
   bits<5> rs1;
@@ -7718,9 +7746,14 @@ def ESP_ZERO_Q_2P2: Esp32V2P2Inst<(outs QR:$qz), (ins),
   let Inst{6-0} = 0b0011011;
 }
 
-def ESP_ZERO_QACC_2P2: Esp32V2P2Inst<(outs QACC_L_LOW:$qacc_l_l, QACC_L_HIGH:$qacc_l_h, QACC_H_LOW:$qacc_h_l, QACC_H_HIGH:$qacc_h_h), (ins),
+def ESP_ZERO_QACC_2P2: Esp32V2P2Inst<(outs QACCLLowOp:$qacc_l_l, QACCLHighOp:$qacc_l_h, QACCHLowOp:$qacc_h_l, QACCHHighOp:$qacc_h_h), (ins),
                    "esp.zero.qacc\t", []>
 {
+  bits<0> qacc_l_l;
+  bits<0> qacc_l_h;
+  bits<0> qacc_h_l;
+  bits<0> qacc_h_h;
+
   let mayStore = 0;
   let mayLoad = 0;
   let hasSideEffects = 0;
@@ -7728,9 +7761,12 @@ def ESP_ZERO_QACC_2P2: Esp32V2P2Inst<(outs QACC_L_LOW:$qacc_l_l, QACC_L_HIGH:$qa
   let Inst{31-0} = 0b00000000000000000000001000011011;
 }
 
-def ESP_ZERO_XACC_2P2: Esp32V2P2Inst<(outs XACC_LOW:$xacc_low, XACC_HIGH:$xacc_high), (ins),
+def ESP_ZERO_XACC_2P2: Esp32V2P2Inst<(outs XACCLowOp:$xacc_low, XACCHighOp:$xacc_high), (ins),
                    "esp.zero.xacc\t", []>
 {
+  bits<0> xacc_low;
+  bits<0> xacc_high;
+
   let mayStore = 0;
   let mayLoad = 0;
   let hasSideEffects = 0;

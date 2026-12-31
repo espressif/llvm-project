@@ -14,11 +14,11 @@
 
 # offset_256_32: multiple of 32 in [-4096, 4064].
 esp.vld.ip q0, x8, 4096
-# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 in the range [-4096, 4064]
+# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 bytes in the range [-4096, 4064]
 esp.vld.ip q0, x8, -4128
-# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 in the range [-4096, 4064]
+# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 bytes in the range [-4096, 4064]
 esp.vld.ip q0, x8, 16
-# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 in the range [-4096, 4064]
+# CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 32 bytes in the range [-4096, 4064]
 
 # select_32: [0, 31].
 esp.movi.8.a q0, x8, 32

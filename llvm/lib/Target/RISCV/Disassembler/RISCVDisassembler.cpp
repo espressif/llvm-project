@@ -12,6 +12,7 @@
 
 #include "MCTargetDesc/RISCVBaseInfo.h"
 #include "MCTargetDesc/RISCVMCTargetDesc.h"
+#include "RISCVESPDisassembler.h"
 #include "TargetInfo/RISCVTargetInfo.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCDecoder.h"
@@ -541,123 +542,20 @@ static DecodeStatus decodeXqccmpRlistS0(MCInst &Inst, uint32_t Imm,
   return decodeZcmpRlist(Inst, Imm, Address, Decoder);
 }
 
-static DecodeStatus decodeSelect_2Operand(MCInst &Inst, uint64_t Imm,
-                                          int64_t Address,
-                                          const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(Imm));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeSelect_4Operand(MCInst &Inst, uint64_t Imm,
-                                          int64_t Address,
-                                          const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(Imm));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeSelect_8Operand(MCInst &Inst, uint64_t Imm,
-                                          int64_t Address,
-                                          const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(Imm));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeSelect_16Operand(MCInst &Inst, uint64_t Imm,
-                                           int64_t Address,
-                                           const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(Imm));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeSelect_32Operand(MCInst &Inst, uint64_t Imm,
-                                           int64_t Address,
-                                           const void *Decoder) {
-  assert(isUInt<5>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(Imm));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_16_16Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isInt<8>(Imm) && "Invalid immediate");
-  auto ImmSigned = SignExtend64<4>(Imm);
-  Inst.addOperand(MCOperand::createImm(ImmSigned * 16));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_256_8Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isInt<16>(Imm) && "Invalid immediate");
-  auto ImmSigned = SignExtend64<8>(Imm);
-  Inst.addOperand(MCOperand::createImm(ImmSigned * 8));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_256_16Operand(MCInst &Inst, int64_t Imm,
-                                               int64_t Address,
-                                               const void *Decoder) {
-  assert(isInt<16>(Imm) && "Invalid immediate");
-  auto ImmSigned = SignExtend64<8>(Imm);
-  Inst.addOperand(MCOperand::createImm(ImmSigned * 16));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeImm8Operand(MCInst &Inst, uint64_t Imm,
-                                      int64_t Address, const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(SignExtend64<8>(Imm)));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_256_2Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isInt<16>(Imm) && "Invalid immediate");
-  auto ImmSigned = SignExtend64<8>(Imm);
-  Inst.addOperand(MCOperand::createImm(ImmSigned * 2));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_256_4Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isInt<32>(Imm) && "Invalid immediate");
-  auto ImmSigned = SignExtend64<8>(Imm);
-  Inst.addOperand(MCOperand::createImm(ImmSigned * 4));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeOffset_256_32Operand(MCInst &Inst, int64_t Imm,
-                                               int64_t Address,
-                                               const void *Decoder) {
-  assert(isUInt<8>(Imm) && "Invalid immediate");
-  Inst.addOperand(MCOperand::createImm(SignExtend64<8>(Imm) * 32));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeUImm13_Step4Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isUInt<13>(Imm) && "Invalid immediate");
-  // The encoded field holds the loop offset / 2; recover the byte offset.
-  Inst.addOperand(MCOperand::createImm(Imm * 2));
-  return MCDisassembler::Success;
-}
-
-static DecodeStatus decodeUImm10_Step4Operand(MCInst &Inst, int64_t Imm,
-                                              int64_t Address,
-                                              const void *Decoder) {
-  assert(isUInt<10>(Imm) && "Invalid immediate");
-  // The encoded field holds the loop offset / 2; recover the byte offset.
-  Inst.addOperand(MCOperand::createImm(Imm * 2));
-  return MCDisassembler::Success;
-}
+// RISCVGenDisassemblerTables.inc spells these DecoderMethods by unqualified
+// name. The bodies live in RISCVESPDisassembler.cpp; importing them here keeps
+// the generated calls unchanged without a file-wide `using namespace RISCV`.
+using RISCV::DecodeFFTBitWidthDefault;
+using RISCV::DecodePERFDefault;
+using RISCV::DecodeQACCHHighDefault;
+using RISCV::DecodeQACCHLowDefault;
+using RISCV::DecodeQACCLHighDefault;
+using RISCV::DecodeQACCLLowDefault;
+using RISCV::DecodeSARBytesDefault;
+using RISCV::DecodeSARDefault;
+using RISCV::DecodeUAStateDefault;
+using RISCV::DecodeXACCHighDefault;
+using RISCV::DecodeXACCLowDefault;
 
 #include "RISCVGenDisassemblerTables.inc"
 

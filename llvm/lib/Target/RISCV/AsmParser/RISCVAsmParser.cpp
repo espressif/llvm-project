@@ -1815,19 +1815,23 @@ std::string RISCVAsmParser::getCustomOperandDiag(unsigned MatchError) {
   case Match_InvalidSelect_32:
     return Range(0, 31);
   case Match_InvalidOffset_16_16:
-    return Range(-128, 112, "immediate must be a multiple of 16 in the range");
+    return Range(-128, 112,
+                 "immediate must be a multiple of 16 bytes in the range");
   case Match_InvalidOffset_256_2:
-    return Range(-256, 254, "immediate must be a multiple of 2 in the range");
+    return Range(-256, 254,
+                 "immediate must be a multiple of 2 bytes in the range");
   case Match_InvalidOffset_256_4:
-    return Range(-512, 508, "immediate must be a multiple of 4 in the range");
+    return Range(-512, 508,
+                 "immediate must be a multiple of 4 bytes in the range");
   case Match_InvalidOffset_256_8:
-    return Range(-1024, 1016, "immediate must be a multiple of 8 in the range");
+    return Range(-1024, 1016,
+                 "immediate must be a multiple of 8 bytes in the range");
   case Match_InvalidOffset_256_16:
     return Range(-2048, 2032,
-                 "immediate must be a multiple of 16 in the range");
+                 "immediate must be a multiple of 16 bytes in the range");
   case Match_InvalidOffset_256_32:
     return Range(-4096, 4064,
-                 "immediate must be a multiple of 32 in the range");
+                 "immediate must be a multiple of 32 bytes in the range");
   case Match_InvalidUImm11:
     return Range(0, (1 << 11) - 1);
   case Match_InvalidUImm12:

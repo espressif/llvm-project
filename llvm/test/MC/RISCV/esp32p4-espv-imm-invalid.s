@@ -19,18 +19,18 @@ esp.fft.cmul.s16.ld.xp q0, x8, x9, q1, q2, q3, 8
 esp.fft.ams.s16.ld.incp q0, x8, q1, q2, q3, q4, q5, 2
 // CHECK: :[[@LINE-1]]:53: error: immediate must be an integer in the range [0, 1]
 esp.vcmulas.s16.qacc.h.ld.ip q0, x8, 120, q1, q2
-// CHECK: :[[@LINE-1]]:38: error: immediate must be a multiple of 16 in the range [-128, 112]
+// CHECK: :[[@LINE-1]]:38: error: immediate must be a multiple of 16 bytes in the range [-128, 112]
 esp.vcmulas.s16.qacc.h.ld.ip q0, x8, 128, q1, q2
-// CHECK: :[[@LINE-1]]:38: error: immediate must be a multiple of 16 in the range [-128, 112]
+// CHECK: :[[@LINE-1]]:38: error: immediate must be a multiple of 16 bytes in the range [-128, 112]
 esp.vldbc.16.ip q0, x8, 255
-// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 2 in the range [-256, 254]
+// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 2 bytes in the range [-256, 254]
 esp.vldbc.16.ip q0, x8, 256
-// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 2 in the range [-256, 254]
+// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 2 bytes in the range [-256, 254]
 esp.vldbc.32.ip q0, x8, 510
-// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 4 in the range [-512, 508]
+// CHECK: :[[@LINE-1]]:25: error: immediate must be a multiple of 4 bytes in the range [-512, 508]
 esp.ld.xacc.ip x8, 1020
-// CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 8 in the range [-1024, 1016]
+// CHECK: :[[@LINE-1]]:20: error: immediate must be a multiple of 8 bytes in the range [-1024, 1016]
 esp.ld.128.usar.ip q0, x8, 2040
-// CHECK: :[[@LINE-1]]:28: error: immediate must be a multiple of 16 in the range [-2048, 2032]
+// CHECK: :[[@LINE-1]]:28: error: immediate must be a multiple of 16 bytes in the range [-2048, 2032]
 esp.ld.128.usar.ip q0, x8, 2048
-// CHECK: :[[@LINE-1]]:28: error: immediate must be a multiple of 16 in the range [-2048, 2032]
+// CHECK: :[[@LINE-1]]:28: error: immediate must be a multiple of 16 bytes in the range [-2048, 2032]
